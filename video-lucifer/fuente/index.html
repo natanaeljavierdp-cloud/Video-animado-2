@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+@font-face{font-family:'InterX';font-weight:900;src:url(fonts/Inter-Black.otf)}
+@font-face{font-family:'InterX';font-weight:700;src:url(fonts/Inter-Bold.otf)}
+@font-face{font-family:'InterX';font-weight:600;src:url(fonts/Inter-SemiBold.otf)}
+:root{--cream:#F7F4EC;--navy:#0E1A2B;--gold:#9A7432;--paper:#FFFDF8}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F7F3EB}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+ background:#F7F3EB;font-family:'InterX',sans-serif;color:var(--navy)}
+.scene{position:absolute;inset:0;display:none}
+.el{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity}
+svg{overflow:visible}
+.ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card{background:linear-gradient(160deg,#FFFEFA 0%,#FFFBF1 60%,#FBF4E3 100%);border:2.5px solid var(--gold);border-radius:24px;
+ box-shadow:0 22px 50px rgba(14,26,43,.13),0 3px 8px rgba(14,26,43,.08);padding:46px 56px 50px;width:920px;text-align:center}
+.card::before{content:"";position:absolute;inset:11px;border:1px solid rgba(154,116,50,.45);border-radius:16px;pointer-events:none}
+.ref{font:600 30px 'InterX';letter-spacing:.09em;color:var(--gold);text-transform:uppercase;margin-bottom:26px}
+.ref::after{content:"";display:block;width:90px;height:2px;background:var(--gold);margin:20px auto 0;opacity:.7}
+.quote{font:500 60px/1.28 'EB Garamond',serif;color:var(--navy)}
+.quote.lat{font-style:italic}
+.hl{position:relative;white-space:nowrap;background-image:linear-gradient(rgba(154,116,50,.22),rgba(154,116,50,.22));
+ background-repeat:no-repeat;background-position:0 88%;background-size:0% 40%;padding:0 4px;border-radius:4px}
+.chip{font:700 30px 'InterX';letter-spacing:.22em;color:var(--gold);border:2px solid var(--gold);border-radius:60px;padding:14px 34px 14px 40px;background:rgba(255,253,248,.7);white-space:nowrap}
+.serif{font-family:'Fraunces',serif;font-weight:800}
+.gar{font-family:'EB Garamond',serif;font-style:italic;font-weight:500}
+.lbl{font:600 34px 'InterX';color:var(--navy);text-align:center;white-space:nowrap}
+#sub{position:absolute;left:0;top:1425px;width:1080px;height:0}
+#sub .w{position:absolute;left:540px;top:0;transform:translate(-50%,-50%);white-space:nowrap;text-align:center}
+#sub .t{font:900 84px/1.05 'InterX';text-transform:uppercase;letter-spacing:-.005em}
+#subB .t{color:#fff;-webkit-text-stroke:18px #fff;filter:drop-shadow(0 6px 10px rgba(14,26,43,.18))}
+#subF .t{color:var(--navy)}
+#subF .k{color:var(--gold)}
+</style></head>
+<body><div id="stage">
+<svg id="dust" class="el" style="left:540px;top:960px" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+
+<!-- header -->
+<div id="hdr" class="el" style="left:540px;top:112px;white-space:nowrap;display:flex;align-items:center;gap:16px">
+ <svg width="56" height="44" viewBox="-140 -110 280 220"><g class="ln" stroke="#9A7432" stroke-width="16"><path d="M0,-70 C-30,-90 -80,-95 -127,-84 L-127,77 C-80,66 -30,70 0,92 C30,70 80,66 127,77 L127,-84 C80,-95 30,-90 0,-70 Z M0,-70 L0,92"/></g></svg>
+ <span style="font:600 29px 'InterX';letter-spacing:.3em;color:#9A7432">VERSÍCULO Y CONTEXTO</span>
+</div>
+
+<!-- global book (scenes 1-2) -->
+<div id="book" class="el" style="left:540px;top:880px;width:620px">
+ <svg viewBox="-150 -120 300 240" width="100%">
+  <defs><radialGradient id="pg"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF8E8"/></radialGradient></defs>
+  <g id="rays" class="ln" stroke="#9A7432" stroke-width="2.2" opacity="0"></g>
+  <path id="bookFill" d="M0,-70 C-30,-90 -80,-95 -127,-84 L-127,77 C-80,66 -30,70 0,92 C30,70 80,66 127,77 L127,-84 C80,-95 30,-90 0,-70 Z" fill="url(#pg)" opacity="0"/>
+  <g id="lines" class="ln" stroke="#0E1A2B" stroke-width="2.2" opacity=".35"></g>
+  <g class="ln draw" stroke="#9A7432" stroke-width="5.5">
+   <path pathLength="1" d="M0,-70 C-30,-90 -80,-95 -127,-84 L-127,77 C-80,66 -30,70 0,92"/>
+   <path pathLength="1" d="M0,-70 C30,-90 80,-95 127,-84 L127,77 C80,66 30,70 0,92"/>
+   <path pathLength="1" d="M0,-70 L0,92"/>
+   <path pathLength="1" d="M47,-86 L47,-22 L62,-37 L77,-22 L77,-90"/>
+  </g>
+  <g id="flip" opacity="0"><path d="M0,-70 C30,-90 80,-95 127,-84 L127,77 C80,66 30,70 0,92 Z" fill="#FFFDF6" stroke="#9A7432" stroke-width="4" stroke-linejoin="round"/></g>
+ </svg>
+</div>
+
+<!-- S1 -->
+<div class="scene" id="s1">
+ <div id="s1t" class="el" style="left:540px;top:430px;font:900 168px 'InterX';white-space:nowrap;letter-spacing:-.02em">
+  <span style="color:#9A7432">¿</span>LUCIFER<span id="s1q" style="color:#9A7432;display:inline-block">?</span></div>
+ <div id="s1u" class="el" style="left:540px;top:575px;width:380px;height:6px;background:#9A7432;border-radius:4px"></div>
+</div>
+
+<!-- S2 -->
+<div class="scene" id="s2">
+ <div id="s2pill" class="el chip" style="left:540px;top:930px">1 SOLO VERSÍCULO</div>
+ <div id="s2ref" class="el serif" style="left:540px;top:1090px;font-size:120px;white-space:nowrap">Isaías <span id="s2a" style="color:#9A7432;display:inline-block">14</span><span id="s2b" style="color:#9A7432;display:inline-block">:12</span></div>
+ <div id="s2card" class="el card" style="left:540px;top:760px">
+  <div class="ref">Isaías 14:12 — Reina-Valera 1960</div>
+  <div class="quote">“¡Cómo caíste del cielo, oh <span class="hl" id="hl1">Lucero</span>, hijo de la mañana!”</div>
+ </div>
+</div>
+
+<!-- S3 -->
+<div class="scene" id="s3">
+ <div id="s3c" class="el chip" style="left:540px;top:300px">HEBREO</div>
+ <div id="s3h" class="el" style="left:540px;top:560px;font:700 250px 'Frank Ruhl Libre',serif;direction:rtl;color:#0E1A2B;line-height:1">הילל</div>
+ <div id="s3r" class="el serif" style="left:540px;top:800px;font-size:92px;white-space:nowrap;color:#9A7432"><span id="r1" style="display:inline-block">Jélel</span> <span id="r2" style="display:inline-block">ben</span> <span id="r3" style="display:inline-block">Sájar</span></div>
+ <div id="s3d" class="el" style="left:540px;top:905px;width:120px;height:3px;background:#9A7432"></div>
+ <div id="s3tr" class="el gar" style="left:540px;top:1010px;font-size:76px;white-space:nowrap">“el brillante, <span id="s3tr2">hijo del alba”</span></div>
+ <div id="sky" class="el" style="left:540px;top:740px;width:900px;height:760px;border-radius:28px;overflow:hidden;border:3px solid #9A7432;box-shadow:0 22px 50px rgba(14,26,43,.15)">
+  <svg viewBox="0 0 900 760" width="900" height="760">
+   <defs>
+    <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16243B"/><stop offset=".45" stop-color="#34496B"/><stop offset=".75" stop-color="#B98F5E"/><stop offset="1" stop-color="#F1D9A6"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy="1"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset=".5" stop-color="#F2C98A" stop-opacity=".35"/><stop offset="1" stop-color="#F2C98A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vg"><stop offset="0" stop-color="#FFF8E2"/><stop offset=".25" stop-color="#FFE7AE" stop-opacity=".7"/><stop offset="1" stop-color="#FFE7AE" stop-opacity="0"/></radialGradient>
+   </defs>
+   <rect width="900" height="760" fill="url(#skyg)"/>
+   <g id="stars"></g>
+   <ellipse id="sunglow" cx="450" cy="640" rx="520" ry="260" fill="url(#sun)"/>
+   <path d="M0,600 C150,560 260,590 380,610 C520,632 640,560 900,590 L900,760 L0,760 Z" fill="#2D3D58"/>
+   <path d="M0,660 C180,630 330,670 470,665 C640,658 760,630 900,650 L900,760 L0,760 Z" fill="#1E2B40"/>
+   <g id="venus" transform="translate(650,230)">
+    <circle r="120" fill="url(#vg)" id="vglow"/>
+    <g id="vspark" stroke="#FFF6DC" stroke-width="3" stroke-linecap="round"><path d="M0,-58 L0,58 M-58,0 L58,0"/><path d="M-22,-22 L22,22 M-22,22 L22,-22" stroke-width="2" opacity=".7"/></g>
+    <circle r="13" fill="#FFFBEF"/>
+   </g>
+   <g id="vlab" transform="translate(650,230)">
+    <path d="M-30,30 L-130,130" stroke="#F1D9A6" stroke-width="3" fill="none" pathLength="1" class="vline"/>
+   </g>
+  </svg>
+  <div id="vtag" style="position:absolute;left:300px;top:345px;transform:translate(-50%,-50%);font:800 52px 'Fraunces',serif;color:#16243B;background:#F7EBCF;border:2.5px solid #9A7432;border-radius:50px;padding:6px 36px 12px">Venus</div>
+ </div>
+</div>
+
+<!-- S4 -->
+<div class="scene" id="s4">
+ <div id="s4c" class="el chip" style="left:540px;top:290px">EL CONTEXTO</div>
+ <div id="s4card" class="el card" style="left:540px;top:560px">
+  <div class="ref">Isaías 14:4 — Reina-Valera 1960</div>
+  <div class="quote">“...pronunciarás este proverbio contra el <span class="hl" id="hl2">rey de Babilonia</span>...”</div>
+ </div>
+ <div id="city" class="el" style="left:540px;top:1045px;width:920px">
+  <svg viewBox="0 0 920 400" width="920">
+   <g id="cityfill" opacity="0">
+    <path d="M40,370 L40,250 L880,250 L880,370 Z" fill="#EFE4CC"/>
+    <path d="M330,250 L330,190 L590,190 L590,250 Z M370,190 L370,130 L550,130 L550,190 Z M405,130 L405,75 L515,75 L515,130 Z" fill="#E7D7B4"/>
+    <path d="M110,250 L110,150 L190,150 L190,250 Z M730,250 L730,150 L810,150 L810,250Z" fill="#E7D7B4"/>
+    <path d="M410,370 L410,310 A50,50 0 0 1 510,310 L510,370 Z" fill="#0E1A2B" opacity=".85"/>
+   </g>
+   <g class="ln draw2" stroke="#0E1A2B" stroke-width="4.5">
+    <path pathLength="1" d="M10,370 L910,370"/>
+    <path pathLength="1" d="M40,370 L40,250 L60,250 L60,232 L80,232 L80,250 L230,250 L230,232 L250,232 L250,250 L670,250 L670,232 L690,232 L690,250 L840,250 L840,232 L860,232 L860,250 L880,250 L880,370"/>
+    <path pathLength="1" d="M110,250 L110,150 L120,150 L120,134 L136,134 L136,150 L164,150 L164,134 L180,134 L180,150 L190,150 L190,250"/>
+    <path pathLength="1" d="M730,250 L730,150 L740,150 L740,134 L756,134 L756,150 L784,150 L784,134 L800,134 L800,150 L810,150 L810,250"/>
+    <path pathLength="1" d="M330,250 L330,190 L590,190 L590,250 M370,190 L370,130 L550,130 L550,190 M405,130 L405,75 L515,75 L515,130 M440,75 L440,55 L480,55 L480,75"/>
+    <path pathLength="1" d="M410,370 L410,310 A50,50 0 0 1 510,310 L510,370"/>
+    <path pathLength="1" d="M440,250 L440,190 M480,250 L480,190 M460,130 L460,190" stroke-width="3"/>
+   </g>
+   <g class="ln draw2" stroke="#9A7432" stroke-width="4">
+    <path pathLength="1" d="M265,370 L262,290 M262,290 C240,270 220,272 205,285 M262,290 C255,265 240,255 222,256 M262,290 C275,262 292,256 310,262 M262,290 C285,280 300,288 312,300"/>
+    <path pathLength="1" d="M655,370 L658,290 M658,290 C636,270 616,272 601,285 M658,290 C651,265 636,255 618,256 M658,290 C671,262 688,256 706,262 M658,290 C681,280 696,288 708,300"/>
+    <path pathLength="1" d="M70,300 L100,300 M820,300 L850,300 M70,330 L100,330 M820,330 L850,330" stroke-width="3"/>
+   </g>
+  </svg>
+ </div>
+ <div id="s4lab" class="el chip" style="left:540px;top:800px">BABILONIA</div>
+ <div id="crown" class="el" style="left:540px;top:1035px;width:170px">
+  <svg viewBox="-60 -50 120 90" width="100%">
+   <circle id="cglow" r="70" fill="#F5DEA6" opacity="0"/>
+   <path d="M-46,28 L-50,-22 L-24,2 L0,-36 L24,2 L50,-22 L46,28 Z" fill="#E2C27F" stroke="#9A7432" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M-46,28 L46,28 L44,38 L-44,38 Z" fill="#C9A35C" stroke="#9A7432" stroke-width="4" stroke-linejoin="round"/>
+   <circle cx="0" cy="-36" r="5" fill="#9A7432"/><circle cx="-50" cy="-22" r="4.5" fill="#9A7432"/><circle cx="50" cy="-22" r="4.5" fill="#9A7432"/>
+   <circle cx="0" cy="14" r="6" fill="#FFFDF8" stroke="#9A7432" stroke-width="2.5"/>
+  </svg>
+ </div>
+ <svg id="dustfall" class="el" style="left:290px;top:1230px" width="300" height="80" viewBox="-150 -40 300 80"><g class="ln" stroke="#9A7432" stroke-width="4"><path d="M-60,10 L-110,-10"/><path d="M-50,-8 L-90,-36"/><path d="M60,10 L110,-10"/><path d="M50,-8 L90,-36"/></g></svg>
+</div>
+
+<!-- S5 -->
+<div class="scene" id="s5">
+ <div id="scroll" class="el" style="left:540px;top:760px;width:860px;height:860px">
+  <div id="sbody" style="position:absolute;left:30px;right:30px;top:30px;height:800px;background:linear-gradient(90deg,#EBDDBD 0%,#F6ECD4 12%,#FAF3E2 50%,#F6ECD4 88%,#EBDDBD 100%);border-left:2.5px solid #9A7432;border-right:2.5px solid #9A7432;box-shadow:0 20px 40px rgba(14,26,43,.12);overflow:hidden">
+   <div style="position:absolute;inset:18px;border:1.5px dashed rgba(154,116,50,.45)"></div>
+  </div>
+  <div id="rollT" style="position:absolute;left:0;right:0;top:0;height:60px;border-radius:30px;background:linear-gradient(#E8D5A8,#F5E8C8 45%,#D9BF86);border:2.5px solid #9A7432"></div>
+  <div id="rollB" style="position:absolute;left:0;right:0;top:800px;height:60px;border-radius:30px;background:linear-gradient(#E8D5A8,#F5E8C8 45%,#D9BF86);border:2.5px solid #9A7432"></div>
+ </div>
+ <div id="s5y" class="el serif" style="left:540px;top:440px;font-size:62px;color:#9A7432;white-space:nowrap">Año 400 aprox.</div>
+ <div id="s5v" class="el" style="left:540px;top:525px;font:700 30px 'InterX';letter-spacing:.2em;white-space:nowrap">VULGATA · TRADUCCIÓN LATINA</div>
+ <div id="s5w" class="el" style="left:540px;top:680px;font:700 200px 'Caveat',cursive;color:#0E1A2B;white-space:nowrap;line-height:1.1;padding:0 30px">lucifer</div>
+ <svg id="s5arr" class="el" style="left:540px;top:790px" width="500" height="80" viewBox="-250 -40 500 80"><g class="ln" stroke="#9A7432" stroke-width="4"><path pathLength="1" d="M-40,-30 L-200,30 M-200,30 L-180,8 M-200,30 L-172,32"/><path pathLength="1" d="M40,-30 L200,30 M200,30 L180,8 M200,30 L172,32"/></g></svg>
+ <div id="lux" class="el" style="left:320px;top:925px;text-align:center"><div style="font:900 104px/1 'InterX';color:#9A7432">LUX</div><div class="gar" style="font-size:48px">(luz)</div></div>
+ <div id="plus" class="el" style="left:540px;top:905px;font:900 80px 'InterX';color:#0E1A2B">+</div>
+ <div id="ferre" class="el" style="left:760px;top:925px;text-align:center"><div style="font:900 104px/1 'InterX';color:#9A7432">FERRE</div><div class="gar" style="font-size:48px">(llevar)</div></div>
+ <div id="s5eq" class="el serif" style="left:540px;top:1060px;font-size:68px;white-space:nowrap">= portador de luz</div>
+ <div id="stamp" class="el" style="left:540px;top:1185px;font:900 44px 'InterX';color:#FFFDF8;background:#0E1A2B;border:3px solid #9A7432;border-radius:16px;padding:16px 36px;white-space:nowrap;letter-spacing:.02em;box-shadow:0 12px 26px rgba(14,26,43,.25)">NO ERA UN NOMBRE PROPIO</div>
+</div>
+
+<!-- S6 -->
+<div class="scene" id="s6">
+ <div id="s6c" class="el chip" style="left:540px;top:290px">✦ LO CURIOSO ✦</div>
+ <div id="s6card" class="el card" style="left:540px;top:560px">
+  <div class="ref">2 Pedro 1:19 — Vulgata latina</div>
+  <div class="quote lat">“...donec dies inlucescat et <span class="hl" id="hl3">lucifer</span> oriatur in cordibus vestris”</div>
+ </div>
+ <svg id="s6arr" class="el" style="left:540px;top:790px" width="60" height="90" viewBox="-30 -45 60 90"><g class="ln" stroke="#9A7432" stroke-width="5"><path pathLength="1" d="M0,-40 L0,38 M-18,20 L0,40 L18,20"/></g></svg>
+ <div id="s6lab" class="el gar" style="left:540px;top:900px;font-size:66px;color:#9A7432;white-space:nowrap;background:#FFFDF8;border:2.5px solid #9A7432;border-radius:60px;padding:4px 44px 12px">“lucero de la mañana”</div>
+ <div id="heart" class="el" style="left:540px;top:1140px;width:300px">
+  <svg viewBox="-150 -150 300 300" width="100%">
+   <defs><radialGradient id="hg"><stop offset="0" stop-color="#FFEFC4" stop-opacity=".95"/><stop offset=".5" stop-color="#F6DDA0" stop-opacity=".4"/><stop offset="1" stop-color="#F6DDA0" stop-opacity="0"/></radialGradient></defs>
+   <circle id="hglow" r="150" fill="url(#hg)" opacity="0"/>
+   <path class="ln" id="hpath" pathLength="1" stroke="#0E1A2B" stroke-width="6" d="M0,80 C-60,40 -100,5 -100,-35 C-100,-70 -70,-90 -45,-90 C-22,-90 -6,-75 0,-58 C6,-75 22,-90 45,-90 C70,-90 100,-70 100,-35 C100,5 60,40 0,80 Z"/>
+  </svg>
+ </div>
+ <svg id="hstar" class="el" style="left:540px;top:1000px" width="70" height="70" viewBox="-35 -35 70 70"><path d="M0,-30 C3,-8 8,-3 30,0 C8,3 3,8 0,30 C-3,8 -8,3 -30,0 C-8,-3 -3,-8 0,-30Z" fill="#E7C27A" stroke="#9A7432" stroke-width="2.5"/></svg>
+</div>
+
+<!-- S7 -->
+<div class="scene" id="s7">
+ <svg id="s7sky" class="el" style="left:540px;top:430px" width="1080" height="420" viewBox="0 0 1080 420"><g id="s7stars"></g></svg>
+ <div id="fstar" class="el" style="left:900px;top:260px;width:360px;height:60px">
+  <svg viewBox="-330 -30 360 60" width="360" height="60"><defs><linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#9A7432" stop-opacity="0"/><stop offset="1" stop-color="#9A7432" stop-opacity=".8"/></linearGradient></defs>
+   <path d="M-320,0 L-6,-7 L-6,7 Z" fill="url(#tr)"/>
+   <path d="M0,-22 C2,-6 6,-2 22,0 C6,2 2,6 0,22 C-2,6 -6,2 -22,0 C-6,-2 -2,-6 0,-22Z" fill="#E7C27A" stroke="#9A7432" stroke-width="2"/></svg>
+ </div>
+ <svg id="tl" class="el" style="left:540px;top:820px" width="1080" height="60" viewBox="0 -30 1080 60">
+  <g class="ln" stroke="#9A7432" stroke-width="5"><path id="tl1" pathLength="1" d="M190,0 L540,0"/><path id="tl2" pathLength="1" d="M540,0 L890,0"/></g>
+  <g class="ln" stroke="#9A7432" stroke-width="5"><path id="ah1" d="M500,-14 L516,0 L500,14"/><path id="ah2" d="M850,-14 L866,0 L850,14"/></g>
+ </svg>
+ <div id="n1" class="el" style="left:190px;top:820px;width:44px;height:44px;border-radius:50%;background:#FFFDF8;border:6px solid #9A7432"></div>
+ <div id="n2" class="el" style="left:540px;top:820px;width:44px;height:44px;border-radius:50%;background:#FFFDF8;border:6px solid #9A7432"></div>
+ <div id="n3" class="el" style="left:890px;top:820px;width:44px;height:44px;border-radius:50%;background:#9A7432;border:6px solid #9A7432"></div>
+ <div id="t1" class="el" style="left:190px;top:985px;text-align:center;white-space:nowrap"><div style="font:900 44px 'InterX';letter-spacing:.04em">HEBREO</div><div style="font:700 76px/1.25 'Frank Ruhl Libre',serif;color:#9A7432">הילל</div><div class="gar" style="font-size:44px;line-height:1.1">el brillante</div></div>
+ <div id="t2" class="el" style="left:540px;top:985px;text-align:center;white-space:nowrap"><div style="font:900 44px 'InterX';letter-spacing:.04em">VULGATA</div><div class="serif" style="font-size:60px;line-height:1.4;color:#9A7432">año 400</div><div class="gar" style="font-size:44px;line-height:1.1">“lucifer” = lucero</div></div>
+ <div id="t3" class="el" style="left:885px;top:985px;text-align:center;white-space:nowrap"><div style="font:900 44px 'InterX';letter-spacing:.04em">TRADICIÓN</div><div class="serif" style="font-size:60px;line-height:1.4;color:#9A7432">“Lucifer”</div><div class="gar" style="font-size:44px;line-height:1.1">nombre popular</div></div>
+</div>
+
+<!-- S8 -->
+<div class="scene" id="s8">
+ <svg id="bal" class="el" style="left:540px;top:350px" width="420" height="260" viewBox="-210 -110 420 260">
+  <g class="ln draw3" stroke="#9A7432" stroke-width="5">
+   <path pathLength="1" d="M0,-90 L0,120 M-60,125 L60,125"/>
+   <g id="beam"><path pathLength="1" d="M-150,-60 L150,-60"/>
+    <path pathLength="1" d="M-150,-60 L-190,20 M-150,-60 L-110,20 M-200,20 C-190,50 -110,50 -100,20 Z"/>
+    <path pathLength="1" d="M150,-60 L110,20 M150,-60 L190,20 M100,20 C110,50 190,50 200,20 Z"/></g>
+   <circle pathLength="1" cx="0" cy="-90" r="10"/>
+  </g>
+ </svg>
+ <svg id="sep" class="el" style="left:540px;top:900px" width="20" height="700" viewBox="-10 -350 20 700"><path class="ln" pathLength="1" stroke="#9A7432" stroke-width="4" d="M0,-340 L0,340"/><circle cx="0" cy="0" r="9" fill="#9A7432"/></svg>
+ <div id="pL" class="el card" style="left:283px;top:900px;width:470px;height:660px;padding:40px 28px">
+  <div style="font:900 38px/1.15 'InterX';color:#0E1A2B">LO QUE DICE<br><span style="color:#9A7432">EL TEXTO</span></div>
+  <div id="pLc" style="margin-top:46px">
+   <svg width="120" height="94" viewBox="-150 -120 300 240"><g class="ln" stroke="#9A7432" stroke-width="12"><path d="M0,-70 C-30,-90 -80,-95 -127,-84 L-127,77 C-80,66 -30,70 0,92 C30,70 80,66 127,77 L127,-84 C80,-95 30,-90 0,-70 Z M0,-70 L0,92"/></g></svg>
+   <div class="serif" style="font-size:64px;color:#9A7432;margin-top:18px">lucero</div>
+   <div class="gar" style="font-size:40px">de la mañana</div>
+   <div style="width:80px;height:2px;background:#9A7432;margin:26px auto"></div>
+   <div class="serif" style="font-size:50px;line-height:1.1">rey de<br>Babilonia</div>
+  </div>
+ </div>
+ <div id="pR" class="el card" style="left:797px;top:900px;width:470px;height:660px;padding:40px 28px">
+  <div style="font:900 38px/1.15 'InterX';color:#0E1A2B">LO QUE DICE<br><span style="color:#9A7432">LA TRADICIÓN</span></div>
+  <div id="pRc" style="margin-top:46px">
+   <svg width="150" height="100" viewBox="-110 -40 150 100"><defs><linearGradient id="tr2" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#9A7432" stop-opacity="0"/><stop offset="1" stop-color="#9A7432" stop-opacity=".8"/></linearGradient></defs><path d="M-105,52 L-4,-4 L4,6 Z" fill="url(#tr2)"/><path d="M0,-22 C2,-6 6,-2 22,0 C6,2 2,6 0,22 C-2,6 -6,2 -22,0 C-6,-2 -2,-6 0,-22Z" fill="#E7C27A" stroke="#9A7432" stroke-width="2"/></svg>
+   <div class="serif" style="font-size:64px;color:#9A7432;margin-top:12px">Lucifer</div>
+   <div class="gar" style="font-size:40px">como</div>
+   <div style="width:80px;height:2px;background:#9A7432;margin:26px auto"></div>
+   <div class="serif" style="font-size:50px;line-height:1.1">nombre del<br>diablo</div>
+  </div>
+ </div>
+</div>
+
+<!-- S9 logo -->
+<div class="scene" id="s9">
+ <div id="lbook" class="el" style="left:540px;top:819px;width:306px">
+  <svg viewBox="-140 -100 280 200" width="100%"><g class="ln draw4" stroke="#9A7432" stroke-width="6.5">
+   <path pathLength="1" d="M0,-70 C-30,-90 -80,-95 -127,-84 L-127,77 C-80,66 -30,70 0,92"/>
+   <path pathLength="1" d="M0,-70 C30,-90 80,-95 127,-84 L127,77 C80,66 30,70 0,92"/>
+   <path pathLength="1" d="M0,-70 L0,92"/>
+   <path pathLength="1" d="M47,-86 L47,-22 L62,-37 L77,-22 L77,-90"/></g></svg>
+ </div>
+ <div id="lname" class="el" style="left:540px;top:1093px;font:700 132px 'Fraunces',serif;color:#0E1A2B;white-space:nowrap;padding:0 20px">Versículo</div>
+ <div id="lsub" class="el" style="left:540px;top:1221px;display:flex;align-items:center;gap:34px">
+  <div id="ll1" style="width:100px;height:3px;background:#9A7432"></div>
+  <div style="font:500 40px 'InterX';font-weight:600;letter-spacing:.42em;color:#9A7432;margin-right:-.42em;white-space:nowrap">Y CONTEXTO</div>
+  <div id="ll2" style="width:100px;height:3px;background:#9A7432"></div>
+ </div>
+</div>
+
+<div id="sub"><div id="subB"></div><div id="subF"></div></div>
+</div>
+
+<script src="subs.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x));
+const P=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eb=x=>{const c1=1.9,c3=c1+1;return x<=0?0:x>=1?1:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function T(el,o,dx=0,dy=0,s=1,r=0){if(typeof el==='string')el=$(el);el.style.opacity=o;el.style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${s}) rotate(${r}deg)`;}
+// entrance types
+function pop(id,t,t0,d=.45){const p=P(t,t0,d);T(id,cl(p*3),0,0,lerp(.4,1,eb(p)));return p}
+function up(id,t,t0,d=.6,dist=60){const p=eo(P(t,t0,d));T(id,p,0,(1-p)*dist);return p}
+function slide(id,t,t0,d=.6,dist=120){const p=eo(P(t,t0,d));T(id,p,(1-p)*dist,0);return p}
+function draw(root,t,t0,d,sel='path,circle'){const ps=(typeof root==='string'?document.querySelector(root):root).querySelectorAll(sel);const n=ps.length;
+ ps.forEach((pth,i)=>{const p=eio(P(t,t0+i*d*.35/n*1.0,d*0.65+0.0001));pth.style.strokeDasharray='1 1';pth.style.strokeDashoffset=1-p;});}
+function sceneVis(id,t,a,b,f=.4){const el=$(id);if(t<a-0.01||t>b+0.01){el.style.display='none';return 0}
+ el.style.display='block';const i=eo(P(t,a,f)),o=1-eio(P(t,b-f,f));el.style.opacity=Math.min(i,o);el.style.transform=`translateX(${(1-i)*80-(1-o)*80}px)`;return 1}
+function inline(id,t,t0,d=.35){const el=$(id);const p=P(t,t0,d);el.style.opacity=cl(p*3);el.style.transform=`translateY(${(1-eb(p))*30}px) scale(${lerp(.5,1,eb(p))})`;}
+function hl(id,t,t0){const el=$(id);const p=eo(P(t,t0,.5));el.style.color=p>0?`rgb(${lerp(14,154,p)},${lerp(26,116,p)},${lerp(43,50,p)})`:'';el.style.backgroundSize=`${p*100}% 40%`;el.style.fontWeight=p>.3?700:500}
+
+// ---- static generation
+(function(){
+ let s='';for(let i=0;i<28;i++){s+=`<circle r="${2+(i*7)%5}" fill="#9A7432"/>`}$('dust').innerHTML=s;
+ let r='';for(let i=0;i<9;i++){const a=(-160+i*17.5)*Math.PI/180;r+=`<path pathLength="1" d="M${Math.cos(a)*110},${-95+Math.sin(a)*40} L${Math.cos(a)*175},${-95+Math.sin(a)*95}"/>`}$('rays').innerHTML=r;
+ let l='';for(let k=0;k<6;k++){const y=-52+k*22;l+=`<path d="M-108,${y} C-80,${y-8} -40,${y-6} -14,${y+4}"/><path d="M14,${y+4} C40,${y-6} 80,${y-8} 108,${y}"/>`}$('lines').innerHTML=l;
+ let st='';for(let i=0;i<40;i++){const x=(i*137.5)%900,y=(i*71.3)%420;st+=`<circle cx="${x}" cy="${y}" r="${1.5+(i%3)}" fill="#FFF6DC"/>`}$('stars').innerHTML=st;
+ let s7='';for(let i=0;i<14;i++){const x=60+(i*157)%960,y=40+(i*89)%330;s7+=`<path d="M${x},${y-10} L${x},${y+10} M${x-10},${y} L${x+10},${y}" stroke="#9A7432" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>`}$('s7stars').innerHTML=s7;
+})();
+
+// ---- subtitles
+const KW=['lucifer','lucero','babilonia','vulgata','venus','cristo','tradicion','tradición'];
+let curSub=-1;
+function subs(t){
+ let idx=-1;for(let i=0;i<SUBS.length;i++){if(t>=SUBS[i].s&&t<SUBS[i].e){idx=i;break}}
+ const B=$('subB'),F=$('subF');
+ if(idx!==curSub){curSub=idx;
+  if(idx<0){B.innerHTML='';F.innerHTML='';}
+  else{const words=SUBS[idx].t.split(' ');
+   const h=words.map(w=>{const n=w.toLowerCase().replace(/[¿?¡!,.]/g,'');return KW.includes(n)?`<span class="k">${w}</span>`:w}).join(' ');
+   B.innerHTML=`<div class="w"><div class="t">${SUBS[idx].t}</div></div>`;F.innerHTML=`<div class="w"><div class="t">${h}</div></div>`;
+   const wd=F.querySelector('.t').scrollWidth;const sc=Math.min(1,960/wd);
+   [B,F].forEach(x=>x.querySelector('.w').dataset.sc=sc);}
+ }
+ if(idx>=0){const p=P(t,SUBS[idx].s,.2);const e=1-P(t,SUBS[idx].e-0.0,0.001);
+  [B,F].forEach(x=>{const w=x.querySelector('.w');const sc=+w.dataset.sc;w.style.opacity=cl(p*4);w.style.transform=`translate(-50%,-50%) scale(${sc*lerp(.72,1,eb(p))})`;});}
+ const fin=1-P(t,87.5,.4);$('sub').style.opacity=fin;
+}
+
+function render(t){
+ // dust
+ $('dust').querySelectorAll('circle').forEach((c,i)=>{const sp=10+(i*13)%22;const x=(i*389.3)%1080+Math.sin(t*.4+i)*24;const y=((i*733.7)%2000-t*sp+4000)%2000-40;c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('opacity',(.10+((i*7)%5)*.03)*(1-P(t,86.8,.8)))});
+ // header
+ const hp=eo(P(t,0.1,.6));T('hdr',hp*(1-P(t,83.9,.4)),0,(1-hp)*-30);
+
+ // book (global, scenes 1-2)
+ const bk=$('book');
+ if(t<16.5){bk.style.display='block';
+  let x=540,y=860,w=640;
+  const m1=eio(P(t,4.75,.8)); y=lerp(860,600,m1); w=lerp(640,560,m1);
+  const m2=eio(P(t,10.2,.8)); y=lerp(y,325,m2); w=lerp(w,250,m2);
+  bk.style.width=w+'px';
+  const o=P(t,0.2,.3)*(1-P(t,15.9,.45));
+  T(bk,o,0,y-880,1,0);
+  draw(bk.querySelector('.draw'),t,.3,1.8);
+  $('bookFill').setAttribute('opacity',.9*eo(P(t,1.8,.8)));
+  $('lines').setAttribute('opacity',.3*eo(P(t,2.0,.8)));
+  // rays
+  const rp=P(t,2.3,.9);const rays=$('rays');rays.setAttribute('opacity',(rp>0?1:0)*(1-P(t,4.6,.4)));
+  rays.querySelectorAll('path').forEach((p,i)=>{p.style.strokeDasharray='1 1';p.style.strokeDashoffset=1-eo(cl(rp*1.6-i*.07));p.style.opacity=.55+.45*Math.sin(t*3+i)});
+  // flips
+  const flips=[5.45,6.15,6.85,7.55,8.3,9.1];let fo=0,sc=1;
+  for(const f0 of flips){const d=f0>=9?0.85:0.62;const p=P(t,f0,d);if(p>0&&p<1){fo=1;sc=Math.cos(Math.PI*eio(p));}}
+  const fl=$('flip');fl.setAttribute('opacity',fo);fl.setAttribute('transform',`scale(${sc},${1-0.04*Math.sin(Math.acos(Math.max(-1,Math.min(1,sc))))})`);
+ } else bk.style.display='none';
+
+ // S1
+ if(sceneVis('s1',t,0,5.05)){
+  pop('s1t',t,0.05,.55);
+  const q=$('s1q');q.style.transform=`rotate(${Math.sin(t*2.2)*8}deg) translateY(${Math.sin(t*2.2+1)*-6}px)`;
+  const u=eo(P(t,.6,.6))*(1-P(t,2.0,.4));T('s1u',u,0,0,1);$('s1u').style.width=380*u+'px';
+ }
+ // S2
+ if(sceneVis('s2',t,4.9,16.35)){
+  const out1=1-eio(P(t,10.15,.45));
+  pop('s2pill',t,6.4); $('s2pill').style.opacity*=out1;
+  up('s2ref',t,7.5,.55,50); $('s2ref').style.opacity*=out1;
+  inline('s2a',t,8.62); inline('s2b',t,9.8);
+  const cp=eo(P(t,10.6,.7));T('s2card',cp,0,(1-cp)*160,lerp(.92,1,cp));
+  hl('hl1',t,14.3);
+  const g=P(t,14.3,.3)*(1-P(t,15.6,.6));$('hl1').style.textShadow=`0 0 ${18*g}px rgba(231,194,122,${g})`;
+ }
+ // S3
+ if(sceneVis('s3',t,16.3,27.75)){
+  const ho=1-eio(P(t,22.45,.5)),hy=-eio(P(t,22.45,.5))*120;
+  const c=pop('s3c',t,16.45);T('s3c',$('s3c').style.opacity*ho,0,hy,lerp(.4,1,eb(c)));
+  const hp=P(t,16.75,1.0);const he=$('s3h');T(he,(hp>0?1:0)*ho,0,hy,1);he.style.clipPath=`inset(-20% 0 -20% ${100-eio(hp)*100}%)`;
+  T('s3r',ho,0,hy);inline('r1',t,18.14);inline('r2',t,18.66);inline('r3',t,18.92);
+  const dp=eo(P(t,19.6,.5));T('s3d',dp*ho,0,hy);$('s3d').style.width=dp*220+'px';
+  const tp=eo(P(t,20.2,.6));T('s3tr',tp*ho,0,hy+(1-tp)*40);$('s3tr2').style.opacity=eo(P(t,21.45,.5));
+  // sky
+  const sp=eo(P(t,22.55,.8));T('sky',sp,0,(1-sp)*260,lerp(.94,1,sp));
+  $('stars').querySelectorAll('circle').forEach((c,i)=>c.setAttribute('opacity',.35+.35*Math.sin(t*2+i*1.7)));
+  $('sunglow').setAttribute('opacity',.6+.4*eio(P(t,22.8,3)));
+  const vp=P(t,24.4,.8);const vs=eb(vp);
+  $('venus').setAttribute('transform',`translate(650,230) scale(${vs*(1+.06*Math.sin(t*5))})`);
+  $('vspark').setAttribute('transform',`rotate(${t*12}) scale(${.8+.25*Math.sin(t*4)})`);
+  $('vglow').setAttribute('opacity',.7+.3*Math.sin(t*3));
+  const lp=P(t,25.9,.35);const vl=document.querySelector('.vline');vl.style.strokeDasharray='1 1';vl.style.strokeDashoffset=1-eo(lp);
+  const vt=$('vtag');const tp2=P(t,26.0,.45);vt.style.opacity=cl(tp2*3);vt.style.transform=`translate(-50%,-50%) scale(${lerp(.4,1,eb(tp2))})`;
+ }
+ // S4
+ if(sceneVis('s4',t,27.6,39.85)){
+  const out=eio(P(t,34.9,.6));
+  const c=pop('s4c',t,27.75);T('s4c',$('s4c').style.opacity*(1-out),0,-out*120,lerp(.4,1,eb(c)));
+  const cp=eo(P(t,28.74,.7));T('s4card',cp*(1-out),0,(1-cp)*160-out*200,lerp(.92,1,cp));
+  hl('hl2',t,33.95);
+  const ci=eo(P(t,32.7,.5));T('city',ci,0,(1-ci)*80);
+  draw('#city',t,32.8,1.7,'.draw2 path');$('cityfill').setAttribute('opacity',.9*eo(P(t,34.0,.7)));
+  const lb=pop('s4lab',t,34.28,.4);T('s4lab',$('s4lab').style.opacity*(1-P(t,35.4,.4)),0,0,lerp(.4,1,eb(lb)));
+  // crown: appear 35.3 at ziggurat top (y ~ 1045-200+55 => ~905), rise to 360, fall at 38.72 to ground ~1195
+  let cy=880,cr=0,cs=1;const ca=P(t,35.25,.45);
+  const rise=eio(P(t,36.3,1.6));cy=lerp(880,390,rise);cs=lerp(1,1.35,rise);cy+=Math.sin(t*2.5)*8*rise;
+  const fall=P(t,38.72,.62);
+  let cx=0;if(fall>0){const fy=fall*fall;cy=lerp(390+Math.sin(38.72*2.5)*8,1185,fy);cr=lerp(0,-30,fall);cs=lerp(1.35,.85,fall);cx=lerp(0,-250,fall);}
+  const bounce=P(t,39.34,.4);if(bounce>0){cy=1185-Math.sin(bounce*Math.PI)*34*(1-bounce);cr=-30+bounce*-8;cx=-250;}
+  T('crown',eo(ca),cx,cy-1035,cs*lerp(.3,1,eb(ca)),cr);
+  $('cglow').setAttribute('opacity',.55*rise*(1-fall));
+  const dfp=P(t,39.32,.45);T('dustfall',dfp>0&&dfp<1?1-dfp:0,0,-10*dfp,lerp(.6,1.2,dfp));
+ }
+ // S5
+ if(sceneVis('s5',t,39.75,55.2)){
+  const sc=$('scroll');const so=eo(P(t,39.85,.35));T(sc,so,0,0,lerp(.9,1,so));
+  const un=eio(P(t,40.1,.9));const h=lerp(0,800,un);
+  $('sbody').style.height=h+'px';$('sbody').style.top=(30+(800-h)/2)+'px';$('rollT').style.top=((800-h)/2)+'px';$('rollB').style.top=(800-(800-h)/2)+'px';
+  pop('s5y',t,42.6);up('s5v',t,45.8,.5,30);
+  const wp=P(t,47.9,.9);const we=$('s5w');T(we,wp>0?1:0,0,0,1);we.style.clipPath=`inset(-30% ${100-eio(wp)*100}% -30% 0)`;
+  draw('#s5arr',t,48.6,.5);
+  pop('lux',t,48.95);pop('plus',t,49.3,.35);pop('ferre',t,49.55);
+  up('s5eq',t,50.0,.55,40);
+  const st=P(t,51.44,.4);T('stamp',cl(st*3),0,0,lerp(1.8,1,eo(st)),-3);
+ }
+ // S6
+ if(sceneVis('s6',t,55.05,68.5)){
+  pop('s6c',t,55.3);
+  const cp=eo(P(t,56.72,.7));T('s6card',cp,0,(1-cp)*160,lerp(.92,1,cp));
+  hl('hl3',t,58.3);const g=P(t,58.3,.3)*(1-P(t,59.8,.6));$('hl3').style.textShadow=`0 0 ${18*g}px rgba(231,194,122,${g})`;
+  const ap=P(t,62.45,.5);$('s6arr').style.opacity=ap>0?1:0;draw('#s6arr',t,62.45,.5);
+  pop('s6lab',t,62.95);
+  const hp=P(t,63.9,1.0);$('heart').style.opacity=hp>0?1:0;draw('#heart',t,63.9,1.0,'#hpath');
+  const hf=document.querySelector('#hpath');hf.setAttribute('fill',`rgba(231,194,122,${.25*eo(P(t,65.1,.8))})`);
+  const sp=P(t,64.3,1.0);T('hstar',cl(sp*4)*(1-P(t,65.6,.6)*0.0),0,lerp(0,140,eio(sp)),lerp(.6,1,eo(sp))*(1+.08*Math.sin(t*5)),t*30);
+  const glow=eo(P(t,64.9,1.0))*(0.8+0.2*Math.sin(t*3))+0.35*P(t,67.8,.3)*(1-P(t,68.2,.3));
+  $('hglow').setAttribute('opacity',glow);
+  $('heart').style.transform=`translate(-50%,-50%) scale(${1+.03*Math.sin(t*3)*P(t,65,.5)+.06*P(t,67.8,.25)*(1-P(t,68.1,.3))})`;
+ }
+ // S7
+ if(sceneVis('s7',t,68.4,77.5)){
+  T('s7sky',eo(P(t,68.5,.6)));
+  $('s7stars').querySelectorAll('path').forEach((p,i)=>p.setAttribute('opacity',.3+.3*Math.sin(t*2+i)));
+  const l1=$('tl1'),l2=$('tl2');[l1,l2].forEach(l=>l.style.strokeDasharray='1 1');
+  l1.style.strokeDashoffset=1-eio(P(t,68.75,.7));l2.style.strokeDashoffset=1-eio(P(t,74.4,.55));
+  $('ah1').style.opacity=P(t,69.3,.15);$('ah2').style.opacity=P(t,74.85,.15);
+  pop('n1',t,68.6,.4);pop('t1',t,68.75);pop('n2',t,69.35,.4);pop('t2',t,69.5);pop('n3',t,74.9,.4);pop('t3',t,75.0);
+  // falling star 72.85 -> 74.1
+  const fp=P(t,72.85,1.25);const fe=eio(fp);
+  const x0=980,y0=230,x1=300,y1=560;const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI+180;
+  T('fstar',cl(fp*6)*(1-P(t,73.7,.45)),lerp(x0,x1,fe)-900,lerp(y0,y1,fe)-260,1,ang);
+  $('fstar').style.transformOrigin='100% 50%';
+ }
+ // S8
+ if(sceneVis('s8',t,77.4,84.15)){
+  const bo=P(t,77.45,.2);$('bal').style.opacity=bo;draw('#bal',t,77.5,1.2,'.draw3 path,.draw3 circle');
+  $('beam').setAttribute('transform',`rotate(${Math.sin(t*1.6)*3.5*P(t,78.5,.6)})`);
+  const so=P(t,77.6,.1);$('sep').style.opacity=so;draw('#sep',t,77.6,.8,'path');
+  const rp=eo(P(t,77.75,.6));T('pR',rp,(1-rp)*120,0);
+  const lp=eo(P(t,79.85,.6));T('pL',lp,-(1-lp)*120,0);
+  const rc=P(t,78.3,.45);$('pRc').style.opacity=cl(rc*3);$('pRc').style.transform=`translateY(${(1-eo(rc))*30}px)`;
+  const lc=P(t,80.4,.45);$('pLc').style.opacity=cl(lc*3);$('pLc').style.transform=`translateY(${(1-eo(lc))*30}px)`;
+  const hg=P(t,81.55,.3)*(1-P(t,83.3,.5));$('pL').style.boxShadow=`0 22px 50px rgba(14,26,43,.13),0 0 ${40*hg}px rgba(231,194,122,${.9*hg})`;
+ }
+ // S9
+ if(sceneVis('s9',t,84.05,88.2,.35)){
+  const bp=P(t,84.25,.15);$('lbook').style.opacity=bp;draw('#lbook',t,84.25,1.3,'.draw4 path');
+  const np=P(t,85.0,.8);const ne=$('lname');T(ne,np>0?1:0,0,(1-eo(np))*20);ne.style.clipPath=`inset(-30% ${100-eio(np)*100}% -30% 0)`;
+  const sp=eo(P(t,85.7,.6));T('lsub',sp);$('ll1').style.width=$('ll2').style.width=(100*eo(P(t,86.0,.6)))+'px';
+  const fo=1-eio(P(t,87.45,.5));$('s9').style.opacity=Math.min(+$('s9').style.opacity,fo);
+ }
+ subs(t);
+}
+window.render=render;
+</script>
+</body></html>
