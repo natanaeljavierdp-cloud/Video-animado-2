@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:900;src:url(fonts/Inter-Black.otf)}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/Inter-Bold.otf)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/Inter-SemiBold.otf)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/Inter-Medium.otf)}
+@font-face{font-family:Crimson;font-weight:600;src:url(fonts/crimson-pro-latin-600-normal.woff2)}
+@font-face{font-family:Crimson;font-weight:700;src:url(fonts/crimson-pro-latin-700-normal.woff2)}
+@font-face{font-family:Lora;font-weight:500;src:url(fonts/lora-latin-500-normal.woff2)}
+@font-face{font-family:Lora;font-weight:600;src:url(fonts/lora-latin-600-normal.woff2)}
+@font-face{font-family:Lora;font-weight:500;font-style:italic;src:url(fonts/lora-latin-500-italic.woff2)}
+@font-face{font-family:Lora;font-weight:600;font-style:italic;src:url(fonts/lora-latin-600-italic.woff2)}
+:root{--cream:#F7F4EC;--navy:#0E1A2B;--gold:#9A7432;--paper:#FFFCF4}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--cream);font-family:Inter}
+.layer,.scene{position:absolute;inset:0;will-change:transform,opacity}
+svg.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.abs{position:absolute;left:0;width:1080px;text-align:center}
+.card{position:absolute;left:60px;width:960px;background:var(--paper);border:3px solid var(--gold);border-radius:20px;
+ box-shadow:0 22px 50px rgba(14,26,43,.20),0 4px 10px rgba(14,26,43,.08);padding:46px 58px 52px;text-align:left}
+.card::before{content:"";position:absolute;inset:11px;border:1.5px solid rgba(154,116,50,.45);border-radius:12px;pointer-events:none}
+.ref{font:700 35px Inter;color:var(--gold);letter-spacing:.5px;margin-bottom:22px;display:flex;align-items:center;gap:16px}
+.ref::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(154,116,50,.6),rgba(154,116,50,0))}
+.quote{font:500 50px/1.42 Lora;color:var(--navy)}
+.quote .q{color:var(--gold);font-weight:600}
+.hl{background-image:linear-gradient(rgba(154,116,50,.22),rgba(154,116,50,.22));background-repeat:no-repeat;background-position:0 88%;background-size:0% 40%;border-radius:4px}
+#sub{position:absolute;left:40px;width:1000px;top:1290px;height:200px;display:flex;align-items:center;justify-content:center;text-align:center}
+#subIn{font:900 84px/1.08 Inter;letter-spacing:-1px;color:var(--navy);-webkit-text-stroke:16px #fff;paint-order:stroke fill;transform-origin:50% 60%}
+#subIn.night{color:var(--cream);-webkit-text-stroke:16px var(--navy)}
+#subIn .g{color:var(--gold)}
+.big{font:900 150px/1 Inter;color:var(--navy);letter-spacing:-3px}
+.pill{display:inline-block;padding:14px 34px;border:3px solid var(--gold);border-radius:60px;background:var(--paper);font:800 44px Inter;color:var(--navy);box-shadow:0 8px 20px rgba(14,26,43,.12)}
+</style></head><body>
+<div id="stage">
+ <!-- backgrounds -->
+ <div class="layer" id="bgNight" style="background:radial-gradient(ellipse at 50% 35%,#1B2C45 0%,#0E1A2B 70%);opacity:0"></div>
+ <svg class="full" id="stars"></svg>
+ <svg class="full" id="particles"></svg>
+
+ <!-- SCENE 1: hook -->
+ <div class="scene" id="s1">
+  <div class="abs" id="s1title" style="top:400px;font:700 230px/1 Crimson;color:var(--gold);letter-spacing:2px">JUAN 3:16</div>
+  <svg class="full">
+   <line id="s1line" class="draw" x1="250" y1="660" x2="830" y2="660" stroke="#9A7432" stroke-width="6" stroke-linecap="round"/>
+   <g id="ic1" transform="translate(205 1010)"><g class="ib">
+    <line class="draw" x1="-60" y1="40" x2="-60" y2="150" stroke="#0E1A2B" stroke-width="9" stroke-linecap="round"/>
+    <line class="draw" x1="60" y1="40" x2="60" y2="150" stroke="#0E1A2B" stroke-width="9" stroke-linecap="round"/>
+    <rect class="draw" x="-130" y="-90" width="260" height="140" rx="14" fill="#FFFCF4" stroke="#0E1A2B" stroke-width="8"/>
+    <text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-weight="900" font-size="72" fill="#9A7432">3:16</text>
+   </g></g>
+   <g id="ic2" transform="translate(540 1120)"><g class="ib">
+    <ellipse class="draw" cx="0" cy="0" rx="165" ry="70" fill="#FFFCF4" stroke="#0E1A2B" stroke-width="8"/>
+    <ellipse class="draw" cx="0" cy="4" rx="105" ry="38" fill="none" stroke="#9A7432" stroke-width="6"/>
+    <line class="draw" x1="0" y1="-34" x2="0" y2="42" stroke="#9A7432" stroke-width="4"/>
+    <path class="draw" d="M-165 0 L-165 -40 Q0 -105 165 -40 L165 0" fill="none" stroke="#0E1A2B" stroke-width="8" stroke-linejoin="round"/>
+    <line class="draw" x1="-185" y1="-40" x2="-185" y2="-150" stroke="#0E1A2B" stroke-width="7" stroke-linecap="round"/>
+    <line class="draw" x1="185" y1="-40" x2="185" y2="-150" stroke="#0E1A2B" stroke-width="7" stroke-linecap="round"/>
+    <rect x="-205" y="-172" width="40" height="24" rx="6" fill="#9A7432"/><rect x="165" y="-172" width="40" height="24" rx="6" fill="#9A7432"/>
+   </g></g>
+   <g id="ic3" transform="translate(875 1010)"><g class="ib">
+    <path class="draw" d="M-40 -100 Q0 -72 40 -100 L110 -70 L130 -10 L80 0 L80 110 L-80 110 L-80 0 L-130 -10 L-110 -70 Z" fill="#FFFCF4" stroke="#0E1A2B" stroke-width="8" stroke-linejoin="round"/>
+    <text x="0" y="40" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-weight="900" font-size="58" fill="#9A7432">3:16</text>
+   </g></g>
+   <g id="qmark" transform="translate(540 1080)"><g class="ib">
+    <circle cx="0" cy="0" r="120" fill="rgba(154,116,50,.10)"/>
+    <circle class="draw" cx="0" cy="0" r="120" fill="none" stroke="#9A7432" stroke-width="5" stroke-dasharray="1"/>
+    <text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-family="Crimson" font-weight="700" font-size="230" fill="#9A7432">?</text>
+   </g></g>
+  </svg>
+  <div class="abs" id="s1q" style="top:720px;font:900 100px/1.08 Inter;color:var(--navy);letter-spacing:-2px">¿A quién se<br>lo dijeron?</div>
+ </div>
+
+ <!-- SCENE 2: verse -->
+ <div class="scene" id="s2">
+  <svg class="full">
+   <g id="bible">
+    <ellipse cx="540" cy="505" rx="250" ry="18" fill="rgba(14,26,43,.08)"/>
+    <path class="draw bfill" d="M540 300 C470 262 380 258 300 282 L300 478 C380 456 470 460 540 496 Z" fill="#FFFCF4" stroke="#9A7432" stroke-width="7" stroke-linejoin="round"/>
+    <path class="draw bfill" d="M540 300 C610 262 700 258 780 282 L780 478 C700 456 610 460 540 496 Z" fill="#FFFCF4" stroke="#9A7432" stroke-width="7" stroke-linejoin="round"/>
+    <line class="draw" x1="540" y1="300" x2="540" y2="496" stroke="#9A7432" stroke-width="6"/>
+    <g stroke="#9A7432" stroke-width="3.5" stroke-linecap="round" opacity=".75">
+     <path class="draw" d="M340 320 C390 306 450 308 505 326"/><path class="draw" d="M340 352 C390 338 450 340 505 358"/>
+     <path class="draw" d="M340 384 C390 370 450 372 505 390"/><path class="draw" d="M340 416 C390 402 450 404 480 414"/>
+     <path class="draw" d="M575 326 C630 308 690 306 740 320"/><path class="draw" d="M575 358 C630 340 690 338 740 352"/>
+     <path class="draw" d="M575 390 C630 372 690 370 740 384"/><path class="draw" d="M600 414 C630 404 690 402 740 416"/>
+    </g>
+    <path id="ribbon" d="M690 268 L690 335 L705 320 L720 335 L720 266" fill="#9A7432" stroke="#9A7432" stroke-width="3" stroke-linejoin="round"/>
+    <g id="rays" stroke="#9A7432" stroke-width="5" stroke-linecap="round">
+     <line x1="540" y1="230" x2="540" y2="185"/><line x1="460" y1="240" x2="435" y2="200"/><line x1="620" y1="240" x2="645" y2="200"/>
+     <line x1="390" y1="262" x2="352" y2="232"/><line x1="690" y1="262" x2="728" y2="232"/>
+    </g>
+   </g>
+  </svg>
+  <div class="card" id="card316" style="top:575px">
+   <div class="ref">Juan 3:16 — Reina-Valera 1960</div>
+   <div class="quote"><span class="q">“</span>Porque de tal manera <span class="hl" id="h1">amó</span> Dios al mundo, que ha dado a su Hijo <span class="hl" id="h2">unigénito</span>, para que <span class="hl" id="h3">todo aquel</span> que en él cree, no se pierda, mas tenga <span class="hl" id="h4">vida eterna</span>.<span class="q">”</span></div>
+  </div>
+ </div>
+
+ <!-- SCENE 3: night -->
+ <div class="scene" id="s3">
+  <svg class="full">
+   <defs>
+    <radialGradient id="warm" cx="50%" cy="70%" r="65%"><stop offset="0" stop-color="#FBEBC4"/><stop offset=".55" stop-color="#EBCB8B"/><stop offset="1" stop-color="#C9A262"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="rgba(255,220,140,.55)"/><stop offset="1" stop-color="rgba(255,220,140,0)"/></radialGradient>
+    <clipPath id="archClip"><path d="M340 900 L340 700 Q340 620 420 620 L660 620 Q740 620 740 700 L740 900 Z"/></clipPath>
+   </defs>
+   <g id="moon" transform="translate(860 250)">
+    <circle r="110" fill="url(#glow)" opacity=".5"/>
+    <path d="M0 -70 A70 70 0 1 0 50 49 A56 56 0 1 1 0 -70 Z" fill="#F7F4EC"/>
+   </g>
+   <g id="house">
+    <line class="draw" x1="90" y1="900" x2="990" y2="900" stroke="#9A7432" stroke-width="5" stroke-linecap="round"/>
+    <path class="draw" id="hwall" d="M250 900 L250 545 L830 545 L830 900" fill="#1F3150" stroke="#9A7432" stroke-width="7" stroke-linejoin="round"/>
+    <path class="draw" d="M230 545 L230 515 L850 515 L850 545 Z" fill="#1F3150" stroke="#9A7432" stroke-width="7" stroke-linejoin="round"/>
+    <path class="draw" d="M700 515 L700 470 L790 470 L790 515" fill="none" stroke="#9A7432" stroke-width="6" stroke-linejoin="round"/>
+    <path class="draw" d="M190 900 L190 760 L250 760 M830 760 L890 760 L890 900" fill="none" stroke="#9A7432" stroke-width="5"/>
+    <g id="interior" clip-path="url(#archClip)">
+     <rect x="340" y="600" width="400" height="300" fill="url(#warm)"/>
+     <circle id="lampGlow" cx="540" cy="800" r="170" fill="url(#glow)"/>
+     <g id="fN" transform="translate(440 900)"><g class="fig"><path d="M-30 -205 A30 32 0 1 1 30 -205 L52 -150 L70 0 L-70 0 L-52 -150 Z" fill="#0E1A2B"/></g></g>
+     <g id="fJ" transform="translate(640 900)"><g class="fig"><path d="M-30 -215 A30 32 0 1 1 30 -215 L52 -160 L72 0 L-72 0 L-52 -160 Z" fill="#0E1A2B"/></g></g>
+     <rect x="505" y="832" width="70" height="68" rx="6" fill="#7A5A28"/>
+     <g id="lamp" transform="translate(540 830)">
+      <path d="M-26 0 Q-24 -16 0 -16 Q22 -16 34 -8 L26 0 Z" fill="#9A7432"/>
+      <path id="flame" d="M30 -10 Q24 -24 34 -40 Q44 -24 36 -10 Z" fill="#FFB347"/>
+     </g>
+    </g>
+    <path class="draw" d="M340 900 L340 700 Q340 620 420 620 L660 620 Q740 620 740 700 L740 900" fill="none" stroke="#9A7432" stroke-width="7" stroke-linejoin="round"/>
+   </g>
+   <g id="bubble" opacity="0">
+    <circle cx="330" cy="470" r="12" fill="#F7F4EC"/><circle cx="295" cy="420" r="18" fill="#F7F4EC"/>
+    <ellipse cx="230" cy="320" rx="120" ry="85" fill="#F7F4EC" stroke="#9A7432" stroke-width="4"/>
+    <rect x="178" y="272" width="104" height="96" fill="#FFFCF4" stroke="#9A7432" stroke-width="4"/>
+    <rect x="164" y="258" width="132" height="20" rx="10" fill="#9A7432"/><rect x="164" y="362" width="132" height="20" rx="10" fill="#9A7432"/>
+    <g stroke="#0E1A2B" stroke-width="5" stroke-linecap="round" opacity=".7"><line x1="196" y1="298" x2="264" y2="298"/><line x1="196" y1="320" x2="264" y2="320"/><line x1="196" y1="342" x2="244" y2="342"/></g>
+   </g>
+  </svg>
+  <div class="abs" id="nicoLabel" style="top:935px"><span style="display:inline-block;padding:12px 30px;border:2.5px solid #9A7432;border-radius:50px;background:rgba(14,26,43,.6);font:600 38px Inter;color:#F7F4EC"><b style="font-weight:900;color:#D2A75A">Nicodemo</b> — fariseo, líder de los judíos</span></div>
+  <div class="card" id="card32" style="top:1030px;padding:36px 58px 40px">
+   <div class="ref">Juan 3:2 — Reina-Valera 1960</div>
+   <div class="quote"><span class="q">“</span>Este vino a Jesús <span class="hl" id="h5">de noche</span>...<span class="q">”</span></div>
+  </div>
+ </div>
+
+ <!-- SCENE 4: desert -->
+ <div class="scene" id="s4">
+  <svg class="full">
+   <g id="dunes">
+    <path d="M0 1010 C200 940 380 960 560 1010 C740 1060 900 990 1080 960 L1080 1920 L0 1920 Z" fill="#F0E4C8"/>
+    <path d="M0 1140 C240 1080 470 1110 700 1150 C860 1180 980 1130 1080 1110 L1080 1920 L0 1920 Z" fill="#EADBB8"/>
+    <path class="draw" d="M0 1010 C200 940 380 960 560 1010 C740 1060 900 990 1080 960" fill="none" stroke="#9A7432" stroke-width="5"/>
+    <path class="draw" d="M0 1140 C240 1080 470 1110 700 1150 C860 1180 980 1130 1080 1110" fill="none" stroke="#9A7432" stroke-width="5"/>
+    <path class="draw" d="M120 1260 C300 1220 500 1240 640 1270" fill="none" stroke="#9A7432" stroke-width="3" opacity=".6"/>
+   </g>
+   <g id="sun" transform="translate(870 300)">
+    <circle class="draw" r="60" fill="rgba(154,116,50,.12)" stroke="#9A7432" stroke-width="5"/>
+   </g>
+   <g id="wind" fill="none" stroke="#9A7432" stroke-width="3" stroke-linecap="round" opacity=".55"></g>
+   <g id="desertArt">
+    <g id="peopleBack"></g>
+    <line class="draw" id="pole" x1="540" y1="1000" x2="540" y2="420" stroke="#0E1A2B" stroke-width="12" stroke-linecap="round"/>
+    <circle id="poleTop" cx="540" cy="412" r="11" fill="#0E1A2B"/>
+    <path class="draw" id="serpent" d="" fill="none" stroke="#9A7432" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="shead"><ellipse cx="4" cy="0" rx="30" ry="20" fill="#9A7432"/><circle cx="14" cy="-6" r="4.5" fill="#F7F4EC"/></g>
+    <g id="people"></g>
+   </g>
+  </svg>
+  <div class="abs" id="numLabel" style="top:180px"><span class="pill">Números 21:8-9</span></div>
+  <div class="card" id="card314" style="top:770px">
+   <div class="ref">Juan 3:14 — Reina-Valera 1960</div>
+   <div class="quote"><span class="q">“</span>Y como Moisés levantó la serpiente en el desierto, así es necesario que el Hijo del Hombre sea <span class="hl" id="h6">levantado</span>.<span class="q">”</span></div>
+  </div>
+ </div>
+
+ <!-- SCENE 5a: unigénito -->
+ <div class="scene" id="s5a">
+  <div class="abs big" id="uni" style="top:560px;font-size:142px">UNIGÉNITO</div>
+  <svg class="full"><g id="medal" transform="translate(540 430)"><g class="ib">
+   <circle r="95" fill="#FFFCF4" stroke="#9A7432" stroke-width="7"/><circle r="78" fill="none" stroke="#9A7432" stroke-width="2.5" opacity=".6"/>
+   <text y="10" text-anchor="middle" dominant-baseline="middle" font-family="Crimson" font-weight="700" font-size="140" fill="#9A7432">1</text></g></g></svg>
+  <div class="abs" id="unico" style="top:600px;font:900 170px/1 Inter;color:var(--gold);letter-spacing:-3px">= ÚNICO</div>
+  <div class="abs" id="clase" style="top:810px;font:italic 600 70px/1.2 Lora;color:var(--navy)">el único en su clase</div>
+ </div>
+
+ <!-- SCENE 5b: todo aquel -->
+ <div class="scene" id="s5b">
+  <div class="abs big" id="todo" style="top:250px;font-size:130px;color:var(--gold)">TODO AQUEL</div>
+  <svg class="full">
+   <g id="circ" transform="translate(540 790)">
+    <circle r="320" fill="rgba(154,116,50,.08)"/>
+    <circle class="draw" id="ring" r="320" fill="none" stroke="#9A7432" stroke-width="8" transform="rotate(-90)"/>
+    <g id="crowd"></g>
+   </g>
+  </svg>
+  <div class="abs" id="nadie" style="top:1155px;font:italic 600 74px/1.2 Lora;color:var(--navy)">Nadie queda fuera</div>
+ </div>
+
+ <!-- SCENE 6: later -->
+ <div class="scene" id="s6">
+  <svg class="full">
+   <defs><clipPath id="hgTop"><path d="M-100 -170 L100 -170 C100 -80 15 -40 6 0 L-6 0 C-15 -40 -100 -80 -100 -170 Z"/></clipPath>
+   <clipPath id="hgBot"><path d="M-100 170 L100 170 C100 80 15 40 6 0 L-6 0 C-15 40 -100 80 -100 170 Z"/></clipPath></defs>
+   <g id="hg" transform="translate(540 620)"><g id="hgIn">
+    <rect id="sandTop" x="-110" y="-170" width="220" height="170" fill="#D9B46E" clip-path="url(#hgTop)"/>
+    <rect id="sandBot" x="-110" y="0" width="220" height="170" fill="#D9B46E" clip-path="url(#hgBot)"/>
+    <line id="stream" x1="0" y1="0" x2="0" y2="165" stroke="#D9B46E" stroke-width="5"/>
+    <path class="draw" d="M-100 -170 C-100 -80 -15 -40 -6 0 C-15 40 -100 80 -100 170" fill="none" stroke="#0E1A2B" stroke-width="7"/>
+    <path class="draw" d="M100 -170 C100 -80 15 -40 6 0 C15 40 100 80 100 170" fill="none" stroke="#0E1A2B" stroke-width="7"/>
+    <rect class="draw" x="-135" y="-200" width="270" height="30" rx="10" fill="#9A7432" stroke="#9A7432" stroke-width="4"/>
+    <rect class="draw" x="-135" y="170" width="270" height="30" rx="10" fill="#9A7432" stroke="#9A7432" stroke-width="4"/>
+    <line class="draw" x1="-120" y1="-170" x2="-120" y2="170" stroke="#9A7432" stroke-width="6"/>
+    <line class="draw" x1="120" y1="-170" x2="120" y2="170" stroke="#9A7432" stroke-width="6"/>
+   </g></g>
+   <g id="walker">
+    <line class="draw" id="ground6" x1="140" y1="790" x2="940" y2="790" stroke="#9A7432" stroke-width="5" stroke-linecap="round"/>
+    <g id="nico" transform="translate(540 790)"><g id="nicoIn">
+     <path d="M-34 -330 A34 36 0 1 1 34 -330 L60 -260 L66 -150 L84 0 L-80 0 L-66 -150 L-62 -260 Z" fill="#0E1A2B"/>
+     <path d="M50 -250 Q90 -220 84 -190" fill="none" stroke="#0E1A2B" stroke-width="26" stroke-linecap="round"/>
+     <g transform="translate(92 -205)">
+      <path d="M-22 -60 L22 -60 L18 -46 Q42 -30 42 0 Q42 34 0 40 Q-42 34 -42 0 Q-42 -30 -18 -46 Z" fill="#FFFCF4" stroke="#9A7432" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="-26" y="-72" width="52" height="14" rx="5" fill="#9A7432"/>
+      <path d="M-30 -2 Q0 10 30 -2" fill="none" stroke="#9A7432" stroke-width="4"/>
+     </g>
+    </g></g>
+   </g>
+  </svg>
+  <div class="abs" id="tiempo" style="top:880px;font:italic 600 80px/1.2 Lora;color:var(--navy)">Tiempo después…</div>
+  <div class="card" id="card1939" style="top:850px;padding:40px 56px 44px">
+   <div class="ref">Juan 19:39 — Reina-Valera 1960</div>
+   <div class="quote" style="font-size:45px"><span class="q">“</span>También Nicodemo, el que antes había visitado a Jesús de noche, vino trayendo un compuesto de mirra y de áloes...<span class="q">”</span></div>
+  </div>
+ </div>
+
+ <!-- SCENE 7: closing -->
+ <div class="scene" id="s7">
+  <div id="logo" class="layer">
+   <svg class="full">
+    <g fill="none" stroke="#9A7432" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+     <path class="draw" d="M540 742 C500 712 440 704 392 716 L392 916 C440 904 500 908 540 930 C580 908 640 904 688 916 L688 716 C640 704 580 712 540 742 Z"/>
+     <line class="draw" x1="540" y1="742" x2="540" y2="926"/>
+     <path class="draw" d="M622 708 L622 778 L637 762 L652 778 L652 708" stroke-width="9"/>
+    </g>
+   </svg>
+   <div class="abs" id="lgName" style="top:1010px;font:600 158px/1 Crimson;color:var(--navy)">Versículo</div>
+   <div class="abs" id="lgSub" style="top:1196px;font:500 44px/1 Inter;letter-spacing:16px;color:var(--gold);display:flex;justify-content:center;align-items:center;gap:30px">
+    <span id="lgL" style="display:block;width:100px;height:3px;background:#9A7432"></span><span style="margin-right:-16px">Y CONTEXTO</span><span id="lgR" style="display:block;width:100px;height:3px;background:#9A7432"></span></div>
+  </div>
+  <div class="abs" id="ph1" style="top:900px;font:900 96px/1.1 Inter;color:var(--navy);letter-spacing:-2px">Un versículo<br>sin contexto…</div>
+  <div class="abs" id="ph2" style="top:1150px;font:900 96px/1.1 Inter;color:var(--navy);letter-spacing:-2px">es solo<br><span id="media" style="display:inline-block">media historia</span></div>
+ </div>
+
+ <div id="sub"><div id="subIn"></div></div>
+</div>
+<script src="subs.js"></script>
+<script src="anim.js"></script>
+</body></html>
