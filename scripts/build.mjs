@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL, BUSINESS } from '../src/config.mjs';
 import { SERVICES } from '../src/services.mjs';
-import { homePage, servicePage, legalPage, thanksPage, notFoundPage } from '../src/pages.mjs';
+import { AREAS } from '../src/areas.mjs';
+import { homePage, areaPage, servicePage, legalPage, thanksPage, notFoundPage } from '../src/pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -19,7 +20,8 @@ await rm(dist, { recursive: true, force: true });
 await cp(join(root, 'public'), dist, { recursive: true });
 
 await out('index.html', homePage());
-for (const s of SERVICES) await out(`servicios/${s.slug}/index.html`, servicePage(s));
+for (const a of AREAS) await out(`${a.slug}/index.html`, areaPage(a));
+for (const s of SERVICES) await out(`derecho-civil/${s.slug}/index.html`, servicePage(s));
 await out('aviso-legal/index.html', legalPage());
 await out('gracias/index.html', thanksPage());
 await out('404.html', notFoundPage());
@@ -27,7 +29,8 @@ await out('404.html', notFoundPage());
 const today = new Date().toISOString().slice(0, 10);
 const urls = [
   ['/', '1.0'],
-  ...SERVICES.map((s) => [`/servicios/${s.slug}/`, '0.8']),
+  ...AREAS.map((a) => [`/${a.slug}/`, '0.9']),
+  ...SERVICES.map((s) => [`/derecho-civil/${s.slug}/`, '0.8']),
   ['/aviso-legal/', '0.3'],
 ];
 await out(
@@ -37,6 +40,11 @@ await out(
 ${urls.map(([p, pr]) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n')}
 </urlset>
 `,
+);
+// Redirecciones 301 desde las direcciones de la versión anterior (/servicios/...).
+await out(
+  '_redirects',
+  [...SERVICES.map((s) => `/servicios/${s.slug}  /derecho-civil/${s.slug}/  301`), '/servicios/*  /#areas  301', ''].join('\n'),
 );
 await out('robots.txt', `User-agent: *\nAllow: /\nDisallow: /gracias/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 await out(

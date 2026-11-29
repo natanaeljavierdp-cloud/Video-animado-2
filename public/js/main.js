@@ -13,11 +13,26 @@
     document.body.classList.toggle('nav-open', open);
   };
   toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-  panel?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  panel?.addEventListener('click', (e) => { if (e.target.closest('a')) { setMenu(false); setSub?.(false); } });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
   });
   window.matchMedia('(min-width: 961px)').addEventListener?.('change', (m) => m.matches && setMenu(false));
+
+  // Desplegable "Áreas" (clic/teclado; en escritorio también se abre al pasar el ratón)
+  const sub = document.querySelector('[data-sub]');
+  const subBtn = sub?.querySelector('[data-sub-toggle]');
+  const setSub = (open) => {
+    if (!sub) return;
+    sub.classList.toggle('is-open', open);
+    subBtn.setAttribute('aria-expanded', String(open));
+  };
+  subBtn?.addEventListener('click', (e) => { e.stopPropagation(); setSub(!sub.classList.contains('is-open')); });
+  document.addEventListener('click', (e) => { if (sub && !sub.contains(e.target)) setSub(false); });
+  sub?.addEventListener('focusout', (e) => { if (!sub.contains(e.relatedTarget) && window.innerWidth > 960) setSub(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sub?.classList.contains('is-open')) { setSub(false); subBtn.focus(); }
+  });
 
   // Sombra del encabezado al hacer scroll
   const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 20);

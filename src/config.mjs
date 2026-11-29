@@ -26,9 +26,9 @@ export const BUSINESS = {
   instagramHandle: '@sandoval_legal',
   instagramUrl: 'https://instagram.com/sandoval_legal',
 
-  // [PENDIENTE] Correo electrónico del despacho. Cuando exista, escríbelo aquí
-  // (por ejemplo 'contacto@sandovallegal.com.do') y aparecerá en Contacto y en el footer.
-  email: '',
+  // Correo del despacho: aparece en Contacto, footer, aviso legal y schema.org.
+  // Los mensajes del formulario se reenvían a este correo desde Netlify (ver README).
+  email: 'sandovallegal0@gmail.com',
 
   hoursText: 'Lunes a viernes, 8:00 a. m. – 6:00 p. m.',
   hoursShort: 'Lun. a vie. 8:00 a. m. – 6:00 p. m.',
@@ -36,9 +36,10 @@ export const BUSINESS = {
   closes: '18:00',
 };
 
-// Logo en imagen: si subes el logo oficial (por ejemplo public/assets/logo-blanco.webp,
-// versión blanca/dorada sobre fondo transparente o azul), escribe aquí su ruta y
-// reemplazará al logo tipográfico del menú y del footer. Ej.: '/assets/logo-blanco.webp'
+// Logo en imagen: el sitio usa un logo vectorial (cuadrado azul marino con la "S" dorada
+// + texto SANDOVAL LEGAL) que reproduce la marca. Si prefieres el archivo oficial,
+// conviértelo a WebP (p. ej. public/assets/logo-blanco.webp, ~360×120 px) y escribe aquí
+// su ruta: reemplazará al logo del menú y del footer. Ej.: '/assets/logo-blanco.webp'
 export const LOGO_IMAGE = null;
 
 export const LAWYER = {
@@ -64,9 +65,10 @@ export const TESTIMONIALS = [
   // { quote: 'Texto del testimonio…', name: 'Nombre del cliente', detail: 'Divorcio · Santiago' },
 ];
 
+// Menú principal. El elemento con `areas: true` se convierte en el desplegable de áreas.
 export const NAV = [
-  { label: 'Inicio', href: '/#inicio' },
-  { label: 'Servicios', href: '/#servicios' },
+  { label: 'Inicio', href: '/' },
+  { label: 'Áreas', href: '/#areas', areas: true },
   { label: 'Nosotros', href: '/#nosotros' },
   { label: 'Preguntas', href: '/#preguntas' },
   { label: 'Contacto', href: '/#contacto' },

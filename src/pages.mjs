@@ -2,9 +2,11 @@ import {
   SITE_URL, BUSINESS, LAWYER, SHOW_TESTIMONIALS, TESTIMONIALS, waLink, DEFAULT_WA_TEXT,
 } from './config.mjs';
 import { SERVICES, NOTARY_NOTE } from './services.mjs';
+import { AREAS } from './areas.mjs';
 import { icon, whatsappIcon } from './icons.mjs';
 import { head, header, footer, divider, monogram, rv, stripMarks, esc, orgJsonLd } from './layout.mjs';
 
+// ------------------------------------------------------------ COMPONENTES
 const sectionHead = (eyebrow, title, intro = '', cls = '') => `
   <div class="section-head reveal ${cls}">
     <p class="eyebrow">${eyebrow}</p>
@@ -13,40 +15,92 @@ const sectionHead = (eyebrow, title, intro = '', cls = '') => `
     ${intro ? `<p class="lead">${intro}</p>` : ''}
   </div>`;
 
-const FAQ = [
+const waBtn = (text, label = 'Consulta gratis por WhatsApp', cls = 'btn-gold') =>
+  `<a class="btn ${cls}" href="${waLink(text)}" target="_blank" rel="noopener">${whatsappIcon()} ${label}</a>`;
+
+const faqList = (items) => `
+      <div class="faq">
+        ${items
+          .map(
+            ([q, a], i) =>
+              `<details class="faq-item reveal"${i === 0 ? ' open' : ''}><summary><span>${q}</span><i aria-hidden="true"></i></summary><div class="faq-body"><p>${rv(a)}</p></div></details>`,
+          )
+          .join('')}
+      </div>`;
+
+const faqLd = (items) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: stripMarks(a) } })),
+});
+
+const breadcrumbLd = (items) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + path })),
+});
+
+const breadcrumb = (items) => `
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <ol>${items
+          .map(([name, path], i) => (i === items.length - 1 ? `<li aria-current="page">${name}</li>` : `<li><a href="${path}">${name}</a></li>`))
+          .join('')}</ol>
+      </nav>`;
+
+const processList = (steps) => `
+          <ol class="process">${steps
+            .map(([t, d], i) => `<li><span class="process-num">${i + 1}</span><div><h3>${t}</h3><p>${rv(d)}</p></div></li>`)
+            .join('')}</ol>`;
+
+const serviceCard = (sv, i) => {
+  const inner = `<span class="icon-circle icon-circle-sm">${icon(sv.icon)}</span>
+          <div><h3>${sv.name}</h3><p>${sv.text}</p>${sv.href ? `<span class="more">Ver trámite ${icon('arrow')}</span>` : ''}</div>`;
+  return `<li class="sv-card reveal" style="--d:${(i % 3) * 70}ms">${sv.href ? `<a href="${sv.href}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
+};
+
+const otherAreas = (currentSlug) => `
+  <section class="section section-cream" aria-labelledby="otras-areas">
+    <div class="container">
+      ${sectionHead('Otras áreas', '<span id="otras-areas">También podemos ayudarle con</span>')}
+      <ul class="other-services">${AREAS.filter((a) => a.slug !== currentSlug)
+        .map((a) => `<li><a href="/${a.slug}/"><span class="icon-circle icon-circle-sm">${icon(a.icon)}</span><span>${a.name}</span></a></li>`)
+        .join('')}</ul>
+    </div>
+  </section>`;
+
+// ------------------------------------------------------------ INICIO
+const HOME_FAQ = [
   [
-    '¿La primera consulta es realmente gratis?',
+    '¿La consulta es realmente gratis?',
     'Sí. La primera consulta no tiene costo ni compromiso. En ella escuchamos su caso, le explicamos sus opciones y los pasos a seguir. Si decide continuar, le informamos los honorarios antes de iniciar cualquier trámite.',
   ],
   [
     '¿Pueden atenderme si no vivo en Puerto Plata?',
-    'Sí. Atendemos consultas por WhatsApp y videollamada a clientes de todo el país y a dominicanos en el exterior. Muchos trámites pueden avanzarse a distancia; cuando se requiere una gestión presencial en Puerto Plata, la coordinamos con usted.',
+    'Sí. Atendemos por WhatsApp y videollamada a clientes de todo el país y a dominicanos en el exterior. Muchos trámites se pueden avanzar a distancia; cuando una gestión requiere presencia en Puerto Plata, la coordinamos con usted.',
   ],
   [
     '¿Qué documentos debo tener a mano?',
-    'Para la consulta, basta con su cédula (o pasaporte) y cualquier documento relacionado con su caso: actas, títulos, contratos, matrículas, etc. Cada servicio tiene su propia lista; puede verla en la página de cada servicio y la confirmamos con usted en la consulta.',
+    'Para la consulta basta con su cédula (o pasaporte) y cualquier documento relacionado con su caso: actas, títulos, contratos, matrículas, resoluciones o citaciones. Cada trámite tiene su propia lista, que confirmamos con usted en la consulta.',
   ],
   [
     '¿Cuánto tarda un trámite?',
-    'Depende del tipo de trámite y, sobre todo, de los tiempos de cada institución (DGII, Registro de Títulos, tribunales, ONAPI, entre otras). No prometemos plazos exactos, pero le damos un estimado realista y le mantenemos informado en cada etapa.',
+    'Depende del tipo de trámite o caso y, sobre todo, de los tiempos de cada institución o tribunal (DGII, Registro de Títulos, ONAPI, entre otras). No prometemos plazos exactos, pero le damos un estimado realista y le mantenemos informado en cada etapa.',
   ],
   [
     '¿Cómo agendo mi consulta?',
-    `Escríbanos por WhatsApp al ${BUSINESS.phoneDisplay} o complete el formulario de contacto. Le respondemos para acordar el día y la hora, por WhatsApp o videollamada, de lunes a viernes de 8:00 a. m. a 6:00 p. m.`,
+    `Escríbanos por WhatsApp al ${BUSINESS.phoneDisplay} o complete el formulario de contacto. Le respondemos para acordar el día y la hora de su consulta, por WhatsApp o videollamada, de lunes a viernes de 8:00 a. m. a 6:00 p. m.`,
   ],
   [
-    '¿El abogado legaliza firmas o hace actos notariales?',
-    'No. El Lic. Sandoval es abogado, no notario. Cuando un documento requiere legalización de firmas o un acto notarial, nuestro despacho prepara el documento y coordina la legalización con un notario público.',
+    '¿Atienden casos penales con urgencia?',
+    'Sí. Si usted o un familiar fue detenido o tiene una audiencia próxima, escríbanos de inmediato por WhatsApp. Damos prioridad a los casos penales urgentes, según disponibilidad. [VERIFICAR]',
+  ],
+  [
+    '¿Qué es una iguala laboral?',
+    'Es un acuerdo de acompañamiento legal continuo para empresas: su negocio cuenta con asesoría laboral y legal permanente (contratación y desvinculación de empleados, expedientes, comunicaciones al Ministerio de Trabajo, representación ante tribunales) en lugar de buscar un abogado cada vez que surge un problema.',
   ],
 ];
 
-// ------------------------------------------------------------------ INICIO
 export function homePage() {
-  const faqLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  };
   const websiteLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -64,23 +118,38 @@ export function homePage() {
     ['clock', 'Lunes a viernes de 8:00 a. m. a 6:00 p. m.'],
   ];
 
-  const cards = SERVICES.map(
-    (s, i) => `
-      <li class="service-card reveal" style="--d:${(i % 5) * 60}ms">
-        <a href="/servicios/${s.slug}/">
-          <span class="icon-circle">${icon(s.icon)}</span>
-          <h3>${s.name}</h3>
-          <p>${s.short}</p>
-          <span class="more">Ver detalles ${icon('arrow')}</span>
-        </a>
+  const areaCards = AREAS.map(
+    (a, i) => `
+      <li class="area-card reveal" style="--d:${(i % 3) * 80}ms">
+        <span class="icon-circle">${icon(a.icon)}</span>
+        <h3>${a.name}</h3>
+        <p class="area-phrase">${a.phrase}</p>
+        <ul class="area-preview">${a.preview.map((p) => `<li>${p}</li>`).join('')}</ul>
+        <a class="btn btn-outline-navy btn-sm" href="/${a.slug}/" aria-label="Ver área: ${a.name}">Ver área ${icon('arrow')}</a>
       </li>`,
   ).join('');
 
+  const why = [
+    ['book', 'Experiencia', `${LAWYER.yearsExperience} años de ejercicio profesional y formación en la ${LAWYER.universityShort}, al servicio de personas y empresas.`],
+    ['shield', 'Compromiso', 'Atención directa del abogado, trato confidencial y comunicación constante en cada etapa.'],
+    ['scale', 'Resultados', 'Trabajo riguroso y orientado a soluciones, buscando siempre la mejor salida posible para su caso.'],
+  ]
+    .map(
+      ([ic, t, d], i) => `
+      <li class="why-item reveal" style="--d:${i * 90}ms">
+        <span class="icon-circle icon-circle-lg">${icon(ic)}</span>
+        <h3>${t}</h3>
+        ${divider()}
+        <p>${d}</p>
+      </li>`,
+    )
+    .join('');
+
   const steps = [
     ['chat', 'Consulta gratis', 'Por WhatsApp o videollamada, escuchamos su caso y le explicamos sus opciones.'],
-    ['search', 'Revisión de documentos', 'Analizamos sus documentos y le indicamos qué hace falta.'],
-    ['gear', 'Gestión del trámite', 'Preparamos los documentos y gestionamos el proceso ante cada institución.'],
-    ['check', 'Entrega', 'Le entregamos su documentación y le explicamos los siguientes pasos.'],
+    ['search', 'Revisión de documentos', 'Analizamos sus documentos y le indicamos con claridad qué hace falta.'],
+    ['gear', 'Gestión del trámite o del caso', 'Preparamos los documentos y gestionamos el proceso ante cada institución o tribunal.'],
+    ['check', 'Entrega o seguimiento', 'Le entregamos su documentación o le mantenemos informado de cada avance.'],
   ]
     .map(
       ([ic, t, d], i) => `
@@ -93,16 +162,18 @@ export function homePage() {
     )
     .join('');
 
+  // Foto del abogado: componente listo; mientras no haya foto se muestra el panel con la "S".
   const photo = LAWYER.photo
     ? `<picture>
         <source srcset="${LAWYER.photo.webp}" type="image/webp">
         <img src="${LAWYER.photo.fallback || LAWYER.photo.webp}" alt="${LAWYER.name}" width="${LAWYER.photo.width}" height="${LAWYER.photo.height}" loading="lazy" decoding="async">
       </picture>`
-    : `<div class="portrait-placeholder" role="img" aria-label="Monograma de Sandoval Legal">
-        ${monogram()}
+    : `<div class="portrait-placeholder" role="img" aria-label="Logotipo de Sandoval Legal">
+        <span class="portrait-s" aria-hidden="true">S</span>
         <span class="portrait-caption">Sandoval Legal</span>
       </div>`;
 
+  // Testimonios: componente listo pero oculto (SHOW_TESTIMONIALS en src/config.mjs).
   const testimonials =
     SHOW_TESTIMONIALS && TESTIMONIALS.length
       ? `
@@ -116,15 +187,15 @@ export function homePage() {
   </section>`
       : '<!-- Testimonios: componente listo pero oculto (ver SHOW_TESTIMONIALS en src/config.mjs) -->';
 
-  const options = SERVICES.map((s) => `<option value="${s.name}">${s.name}</option>`).join('');
+  const options = AREAS.map((a) => `<option value="${a.name}">${a.name}</option>`).join('');
 
   return (
     head({
-      title: 'Abogado en Puerto Plata | Sandoval Legal — Solución Jurídica',
+      title: 'Abogado en Puerto Plata | Sandoval Legal – Solución Jurídica',
       description:
-        'Abogado en Puerto Plata, República Dominicana. Contratos, divorcios, herederos, traspasos, compañías y más. Primera consulta gratis, en persona o en línea desde todo el país.',
+        'Abogado en Puerto Plata, República Dominicana: derecho civil, empresarial, administrativo, penal y laboral. Primera consulta gratis, en Puerto Plata o en línea desde todo el país.',
       path: '/',
-      jsonLd: [orgJsonLd(), websiteLd, faqLd],
+      jsonLd: [orgJsonLd(), websiteLd, faqLd(HOME_FAQ)],
     }) +
     header('Inicio') +
     `
@@ -132,17 +203,17 @@ export function homePage() {
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-inner">
       <p class="eyebrow eyebrow-light reveal">Sandoval Legal · ${BUSINESS.slogan}</p>
-      <h1 class="reveal" style="--d:80ms">Soluciones legales claras y confiables en Puerto&nbsp;Plata</h1>
+      <h1 class="reveal" style="--d:80ms">Tu respaldo jurídico en cada paso</h1>
       ${divider('divider-left reveal')}
-      <p class="hero-sub reveal" style="--d:160ms">Primera consulta gratis, en persona o en línea desde cualquier lugar del país.</p>
+      <p class="hero-sub reveal" style="--d:160ms">Primera consulta gratis, en persona en Puerto Plata o en línea desde cualquier lugar del país.</p>
       <div class="hero-actions reveal" style="--d:240ms">
-        <a class="btn btn-gold" href="${waLink(DEFAULT_WA_TEXT)}" target="_blank" rel="noopener">${whatsappIcon()} Agenda tu consulta gratis</a>
-        <a class="btn btn-outline-light" href="#servicios">Ver servicios</a>
+        ${waBtn(DEFAULT_WA_TEXT, 'Contáctanos')}
+        <a class="btn btn-outline-light" href="#areas">Ver servicios</a>
       </div>
     </div>
   </section>
 
-  <section class="trust" aria-label="Por qué elegirnos">
+  <section class="trust" aria-label="Ventajas de Sandoval Legal">
     <div class="container">
       <ul class="trust-list">
         ${trust.map(([ic, t]) => `<li>${icon(ic)}<span>${t}</span></li>`).join('')}
@@ -150,10 +221,10 @@ export function homePage() {
     </div>
   </section>
 
-  <section class="section section-cream" id="servicios" aria-labelledby="servicios-title">
+  <section class="section section-cream" id="areas" aria-labelledby="areas-title">
     <div class="container">
-      ${sectionHead('Servicios', '<span id="servicios-title">¿En qué podemos ayudarle?</span>', 'Trámites y asesoría legal para personas, familias y negocios, con atención directa del abogado.')}
-      <ul class="services-grid">${cards}</ul>
+      ${sectionHead('Áreas de práctica', '<span id="areas-title">¿En qué podemos ayudarle?</span>', 'Asesoría y representación legal para personas, familias y empresas, con atención directa del abogado.')}
+      <ul class="areas-grid">${areaCards}</ul>
     </div>
   </section>
 
@@ -161,7 +232,7 @@ export function homePage() {
     <div class="container about">
       <div class="about-media reveal">${photo}</div>
       <div class="about-text reveal" style="--d:120ms">
-        <p class="eyebrow">Nosotros</p>
+        <p class="eyebrow">Sobre el abogado</p>
         <h2 id="nosotros-title">${LAWYER.name}</h2>
         ${divider('divider-left')}
         <p class="lead">Abogado egresado de la ${LAWYER.university}, con ${LAWYER.yearsExperience} años de experiencia.</p>
@@ -170,13 +241,20 @@ export function homePage() {
         <ul class="about-points">
           <li>${icon('user')}<span>Atención directa del abogado</span></li>
           <li>${icon('shield')}<span>Trato confidencial y respetuoso</span></li>
-          <li>${icon('scale')}<span>Explicaciones claras, sin tecnicismos</span></li>
+          <li>${icon('globe')}<span>Consultas online en todo el país</span></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="section section-cream" id="como-trabajamos" aria-labelledby="pasos-title">
+  <section class="section section-cream" id="por-que" aria-labelledby="why-title">
+    <div class="container">
+      ${sectionHead('Por qué elegirnos', '<span id="why-title">Un despacho cercano y comprometido</span>')}
+      <ul class="why">${why}</ul>
+    </div>
+  </section>
+
+  <section class="section" id="como-trabajamos" aria-labelledby="pasos-title">
     <div class="container">
       ${sectionHead('Cómo trabajamos', '<span id="pasos-title">Un proceso sencillo, de principio a fin</span>')}
       <ol class="steps">${steps}</ol>
@@ -193,8 +271,8 @@ export function homePage() {
         <p class="eyebrow eyebrow-light">Consultas online</p>
         <h2 id="online-title">Le atendemos donde usted esté</h2>
         ${divider('divider-left')}
-        <p>Atendemos por <strong>WhatsApp</strong> y <strong>videollamada</strong> a clientes de todo el país y a dominicanos en el exterior. Usted nos envía sus documentos de forma segura, conversamos en el horario que le convenga y avanzamos su trámite sin que tenga que trasladarse a Puerto Plata, salvo cuando una gestión requiera su presencia.</p>
-        <a class="btn btn-gold" href="${waLink('Hola, quiero una consulta gratis por videollamada.')}" target="_blank" rel="noopener">${whatsappIcon()} Agendar consulta online</a>
+        <p>Atendemos por <strong>WhatsApp</strong> y <strong>videollamada</strong> a clientes de todo el país y a <strong>dominicanos en el exterior</strong>. Usted nos envía sus documentos, conversamos en el horario que le convenga y avanzamos su caso sin que tenga que trasladarse a Puerto Plata, salvo cuando una gestión requiera su presencia.</p>
+        ${waBtn('Hola, quiero una consulta gratis por videollamada.', 'Agendar consulta online')}
       </div>
     </div>
   </section>
@@ -204,11 +282,7 @@ export function homePage() {
   <section class="section" id="preguntas" aria-labelledby="faq-title">
     <div class="container container-narrow">
       ${sectionHead('Preguntas frecuentes', '<span id="faq-title">Resolvemos sus dudas</span>')}
-      <div class="faq">
-        ${FAQ.map(
-          ([q, a], i) => `<details class="faq-item reveal"${i === 0 ? ' open' : ''}><summary><span>${q}</span><i aria-hidden="true"></i></summary><div class="faq-body"><p>${a}</p></div></details>`,
-        ).join('')}
-      </div>
+      ${faqList(HOME_FAQ)}
     </div>
   </section>
 
@@ -218,21 +292,28 @@ export function homePage() {
       <div class="contact">
         <form class="contact-form reveal" name="contacto" method="POST" action="/gracias/" data-netlify="true" netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="contacto">
+          <input type="hidden" name="subject" value="Nuevo mensaje desde el sitio web de Sandoval Legal">
           <p class="hidden-field"><label>No llene este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <div class="field">
             <label for="f-nombre">Nombre</label>
             <input id="f-nombre" name="nombre" type="text" autocomplete="name" required>
           </div>
-          <div class="field">
-            <label for="f-telefono">Teléfono / WhatsApp</label>
-            <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 (809) 000-0000" required>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-telefono">Teléfono / WhatsApp</label>
+              <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 (809) 000-0000" required>
+            </div>
+            <div class="field">
+              <label for="f-correo">Correo electrónico</label>
+              <input id="f-correo" name="correo" type="email" autocomplete="email" placeholder="nombre@correo.com">
+            </div>
           </div>
           <div class="field">
-            <label for="f-servicio">Servicio de interés</label>
-            <select id="f-servicio" name="servicio" required>
-              <option value="" disabled selected>Seleccione un servicio</option>
+            <label for="f-area">Área de derecho</label>
+            <select id="f-area" name="area" required>
+              <option value="" disabled selected>Seleccione un área</option>
               ${options}
-              <option value="Otro">Otro / no estoy seguro</option>
+              <option value="No estoy seguro">No estoy seguro</option>
             </select>
           </div>
           <div class="field">
@@ -246,8 +327,8 @@ export function homePage() {
           <a class="contact-wa" href="${waLink(DEFAULT_WA_TEXT)}" target="_blank" rel="noopener">${whatsappIcon()}<span><strong>Escríbanos por WhatsApp</strong><small>Respuesta rápida</small></span></a>
           <ul>
             <li><span class="icon-circle icon-circle-sm">${icon('phone')}</span><span><small>Teléfono</small><a href="tel:${BUSINESS.phoneE164}">${BUSINESS.phoneDisplay}</a></span></li>
+            <li><span class="icon-circle icon-circle-sm">${icon('mail')}</span><span><small>Correo</small><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></span></li>
             <li><span class="icon-circle icon-circle-sm">${icon('instagram')}</span><span><small>Instagram</small><a href="${BUSINESS.instagramUrl}" target="_blank" rel="noopener">${BUSINESS.instagramHandle}</a></span></li>
-            ${BUSINESS.email ? `<li><span class="icon-circle icon-circle-sm">${icon('mail')}</span><span><small>Correo</small><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></span></li>` : ''}
             <li><span class="icon-circle icon-circle-sm">${icon('clock')}</span><span><small>Horario</small>${BUSINESS.hoursText}</span></li>
             <li><span class="icon-circle icon-circle-sm">${icon('pin')}</span><span><small>Ubicación</small>${BUSINESS.locationLine}</span></li>
           </ul>
@@ -260,11 +341,136 @@ export function homePage() {
   );
 }
 
-// ------------------------------------------------------------- SERVICIO
+// ------------------------------------------------------------ PÁGINA DE ÁREA
+export function areaPage(a) {
+  const path = `/${a.slug}/`;
+  const waText = `Hola, quiero una consulta gratis sobre ${a.name}.`;
+  const allServices = a.services || a.serviceGroups.flatMap((g) => g.services);
+  const crumbs = [['Inicio', '/'], ['Áreas', '/#areas'], [a.name, path]];
+
+  const ld = [
+    orgJsonLd(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: a.name,
+      serviceType: a.name,
+      description: a.metaDescription,
+      url: SITE_URL + path,
+      provider: { '@id': `${SITE_URL}/#despacho` },
+      areaServed: [
+        { '@type': 'City', name: 'Puerto Plata' },
+        { '@type': 'Country', name: 'República Dominicana' },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: a.servicesTitle,
+        itemListElement: allServices.map((sv) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: sv.name } })),
+      },
+    },
+    breadcrumbLd(crumbs),
+    faqLd(a.faq),
+  ];
+
+  const servicesBlock = a.serviceGroups
+    ? a.serviceGroups
+        .map(
+          (g) => `
+      <div class="sv-group">
+        <h3 class="sv-group-title reveal"><span>${g.title}</span></h3>
+        <ul class="sv-grid">${g.services.map(serviceCard).join('')}</ul>
+      </div>`,
+        )
+        .join('')
+    : `<ul class="sv-grid">${a.services.map(serviceCard).join('')}</ul>`;
+
+  const related = a.related
+    ? `
+      <div class="related reveal">
+        <p class="eyebrow">Trámites relacionados</p>
+        <ul class="other-services">${a.related
+          .map((slug) => SERVICES.find((s) => s.slug === slug))
+          .map((s) => `<li><a href="/derecho-civil/${s.slug}/"><span class="icon-circle icon-circle-sm">${icon(s.icon)}</span><span>${s.name}</span></a></li>`)
+          .join('')}</ul>
+      </div>`
+    : '';
+
+  return (
+    head({ title: a.seoTitle, description: a.metaDescription, path, jsonLd: ld }) +
+    header(a.slug) +
+    `
+  <section class="page-hero${a.theme === 'penal' ? ' page-hero-penal' : ''}">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container">
+      ${breadcrumb(crumbs)}
+      <span class="icon-circle icon-circle-lg reveal">${icon(a.icon)}</span>
+      ${a.subtitle ? `<p class="eyebrow eyebrow-light reveal hero-eyebrow">${a.subtitle}</p>` : ''}
+      <h1 class="reveal" style="--d:80ms">${a.name}</h1>
+      ${divider('reveal')}
+      <p class="hero-sub hero-phrase reveal" style="--d:160ms">${a.phrase}</p>
+      ${a.tags ? `<p class="hero-tags reveal" style="--d:200ms">${a.tags.map((t) => `<span>${t}</span>`).join('<i aria-hidden="true">•</i>')}</p>` : ''}
+      <div class="hero-actions hero-actions-center reveal" style="--d:240ms">
+        ${waBtn(waText)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-label="Introducción">
+    <div class="container container-narrow intro reveal">
+      <p class="lead">${a.intro}</p>
+    </div>
+  </section>
+
+  <section class="section section-cream" aria-labelledby="servicios-area">
+    <div class="container">
+      ${sectionHead('Servicios', `<span id="servicios-area">${a.servicesTitle}</span>`, a.servicesIntro || '')}
+      ${servicesBlock}
+      ${related}
+    </div>
+  </section>
+
+  <section class="section" aria-label="Cuándo y cómo">
+    <div class="container two-col">
+      <div class="reveal">
+        <h2 class="h-sm">¿Cuándo necesitas un abogado en esta área?</h2>
+        <ul class="check-list">${a.when.map((w) => `<li>${icon('check')}<span>${rv(w)}</span></li>`).join('')}</ul>
+      </div>
+      <div class="reveal" style="--d:120ms">
+        <h2 class="h-sm">Cómo trabajamos su caso</h2>
+        ${processList(a.steps)}
+        <p class="small-note">Los tiempos dependen de cada institución o tribunal; no garantizamos plazos ni resultados específicos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream" aria-labelledby="faq-area">
+    <div class="container container-narrow">
+      ${sectionHead('Preguntas frecuentes', `<span id="faq-area">Dudas sobre ${a.name}</span>`)}
+      ${faqList(a.faq)}
+    </div>
+  </section>
+
+  <section class="cta-band${a.theme === 'penal' ? ' cta-band-penal' : ''}" aria-labelledby="cta-area">
+    <div class="container cta-band-inner reveal">
+      <p class="eyebrow eyebrow-light">Primera consulta gratis</p>
+      <h2 id="cta-area">${a.cta || `¿Necesita un abogado de ${a.name}?`}</h2>
+      ${divider()}
+      <p>Escríbanos por WhatsApp y le explicamos su caso sin costo ni compromiso. ${BUSINESS.hoursShort}.</p>
+      ${waBtn(waText, a.cta ? 'Contáctanos por WhatsApp' : 'Consulta gratis por WhatsApp')}
+    </div>
+  </section>
+  ${otherAreas(a.slug)}
+` +
+    footer()
+  );
+}
+
+// ------------------------------------------------------------ PÁGINA DE TRÁMITE
 export function servicePage(s) {
-  const path = `/servicios/${s.slug}/`;
+  const path = `/derecho-civil/${s.slug}/`;
   const waText = `Hola, quiero una consulta gratis sobre ${s.name.toLowerCase()}.`;
   const others = SERVICES.filter((o) => o.slug !== s.slug);
+  const crumbs = [['Inicio', '/'], ['Derecho Civil', '/derecho-civil/'], [s.name, path]];
 
   const ld = [
     orgJsonLd(),
@@ -273,6 +479,7 @@ export function servicePage(s) {
       '@type': 'Service',
       name: s.name,
       serviceType: s.name,
+      category: 'Derecho Civil',
       description: s.metaDescription,
       url: SITE_URL + path,
       provider: { '@id': `${SITE_URL}/#despacho` },
@@ -281,27 +488,17 @@ export function servicePage(s) {
         { '@type': 'Country', name: 'República Dominicana' },
       ],
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Servicios', item: `${SITE_URL}/#servicios` },
-        { '@type': 'ListItem', position: 3, name: s.name, item: SITE_URL + path },
-      ],
-    },
+    breadcrumbLd(crumbs),
   ];
 
   return (
     head({ title: `${s.name} en Puerto Plata`, description: s.metaDescription, path, jsonLd: ld }) +
-    header('Servicios') +
+    header('derecho-civil') +
     `
   <section class="page-hero">
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container">
-      <nav class="breadcrumb" aria-label="Ruta de navegación">
-        <ol><li><a href="/">Inicio</a></li><li><a href="/#servicios">Servicios</a></li><li aria-current="page">${s.name}</li></ol>
-      </nav>
+      ${breadcrumb(crumbs)}
       <span class="icon-circle icon-circle-lg reveal">${icon(s.icon)}</span>
       <h1 class="reveal" style="--d:80ms">${s.name}</h1>
       ${divider('reveal')}
@@ -337,9 +534,7 @@ export function servicePage(s) {
 
         <section class="reveal" aria-labelledby="proceso">
           <h2 id="proceso" class="h-sm">Proceso paso a paso</h2>
-          <ol class="process">${s.steps
-            .map(([t, d], i) => `<li><span class="process-num">${i + 1}</span><div><h3>${t}</h3><p>${rv(d)}</p></div></li>`)
-            .join('')}</ol>
+          ${processList(s.steps)}
           <p class="small-note">Los tiempos dependen de cada institución y de la documentación disponible; no garantizamos plazos ni resultados específicos.</p>
         </section>
       </article>
@@ -359,10 +554,11 @@ export function servicePage(s) {
 
   <section class="section section-cream" aria-labelledby="otros">
     <div class="container">
-      ${sectionHead('Otros servicios', '<span id="otros">También podemos ayudarle con</span>')}
+      ${sectionHead('Otros servicios', '<span id="otros">Más trámites de Derecho Civil</span>')}
       <ul class="other-services">${others
-        .map((o) => `<li><a href="/servicios/${o.slug}/"><span class="icon-circle icon-circle-sm">${icon(o.icon)}</span><span>${o.name}</span></a></li>`)
+        .map((o) => `<li><a href="/derecho-civil/${o.slug}/"><span class="icon-circle icon-circle-sm">${icon(o.icon)}</span><span>${o.name}</span></a></li>`)
         .join('')}</ul>
+      <p class="center-link"><a class="btn btn-outline-navy btn-sm" href="/derecho-civil/">Volver a Derecho Civil ${icon('arrow')}</a></p>
     </div>
   </section>
 ` +
@@ -370,7 +566,7 @@ export function servicePage(s) {
   );
 }
 
-// ---------------------------------------------------- AVISO LEGAL Y PRIVACIDAD
+// ------------------------------------------------------------ AVISO LEGAL Y PRIVACIDAD
 export function legalPage() {
   return (
     head({
@@ -388,10 +584,10 @@ export function legalPage() {
   <div class="section">
     <div class="container container-narrow prose">
       <h2>1. Titular del sitio</h2>
-      <p>Este sitio web pertenece a <strong>${BUSINESS.name}</strong>, despacho del ${LAWYER.name}, abogado con ejercicio en Puerto Plata, República Dominicana. Contacto: WhatsApp y teléfono ${BUSINESS.phoneDisplay}${BUSINESS.email ? `, correo ${BUSINESS.email}` : ''}; Instagram ${BUSINESS.instagramHandle}.</p>
+      <p>Este sitio web pertenece a <strong>${BUSINESS.name}</strong>, despacho del ${LAWYER.name}, abogado con ejercicio en Puerto Plata, República Dominicana. Contacto: WhatsApp y teléfono ${BUSINESS.phoneDisplay}; correo <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a>; Instagram ${BUSINESS.instagramHandle}.</p>
 
       <h2>2. Información general, no asesoría legal</h2>
-      <p>La información publicada en este sitio es general y orientativa. <strong>No constituye asesoría legal</strong> ni crea una relación abogado-cliente. Cada caso debe analizarse de forma individual. Los requisitos y procedimientos pueden cambiar según las disposiciones vigentes de cada institución.</p>
+      <p>La información publicada en este sitio es general y orientativa. <strong>No constituye asesoría legal</strong> ni crea una relación abogado-cliente. Cada caso debe analizarse de forma individual, y los requisitos y procedimientos pueden cambiar según las disposiciones vigentes de cada institución.</p>
 
       <h2>3. Sin garantía de resultados</h2>
       <p>${BUSINESS.name} no garantiza resultados ni plazos específicos, ya que estos dependen de terceros, como tribunales e instituciones públicas, y de la documentación disponible en cada caso.</p>
@@ -400,11 +596,11 @@ export function legalPage() {
       <p>El Lic. Sandoval es abogado y no ejerce como notario público. Cuando un documento requiere legalización de firmas o un acto notarial, el despacho prepara el documento y coordina la legalización con un notario público.</p>
 
       <h2>5. Datos personales</h2>
-      <p>Los datos que usted nos envía a través del formulario de contacto (nombre, teléfono, servicio de interés y mensaje) o por WhatsApp se utilizan únicamente para responder su consulta y, si lo decide, prestarle nuestros servicios. No los vendemos ni los compartimos con terceros, salvo cuando sea necesario para realizar el trámite que usted nos encargue (por ejemplo, ante una institución pública o un notario) o cuando la ley lo exija.</p>
-      <p>Tratamos su información con confidencialidad, conforme al secreto profesional y a la Ley núm. 172-13 sobre protección de datos personales de la República Dominicana. Puede solicitar en cualquier momento el acceso, la corrección o la eliminación de sus datos escribiéndonos por WhatsApp.</p>
+      <p>Los datos que usted nos envía por el formulario de contacto (nombre, teléfono, correo, área de interés y mensaje), por correo o por WhatsApp se utilizan únicamente para responder su consulta y, si lo decide, prestarle nuestros servicios. No los vendemos ni los compartimos con terceros, salvo cuando sea necesario para realizar el trámite que usted nos encargue (por ejemplo, ante una institución pública o un notario) o cuando una autoridad competente lo requiera.</p>
+      <p>Tratamos su información con confidencialidad y conforme al secreto profesional. Puede solicitar en cualquier momento el acceso, la corrección o la eliminación de sus datos escribiéndonos a <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a> o por WhatsApp.</p>
 
       <h2>6. Formulario y proveedores</h2>
-      <p>El sitio está alojado en Netlify, que procesa los envíos del formulario de contacto. Le recomendamos no incluir en el formulario información sensible; podemos solicitarla luego por un medio adecuado.</p>
+      <p>El sitio está alojado en Netlify, que procesa los envíos del formulario de contacto y los reenvía a nuestro correo. Le recomendamos no incluir en el formulario información sensible; podemos solicitarla luego por un medio adecuado.</p>
 
       <h2>7. Cookies</h2>
       <p>Este sitio no utiliza cookies de publicidad ni de seguimiento propias. Las fuentes tipográficas se cargan desde Google Fonts, que puede registrar datos técnicos de la conexión.</p>
@@ -423,7 +619,7 @@ export function legalPage() {
   );
 }
 
-// ----------------------------------------------------------- GRACIAS / 404
+// ------------------------------------------------------------ GRACIAS / 404
 export function thanksPage() {
   return (
     head({
@@ -442,7 +638,7 @@ export function thanksPage() {
       ${divider()}
       <p class="hero-sub">Recibimos su mensaje y le contactaremos en horario laborable (${BUSINESS.hoursShort}). Si su consulta es urgente, escríbanos por WhatsApp.</p>
       <div class="hero-actions hero-actions-center">
-        <a class="btn btn-gold" href="${waLink(DEFAULT_WA_TEXT)}" target="_blank" rel="noopener">${whatsappIcon()} Escribir por WhatsApp</a>
+        ${waBtn(DEFAULT_WA_TEXT, 'Escribir por WhatsApp')}
         <a class="btn btn-outline-light" href="/">Volver al inicio</a>
       </div>
     </div>
@@ -463,10 +659,10 @@ export function notFoundPage() {
       <p class="eyebrow eyebrow-light">Error 404</p>
       <h1>Página no encontrada</h1>
       ${divider()}
-      <p class="hero-sub">Es posible que el enlace haya cambiado. Puede volver al inicio o ver nuestros servicios.</p>
+      <p class="hero-sub">Es posible que el enlace haya cambiado. Puede volver al inicio o ver nuestras áreas de práctica.</p>
       <div class="hero-actions hero-actions-center">
         <a class="btn btn-gold" href="/">Ir al inicio</a>
-        <a class="btn btn-outline-light" href="/#servicios">Ver servicios</a>
+        <a class="btn btn-outline-light" href="/#areas">Ver áreas</a>
       </div>
     </div>
   </section>
@@ -475,4 +671,4 @@ export function notFoundPage() {
   );
 }
 
-export { FAQ, stripMarks };
+export { HOME_FAQ };

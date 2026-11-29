@@ -1,5 +1,6 @@
 // =============================================================
-//  SERVICIOS — contenido de las 10 páginas de servicio.
+//  TRÁMITES DE DERECHO CIVIL — contenido de las 10 páginas de trámite
+//  (se publican en /derecho-civil/<slug>/).
 //  Cada requisito lleva la marca [VERIFICAR] para que el abogado
 //  lo confirme. Se ocultan todas cambiando SHOW_REVIEW_MARKS en config.mjs.
 //
@@ -9,7 +10,7 @@
 // =============================================================
 
 const NOTARY_NOTE =
-  'Nuestro despacho redacta el documento y coordina la legalización de firmas con un notario público de su confianza o de la zona. El abogado no actúa como notario.';
+  'Nuestro despacho prepara el documento y coordina la legalización de firmas con un notario público. El abogado no actúa como notario.';
 
 export const SERVICES = [
   {
@@ -33,7 +34,7 @@ export const SERVICES = [
       'Dirección y descripción del inmueble que se alquila.',
       'Monto del alquiler, depósito, duración y forma de pago acordados.',
       'Datos y cédula del fiador o garante, si lo hay. [VERIFICAR]',
-      'Información sobre el depósito de alquiler en el Banco Agrícola, cuando corresponda según la Ley 4314. [VERIFICAR]',
+      'Información sobre el depósito de alquiler en el Banco Agrícola, cuando corresponda. [VERIFICAR]',
       'Registro del contrato ante la DGII, cuando aplique. [VERIFICAR]',
     ],
     steps: [
