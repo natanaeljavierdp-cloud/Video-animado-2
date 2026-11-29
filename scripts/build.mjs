@@ -46,6 +46,21 @@ await out(
   '_redirects',
   [...SERVICES.map((s) => `/servicios/${s.slug}  /derecho-civil/${s.slug}/  301`), '/servicios/*  /#areas  301', ''].join('\n'),
 );
+// Cabeceras (equivalentes a netlify.toml; sirven también si se sube dist/ directamente).
+await out(
+  '_headers',
+  `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  Cache-Control: public, max-age=604800
+/js/*
+  Cache-Control: public, max-age=604800
+`,
+);
 await out('robots.txt', `User-agent: *\nAllow: /\nDisallow: /gracias/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 await out(
   'site.webmanifest',
