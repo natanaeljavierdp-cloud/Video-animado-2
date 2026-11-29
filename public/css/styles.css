@@ -144,7 +144,8 @@ h3 { font-size: 1.4rem; }
 /* ---------- Encabezado / menú ---------- */
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 100;
-  height: var(--header-h);
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   background: rgba(11, 31, 58, 0.92);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(201, 164, 92, 0.25);
@@ -259,7 +260,7 @@ h3 { font-size: 1.4rem; }
   position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(100deg, rgba(7, 22, 41, 0.97) 0%, rgba(11, 31, 58, 0.9) 45%, rgba(11, 31, 58, 0.72) 100%),
-    url('/assets/hero-columnas.svg') right -40px bottom / auto 100% no-repeat,
+    url('../assets/hero-columnas.svg') right -40px bottom / auto 100% no-repeat,
     radial-gradient(ellipse at 80% 20%, #17345e 0%, var(--navy) 60%);
 }
 .hero { min-height: min(92vh, 820px); display: flex; align-items: center; padding: calc(var(--header-h) + 4rem) 0 5rem; }
@@ -285,7 +286,7 @@ h3 { font-size: 1.4rem; }
 .page-hero-penal .hero-bg {
   background:
     linear-gradient(180deg, rgba(17, 17, 17, 0.9) 0%, rgba(17, 17, 17, 0.8) 60%, rgba(17, 17, 17, 0.95) 100%),
-    url('/assets/hero-penal.svg') center bottom / min(900px, 140%) auto no-repeat,
+    url('../assets/hero-penal.svg') center bottom / min(900px, 140%) auto no-repeat,
     radial-gradient(ellipse at 50% 30%, #2a2418 0%, var(--black) 65%);
 }
 .page-hero-penal .icon-circle { background: rgba(17, 17, 17, 0.7); }
