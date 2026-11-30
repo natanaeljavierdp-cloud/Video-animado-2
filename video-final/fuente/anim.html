@@ -1,0 +1,440 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;background:#F7F4EC;width:1080px;height:1920px;overflow:hidden}
+svg{display:block}
+text{font-kerning:normal}
+</style></head>
+<body>
+<svg id="root" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const C={cream:'#F7F4EC',navy:'#0E1A2B',gold:'#9A7432',gold2:'#C9A55F',goldL:'#E8D6AE',sand:'#E7DCC4',robe:'#DCCBA8',skin:'#E9D7BD',paper:'#FCFAF4',stone:'#DDD0B4',wall:'#F0E9D9',mist:'#E3E6E8',navy2:'#43516A'};
+const SERIF="Caladea, 'FreeSerif', serif", SANS="Inter, sans-serif", GREEK="'FreeSerif', serif";
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const fi=(t,a,d=.45)=>eo(pr(t,a,a+d));
+const lerp=(a,b,p)=>a+(b-a)*p;
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function T(str,o={}){return `<text x="${o.x||0}" y="${o.y||0}" font-family="${o.f||SANS}" font-size="${o.s||48}" font-weight="${o.w||700}" ${o.it?'font-style="italic"':''} fill="${o.c||C.navy}" text-anchor="${o.a||'middle'}" ${o.ls?`letter-spacing="${o.ls}"`:''} ${o.extra||''}>${str}</text>`}
+// appear: rise+fade, or pop
+function A(t,a,x,y,inner,mode='rise',d=.45){
+  const e=fi(t,a,d); if(e<=0) return '';
+  if(mode==='pop'){const p=pr(t,a,a+d);const s=p>=1?1:back(p);return `<g transform="translate(${x},${y}) scale(${Math.max(0.001,s)})" opacity="${cl(e*1.6)}">${inner}</g>`}
+  return `<g transform="translate(${x},${y+34*(1-e)})" opacity="${e}">${inner}</g>`;
+}
+function fadeOut(t,a,d,inner){const o=1-eo(pr(t,a,a+d)); return o<=0?'':`<g opacity="${o}">${inner}</g>`}
+function chip(str,o={}){ // gold pill with cream text
+  const w=o.w||460,h=o.h||88;
+  return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${o.fill||C.gold}" ${o.stroke?`stroke="${o.stroke}" stroke-width="3"`:''}/>`+T(str,{y:h*0.2,s:o.s||48,f:o.f||SERIF,w:700,c:o.c||C.cream});
+}
+function star(x,y,r,c=C.gold){return `<path d="M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`}
+
+/* ---------- shared drawings ---------- */
+function book(sc=1,c=C.gold){
+  return `<g transform="scale(${sc})" fill="${C.paper}" stroke="${c}" stroke-width="${4/sc}" stroke-linejoin="round">
+  <path d="M0 -6 C-60 -36 -130 -38 -190 -18 L-190 92 C-130 72 -60 74 0 104 Z"/>
+  <path d="M0 -6 C60 -36 130 -38 190 -18 L190 92 C130 72 60 74 0 104 Z"/>
+  <g fill="none" stroke-width="${2.5/sc}" opacity=".8"><path d="M-160 10 C-120 0 -70 2 -30 16"/><path d="M-160 40 C-120 30 -70 32 -30 46"/><path d="M-160 70 C-120 60 -70 62 -30 76"/>
+  <path d="M160 10 C120 0 70 2 30 16"/><path d="M160 40 C120 30 70 32 30 46"/><path d="M160 70 C120 60 70 62 30 76"/></g>
+  <path d="M0 -6 L0 104" fill="none"/></g>`;
+}
+function wall(lt,opt={}){
+  const x0=80,y0=480,w=920,h=980,par=-lt*3;
+  let s=`<clipPath id="wc"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="40"/></clipPath>`;
+  s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="40" fill="${C.wall}"/>`;
+  s+=`<g clip-path="url(#wc)"><g transform="translate(${par},0)" fill="none" stroke="${C.stone}" stroke-width="3">`;
+  for(let r=0;r<10;r++){const y=y0+r*95, off=(r%2)*95;
+    for(let c=-1;c<6;c++){s+=`<rect x="${x0-60+off+c*190}" y="${y+6}" width="178" height="84" rx="14"/>`}}
+  s+=`</g>`;
+  // window
+  const wx=230+par*0.5, wy=560;
+  s+=`<rect x="${wx}" y="${wy}" width="210" height="160" rx="12" fill="#1C2B42" stroke="${C.navy}" stroke-width="4"/>`;
+  s+=`<circle cx="${wx+140}" cy="${wy+60}" r="30" fill="${C.goldL}"/><circle cx="${wx+154}" cy="${wy+50}" r="28" fill="#1C2B42"/>`;
+  s+=star(wx+60,wy+40,8,C.goldL)+star(wx+90,wy+110,6,C.goldL);
+  for(let i=1;i<5;i++) s+=`<line x1="${wx+i*42}" y1="${wy}" x2="${wx+i*42}" y2="${wy+160}" stroke="${C.navy}" stroke-width="7"/>`;
+  // floor
+  s+=`<rect x="${x0}" y="1330" width="${w}" height="140" fill="#E7DCC5"/><line x1="${x0}" y1="1330" x2="${x0+w}" y2="1330" stroke="${C.gold}" stroke-width="3"/>`;
+  s+=`</g><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="40" fill="none" stroke="${C.gold}" stroke-width="3"/>`;
+  return s;
+}
+function chainPath(x1,y1,cx,cy,x2,y2,n=22,glint=-1){
+  let s='';
+  for(let i=0;i<=n;i++){const u=i/n;
+    const x=(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2, y=(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2;
+    const dx=2*(1-u)*(cx-x1)+2*u*(x2-cx), dy=2*(1-u)*(cy-y1)+2*u*(y2-cy);
+    let ang=Math.atan2(dy,dx)*180/Math.PI;
+    const g=glint>=0?Math.exp(-Math.pow((u-glint)*8,2)):0;
+    const col=g>0.3?C.gold:C.navy2;
+    s+= i%2==0 ? `<ellipse cx="${x}" cy="${y}" rx="14" ry="8" transform="rotate(${ang} ${x} ${y})" fill="none" stroke="${col}" stroke-width="4"/>`
+               : `<line x1="${x-8*Math.cos(ang*Math.PI/180)}" y1="${y-8*Math.sin(ang*Math.PI/180)}" x2="${x+8*Math.cos(ang*Math.PI/180)}" y2="${y+8*Math.sin(ang*Math.PI/180)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+// seated Paul, facing right, origin = seat top centre. o:{arm:'write'|'receive', wx,wy (hand jitter), smile}
+function pablo(o={}){
+  const N=C.navy, sw=4;
+  let hx=165+(o.wx||0), hy=-100+(o.wy||0);
+  if(o.arm==='receive'){hx=150;hy=-150;}
+  let s='';
+  // stool
+  s+=`<g stroke="${N}" stroke-width="${sw}" stroke-linecap="round"><line x1="-55" y1="18" x2="-70" y2="180"/><line x1="50" y1="18" x2="62" y2="180"/><line x1="-62" y1="110" x2="57" y2="110"/></g>`;
+  s+=`<rect x="-80" y="-4" width="160" height="24" rx="8" fill="${C.gold2}" stroke="${N}" stroke-width="${sw}"/>`;
+  // back arm (behind)
+  const bx=o.arm==='receive'?140:150, by=o.arm==='receive'?-130:-92;
+  s+=`<path d="M-5 -195 Q45 -120 ${bx-10} ${by}" fill="none" stroke="${N}" stroke-width="40" stroke-linecap="round"/><path d="M-5 -195 Q45 -120 ${bx-10} ${by}" fill="none" stroke="#CDBB95" stroke-width="32" stroke-linecap="round"/>`;
+  s+=`<circle cx="${bx}" cy="${by}" r="16" fill="${C.skin}" stroke="${N}" stroke-width="3"/>`;
+  // legs / robe lower
+  s+=`<path d="M-85 -8 L130 -14 Q160 -12 165 18 L185 170 L105 175 L110 30 L-85 30 Z" fill="${C.robe}" stroke="${N}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  s+=`<ellipse cx="170" cy="180" rx="34" ry="12" fill="${N}"/>`;
+  // torso
+  s+=`<path d="M-50 -232 Q-100 -200 -92 -100 L-88 0 L70 -4 Q78 -150 48 -232 Q0 -248 -50 -232 Z" fill="${C.robe}" stroke="${N}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  s+=`<path d="M-70 -120 Q-10 -100 60 -120" fill="none" stroke="${C.gold}" stroke-width="3" opacity=".8"/>`;
+  // head
+  s+=`<circle cx="12" cy="-292" r="50" fill="${C.skin}" stroke="${N}" stroke-width="${sw}"/>`;
+  s+=`<path d="M-36 -300 Q-30 -350 18 -344 Q55 -340 58 -310 Q30 -330 -10 -318 Q-28 -312 -36 -300Z" fill="#B9B2A4" stroke="${N}" stroke-width="3"/>`;
+  s+=`<path d="M-30 -283 Q-34 -222 20 -214 Q64 -222 62 -280 Q48 -260 18 -260 Q-10 -260 -30 -283 Z" fill="#F4F0E8" stroke="${N}" stroke-width="3"/>`;
+  if(o.smile) s+=`<path d="M22 -268 Q38 -254 54 -268" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" opacity="${o.smile}"/>`;
+  // front arm
+  const ex=o.arm==='receive'?80:85, ey=o.arm==='receive'?-150:-120;
+  s+=`<path d="M25 -205 Q${ex} ${ey+10} ${hx-14} ${hy}" fill="none" stroke="${N}" stroke-width="42" stroke-linecap="round"/><path d="M25 -205 Q${ex} ${ey+10} ${hx-14} ${hy}" fill="none" stroke="${C.robe}" stroke-width="34" stroke-linecap="round"/>`;
+  // cuff
+  s+=`<rect x="${hx-36}" y="${hy-17}" width="16" height="34" rx="4" fill="${C.navy2}"/>`;
+  s+=`<circle cx="${hx}" cy="${hy}" r="17" fill="${C.skin}" stroke="${N}" stroke-width="3"/>`;
+  if(o.arm!=='receive'){ // quill
+    s+=`<path d="M${hx+4} ${hy+6} L${hx+48} ${hy-70}" stroke="${N}" stroke-width="3"/>`;
+    s+=`<path d="M${hx+48} ${hy-70} Q${hx+70} ${hy-110} ${hx+60} ${hy-130} Q${hx+38} ${hy-100} ${hx+30} ${hy-40} Z" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/>`;
+  }
+  return {svg:s,hand:[hx,hy],back:[bx,by]};
+}
+function lamp(x,y,lt,glow=1){
+  const fl=1+0.08*Math.sin(lt*13)+0.05*Math.sin(lt*29+1);
+  let s=`<circle cx="${x+30}" cy="${y-40}" r="${230*fl}" fill="url(#glow)" opacity="${0.75*glow}"/>`;
+  s+=`<path d="M${x-45} ${y} Q${x-40} ${y-34} ${x} ${y-34} Q${x+40} ${y-34} ${x+60} ${y-20} L${x+28} ${y-14} Q${x+20} ${y} ${x} ${y} Z" fill="${C.gold2}" stroke="${C.navy}" stroke-width="3.5"/>`;
+  s+=`<path d="M${x-45} ${y-14} Q${x-75} ${y-20} ${x-62} ${y-2}" fill="none" stroke="${C.navy}" stroke-width="3.5"/>`;
+  const fx=x+56, fy=y-24;
+  s+=`<g transform="translate(${fx},${fy}) scale(${0.9+0.15*(fl-1)*5}, ${fl})"><path d="M0 0 Q-16 -18 0 -50 Q16 -18 0 0Z" fill="${C.gold2}"/><path d="M0 -4 Q-7 -14 0 -32 Q7 -14 0 -4Z" fill="#FFF3D6"/></g>`;
+  return s;
+}
+function messenger(phase,walk){ // origin feet centre, facing right, height ~380
+  const N=C.navy; const a=walk?Math.sin(phase)*22:0, bob=walk?Math.abs(Math.sin(phase))*-6:0;
+  let s=`<g transform="translate(0,${bob})">`;
+  // legs
+  const leg=(ang,col,dx)=>{const r=ang*Math.PI/180;const x2=dx-Math.sin(r)*150,y2=-150+Math.cos(r)*145;
+    return `<line x1="${dx*0.4}" y1="-150" x2="${x2}" y2="${y2}" stroke="${N}" stroke-width="30" stroke-linecap="round"/><line x1="${dx*0.4}" y1="-150" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="22" stroke-linecap="round"/><ellipse cx="${x2+12}" cy="${y2+4}" rx="24" ry="10" fill="${N}"/>`};
+  s+=leg(a,'#8F7E5E',-16)+leg(-a,'#A8966F',16);
+  // tunic
+  s+=`<path d="M-48 -330 Q-70 -250 -66 -120 L66 -120 Q66 -250 44 -330 Q0 -345 -48 -330Z" fill="#C9D3DD" stroke="${N}" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<path d="M-60 -200 L60 -200" stroke="${C.gold}" stroke-width="5"/>`;
+  // head + wrap
+  s+=`<circle cx="4" cy="-378" r="42" fill="${C.skin}" stroke="${N}" stroke-width="4"/>`;
+  s+=`<path d="M-40 -380 Q-40 -428 4 -428 Q46 -428 46 -384 Q20 -400 -40 -380Z" fill="${C.gold2}" stroke="${N}" stroke-width="3"/>`;
+  s+=`<path d="M-38 -384 Q-60 -350 -50 -320" fill="none" stroke="${C.gold2}" stroke-width="10" stroke-linecap="round"/>`;
+  // arms forward
+  s+=`<path d="M0 -310 Q40 -250 92 -250" fill="none" stroke="${N}" stroke-width="34" stroke-linecap="round"/><path d="M0 -310 Q40 -250 92 -250" fill="none" stroke="#C9D3DD" stroke-width="26" stroke-linecap="round"/>`;
+  s+=`<circle cx="100" cy="-250" r="14" fill="${C.skin}" stroke="${N}" stroke-width="3"/>`;
+  s+=`</g>`;
+  return s;
+}
+function pkg(){return `<rect x="-40" y="-34" width="80" height="62" rx="6" fill="${C.sand}" stroke="${C.navy}" stroke-width="4"/><line x1="0" y1="-34" x2="0" y2="28" stroke="${C.gold}" stroke-width="5"/><line x1="-40" y1="-4" x2="40" y2="-4" stroke="${C.gold}" stroke-width="5"/><path d="M0 -34 Q-18 -56 -6 -58 Q4 -56 0 -34 Q4 -56 16 -56 Q22 -48 0 -34" fill="none" stroke="${C.gold}" stroke-width="4"/>`}
+
+/* ---------- scene 1: hook ---------- */
+function card(inner,label){
+  return `<rect x="-200" y="-200" width="400" height="400" rx="36" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/>
+  <g clip-path="url(#cardclip)">${inner}</g>`+T(label,{y:172,s:34,w:800,c:C.gold,ls:2});
+}
+function icTattoo(p){
+  return `<g transform="translate(-10,-20) rotate(-24)">
+  <rect x="-260" y="-54" width="330" height="108" rx="54" fill="${C.skin}" stroke="${C.navy}" stroke-width="4"/>
+  <path d="M60 -58 Q140 -70 150 -10 Q156 50 80 56 Q50 56 52 0 Z" fill="${C.skin}" stroke="${C.navy}" stroke-width="4"/>
+  <path d="M92 -50 Q120 -30 112 0 M100 30 Q118 30 130 14" fill="none" stroke="${C.navy}" stroke-width="3"/>
+  <g opacity="${p}" transform="translate(-95,0) scale(${0.8+0.2*p})">
+   <line x1="-110" y1="-30" x2="-110" y2="28" stroke="${C.navy}" stroke-width="5"/><line x1="-128" y1="-12" x2="-92" y2="-12" stroke="${C.navy}" stroke-width="5"/>
+   ${T('Fil 4:13',{x:10,y:16,s:50,f:SERIF,it:1,w:700})}
+  </g></g>`;
+}
+function icShirt(){
+  return `<g transform="translate(0,-10)"><path d="M-62 -140 L-150 -104 L-188 -30 L-128 -2 L-108 -34 L-108 130 L108 130 L108 -34 L128 -2 L188 -30 L150 -104 L62 -140 Q0 -96 -62 -140Z" fill="#FFFFFF" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>
+  ${T('TODO LO PUEDO',{y:-24,s:24,w:900,c:C.navy,ls:1})}${T('4:13',{y:56,s:84,w:900,c:C.gold})}</g>`;
+}
+function icGym(){
+  let s=`<g fill="none" stroke="${C.stone}" stroke-width="3">`;
+  for(let r=0;r<7;r++)for(let c=-1;c<4;c++)s+=`<rect x="${-220+(r%2)*50+c*100}" y="${-200+r*55}" width="92" height="48" rx="6"/>`;
+  s+=`</g>`;
+  s+=T('TODO LO PUEDO',{y:-90,s:40,w:900,c:C.navy})+T('FIL 4:13',{y:-36,s:50,w:900,c:C.gold,ls:3});
+  s+=`<g fill="${C.navy}"><rect x="-120" y="57" width="240" height="14" rx="7"/><rect x="-110" y="20" width="28" height="88" rx="8"/><rect x="82" y="20" width="28" height="88" rx="8"/><rect x="-140" y="34" width="22" height="60" rx="6"/><rect x="118" y="34" width="22" height="60" rx="6"/></g>`;
+  return s;
+}
+function icStadium(){
+  let s=`<g stroke="${C.navy}" stroke-width="4"><line x1="-160" y1="-10" x2="-160" y2="-150"/><line x1="160" y1="-10" x2="160" y2="-150"/></g>`;
+  s+=`<rect x="-186" y="-170" width="52" height="28" rx="5" fill="${C.goldL}" stroke="${C.navy}" stroke-width="3"/><rect x="134" y="-170" width="52" height="28" rx="5" fill="${C.goldL}" stroke="${C.navy}" stroke-width="3"/>`;
+  s+=`<ellipse cx="0" cy="50" rx="185" ry="92" fill="${C.sand}" stroke="${C.navy}" stroke-width="4"/>`;
+  const r=rng(7); for(let i=0;i<60;i++){const an=r()*Math.PI*2,rr=0.78+r()*0.17; s+=`<circle cx="${Math.cos(an)*185*rr}" cy="${50+Math.sin(an)*92*rr}" r="4" fill="${r()<.3?C.gold:C.navy2}"/>`}
+  s+=`<ellipse cx="0" cy="56" rx="120" ry="50" fill="#E2D3A6" stroke="${C.gold}" stroke-width="3"/><line x1="0" y1="8" x2="0" y2="104" stroke="${C.paper}" stroke-width="3"/><ellipse cx="0" cy="56" rx="22" ry="10" fill="none" stroke="${C.paper}" stroke-width="3"/>`;
+  s+=`<rect x="-120" y="-92" width="240" height="56" rx="8" fill="${C.navy}"/>`+T('FIL 4:13',{y:-52,s:36,w:900,c:C.goldL,ls:3});
+  return s;
+}
+function s1(t){
+  let s='';
+  const slots=[[300,760],[780,760],[300,1220],[780,1220]];
+  const dim = 1-0.62*eio(pr(t,6.36,6.9));
+  const gs = 1-0.06*eio(pr(t,6.36,6.9));
+  s+=`<g opacity="${dim}" transform="translate(540,990) scale(${gs}) translate(-540,-990)">`;
+  // tattoo card: big centre then to slot
+  const mv=eio(pr(t,3.0,3.55));
+  const tx=lerp(540,slots[0][0],mv), ty=lerp(960,slots[0][1],mv), ts=lerp(1.5,1,mv)*(0.96+0.04*fi(t,0,.3));
+  s+=`<g transform="translate(${tx},${ty}) scale(${ts})">${card(icTattoo(fi(t,1.6,.5)),'TATUAJES')}</g>`;
+  s+=A(t,3.5,slots[1][0],slots[1][1],card(icShirt(),'CAMISETAS'),'pop',.4);
+  s+=A(t,4.75,slots[2][0],slots[2][1],card(icGym(),'GIMNASIOS'),'pop',.4);
+  s+=A(t,5.7,slots[3][0],slots[3][1],card(icStadium(),'ESTADIOS'),'pop',.4);
+  s+=`</g>`;
+  // question medallion
+  if(t>6.3){
+    const rot=t*25;
+    s+=A(t,6.4,540,990,`<circle r="190" fill="${C.paper}" stroke="${C.gold}" stroke-width="5"/>
+      <circle r="222" fill="none" stroke="${C.gold}" stroke-width="3" stroke-dasharray="10 16" transform="rotate(${rot})"/>`+
+      T('?',{y:80,s:250,f:SERIF,w:700,c:C.gold}),'pop',.5);
+    s+=A(t,7.6,540,1290,`<rect x="-300" y="-58" width="600" height="86" rx="43" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/>`+T('¿Dónde se escribió?',{s:54,f:SERIF,w:700,c:C.navy}),'rise',.5);
+  }
+  return s;
+}
+/* ---------- scene 2: verse ---------- */
+function s2(t){
+  let s='';
+  s+=A(t,9.3,540,640,book(1.05),'pop',.5);
+  s+=A(t,9.44,540,915,T('Filipenses 4:13',{s:126,f:SERIF,w:700,c:C.navy}),'pop',.45);
+  const g=eio(pr(t,9.9,10.6));
+  s+=`<g transform="translate(540,985)" opacity="${g}"><line x1="${-40-230*g}" y1="0" x2="-30" y2="0" stroke="${C.gold}" stroke-width="3"/><line x1="30" y1="0" x2="${40+230*g}" y2="0" stroke="${C.gold}" stroke-width="3"/><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" fill="${C.gold}"/></g>`;
+  const lines=[[['“Todo',12.44],['lo',12.58],['puedo',12.86]],[['en',13.02],['Cristo',13.30]],[['que',13.62],['me',13.78],['fortalece”',14.02]]];
+  lines.forEach((ln,i)=>{
+    let sp=ln.map(([w,ts])=>`<tspan fill-opacity="${cl(0.12+fi(t,ts-0.05,.3)*0.88)}">${w}</tspan>`).join(' ');
+    const lift=34*(1-fi(t,ln[0][1]-0.05,.4));
+    s+=`<g transform="translate(540,${1150+i*118+lift})">`+T(sp,{s:104,f:SERIF,it:1,w:700,c:C.gold})+`</g>`;
+  });
+  s+=A(t,14.4,540,1525,T('Pero ¿cuál es su contexto?',{s:44,w:700,c:C.navy2}),'rise',.5);
+  return s;
+}
+/* ---------- scene 3: cell ---------- */
+function s3(t){
+  const lt=t-15;
+  let s=wall(lt);
+  // table
+  s+=`<path d="M570 1095 L850 1095 L870 1120 L590 1120 Z" fill="${C.gold2}" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<g stroke="${C.navy}" stroke-width="6" stroke-linecap="round"><line x1="610" y1="1120" x2="600" y2="1380"/><line x1="850" y1="1120" x2="862" y2="1380"/></g>`;
+  // parchment
+  s+=`<path d="M580 1092 L720 1092 L730 1080 L600 1078 Z" fill="${C.paper}" stroke="${C.navy}" stroke-width="2.5"/>`;
+  s+=lamp(790,1093,lt);
+  const writing = (lt>0.4 && lt<2.6)||(lt>4.0);
+  const wx=writing?7*Math.sin(lt*10):0, wy=writing?2.5*Math.sin(lt*21):0;
+  const P=pablo({arm:'write',wx,wy});
+  s+=`<g transform="translate(430,1200)">${P.svg}</g>`;
+  // written letter growing (floating page close-up)
+  const prog=cl(lt/6);
+  let ls='';
+  for(let i=0;i<6;i++){const lp=cl(prog*6-i); if(lp>0) ls+=`<line x1="-90" y1="${-70+i*28}" x2="${-90+lp*(i==5?100:180)}" y2="${-70+i*28}" stroke="${C.navy2}" stroke-width="5" stroke-linecap="round"/>`}
+  s+=A(t,15.6,820,780,`<g transform="rotate(4)"><rect x="-120" y="-120" width="240" height="250" rx="10" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/>${T('Filipenses',{y:-86,s:30,f:SERIF,it:1,w:700,c:C.gold})}${ls}</g>`,'pop',.5);
+  // chain from wall ring to wrist
+  const hx=430+P.hand[0]-28, hy=1200+P.hand[1];
+  s+=`<circle cx="140" cy="1080" r="16" fill="none" stroke="${C.navy2}" stroke-width="6"/><rect x="124" y="1060" width="10" height="40" fill="${C.navy2}"/>`;
+  const gl=t>18.0&&t<19.2?pr(t,18.0,19.2):-1;
+  s+=chainPath(156,1084,330,1330,hx,hy+4,26,gl);
+  // ankle-free; caption chips
+  const c1=A(t,15.3,540,1540,chip('No después de una victoria',{w:640,s:44,fill:C.navy,c:C.cream}),'pop',.4);
+  s+= t<17.45? c1 : fadeOut(t,17.45,.2,c1);
+  s+=A(t,17.7,540,1540,chip('Escrita desde la prisión',{w:600,s:44}),'pop',.4);
+  return s;
+}
+/* ---------- scene 4: balance ---------- */
+function s4(t){
+  const lt=t-21.55;
+  let s='';
+  s+=A(t,21.7,540,560,chip('Filipenses 4:11-12',{w:520,s:52}),'pop',.45);
+  const ang=(5*Math.sin(lt*1.5))*Math.PI/180;
+  const px=540,py=840,L=300;
+  // stand
+  s+=`<path d="M440 1400 L640 1400 L600 1360 L480 1360 Z" fill="${C.gold2}" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<rect x="530" y="${py}" width="20" height="520" fill="${C.navy}"/>`;
+  const ends=[[px-L*Math.cos(ang),py-L*Math.sin(ang)],[px+L*Math.cos(ang),py+L*Math.sin(ang)]];
+  ends.forEach(([ex,ey],i)=>{
+    const py2=ey+240;
+    s+=`<g stroke="${C.gold}" stroke-width="3"><line x1="${ex}" y1="${ey}" x2="${ex-120}" y2="${py2}"/><line x1="${ex}" y1="${ey}" x2="${ex+120}" y2="${py2}"/></g>`;
+    if(i==1){ // food on full plate
+      s+=A(t,26.5,ex,py2,`<ellipse cx="-30" cy="-26" rx="62" ry="32" fill="${C.gold2}" stroke="${C.navy}" stroke-width="3.5"/><path d="M-70 -30 Q-55 -40 -42 -30 M-40 -36 Q-25 -46 -12 -36 M-10 -36 Q5 -46 18 -36" fill="none" stroke="${C.navy}" stroke-width="3"/>
+        <circle cx="45" cy="-22" r="18" fill="#B98A57" stroke="${C.navy}" stroke-width="3"/><circle cx="72" cy="-18" r="15" fill="#C9A55F" stroke="${C.navy}" stroke-width="3"/><circle cx="58" cy="-44" r="15" fill="#A8834A" stroke="${C.navy}" stroke-width="3"/>`,'pop',.4);
+    }
+    s+=`<path d="M${ex-135} ${py2} Q${ex} ${py2+80} ${ex+135} ${py2} Z" fill="${C.paper}" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>`;
+    const lab = i==0?[['con hambre',26.0],['con nada',28.2]]:[['saciado',26.6],['con mucho',27.55]];
+    s+=A(t,lab[0][1],ex,py2+130,T(lab[0][0],{s:52,w:900,c:C.navy}),'pop',.35);
+    s+=A(t,lab[1][1],ex,py2+190,T(lab[1][0],{s:40,w:700,c:C.gold}),'pop',.35);
+  });
+  s+=`<line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="${C.navy}" stroke-width="14" stroke-linecap="round"/>`;
+  s+=`<circle cx="${px}" cy="${py}" r="22" fill="${C.gold}" stroke="${C.navy}" stroke-width="4"/><path d="M540 790 L556 812 L540 834 L524 812Z" fill="${C.gold}" stroke="${C.navy}" stroke-width="3"/>`;
+  s+=A(t,23.8,540,1520,T('Contento en cualquier situación',{s:50,f:SERIF,it:1,w:700,c:C.navy}),'rise',.5);
+  return s;
+}
+/* ---------- scene 5: messenger ---------- */
+function s5(t){
+  const lt=t-28.62;
+  let s=wall(lt+6);
+  s+=A(t,28.9,720,600,chip('Filipenses 4:18',{w:440,s:48}),'pop',.45);
+  s+=lamp(900,1330,lt,0.6);
+  // Pablo facing left on right side
+  const sm=fi(t,31.8,.5);
+  const P=pablo({arm:'receive',smile:sm});
+  s+=`<g transform="translate(760,1200) scale(-1,1)">${P.svg}</g>`;
+  // chain to wall (right side)
+  const hxg=760-P.hand[0]+28, hyg=1200+P.hand[1];
+  s+=`<circle cx="955" cy="1150" r="14" fill="none" stroke="${C.navy2}" stroke-width="6"/>`;
+  s+=chainPath(948,1158,850,1360,hxg,hyg+6,18);
+  // messenger walk
+  const wp=eio(pr(t,28.7,30.7));
+  const mx=lerp(-160,330,wp);
+  const walking=t>28.7&&t<30.6;
+  s+=`<g transform="translate(${mx},1380)">${messenger(lt*8,walking)}</g>`;
+  // package
+  const hand=[mx+100,1380-250-30];
+  const tp=eio(pr(t,31.0,31.7));
+  const pxg=lerp(hand[0]+14,hxg-30,tp), pyg=lerp(hand[1],hyg-30,tp);
+  s+=`<g transform="translate(${pxg},${pyg})">${pkg()}</g>`;
+  s+=A(t,29.4,mx,1430,T('Epafrodito',{s:34,it:1,w:700,f:SERIF,c:C.navy2}),'rise',.4);
+  // sparkles
+  if(t>31.9){const k=fi(t,31.9,.6); [[640,880,18],[880,900,14],[700,820,12],[840,840,20]].forEach(([x,y,r],i)=>{const tw=0.6+0.4*Math.sin(t*5+i*2);s+=`<g opacity="${k*tw}">${star(x,y-10*k,r*k)}</g>`});
+    s+=A(t,32.0,760,800,`<path d="M0 22 C-30 0 -30 -24 -12 -24 C-4 -24 0 -16 0 -12 C0 -16 4 -24 12 -24 C30 -24 30 0 0 22Z" fill="${C.gold}"/>`,'pop',.4);}
+  // bottom text
+  const txt1=A(t,29.6,540,1545,T('Una ofrenda de la iglesia de Filipos',{s:46,f:SERIF,it:1,w:700,c:C.navy}),'rise',.5);
+  s+= t<33.3? txt1 : fadeOut(t,33.3,.3,txt1);
+  s+=A(t,34.5,540,1545,T('Su <tspan fill="'+C.gold+'">paz</tspan> no dependía de tener',{s:48,f:SERIF,w:700,c:C.navy}),'rise',.5);
+  return s;
+}
+/* ---------- scene 6: greek ---------- */
+function s6(t){
+  let s='';
+  s+=A(t,37.45,540,840,`<rect x="-420" y="-300" width="840" height="560" rx="40" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/><rect x="-400" y="-280" width="800" height="520" rx="30" fill="none" stroke="${C.gold}" stroke-width="1.5" opacity=".6"/>`,'pop',.5);
+  s+=A(t,37.6,540,640,T('EN GRIEGO',{s:40,w:900,c:C.gold,ls:8}),'rise',.4);
+  s+=A(t,38.3,540,830,T('ἰσχύω',{s:200,f:GREEK,w:700,c:C.navy}),'pop',.5);
+  s+=A(t,38.8,540,920,T('(ischýō)',{s:66,f:SERIF,it:1,w:700,c:C.gold}),'rise',.4);
+  s+=A(t,39.7,540,1030,T('= tengo <tspan fill="'+C.gold+'">fuerza</tspan> para',{s:72,f:SERIF,w:700,c:C.navy}),'pop',.45);
+  // card wrong
+  const st=eio(pr(t,43.4,44.0));
+  const dimA=1-0.45*eio(pr(t,44.0,44.5));
+  const cardA=`<g opacity="${dimA}"><rect x="-380" y="-62" width="760" height="124" rx="24" fill="#EDE6D6" stroke="${C.navy2}" stroke-width="3"/>`+T('puedo ganar todo',{y:24,s:64,w:800,c:C.navy})+
+    `<line x1="-300" y1="4" x2="${-300+600*st}" y2="4" stroke="${C.gold}" stroke-width="12" stroke-linecap="round"/>`+
+    (st>0.95?`<g transform="translate(330,-58)" opacity="${fi(t,44,.3)}"><circle r="30" fill="${C.navy}"/><path d="M-11 -11 L11 11 M11 -11 L-11 11" stroke="${C.cream}" stroke-width="6" stroke-linecap="round"/></g>`:'')+`</g>`;
+  s+=A(t,42.85,540,1220,cardA,'pop',.4);
+  const cardB=`<rect x="-420" y="-66" width="840" height="132" rx="26" fill="${C.gold}"/>`+T('puedo aguantar lo que venga',{y:18,s:50,w:900,c:C.cream})+
+    `<g transform="translate(395,-60)"><circle r="32" fill="${C.navy}"/><path d="M-13 1 L-3 12 L15 -10" fill="none" stroke="${C.goldL}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  s+=A(t,45.2,540,1395,cardB,'pop',.45);
+  s+=A(t,47.15,540,1545,T('porque Cristo me sostiene',{s:52,f:SERIF,it:1,w:700,c:C.navy}),'rise',.5);
+  return s;
+}
+/* ---------- scene 7: rain ---------- */
+function s7(t){
+  const lt=t-48.7;
+  const L=eio(pr(t,48.9,50.2));
+  let s=`<clipPath id="rc"><rect x="80" y="480" width="920" height="880" rx="40"/></clipPath>`;
+  s+=`<rect x="80" y="480" width="920" height="880" rx="40" fill="${C.mist}"/>`;
+  s+=`<g clip-path="url(#rc)">`;
+  // clouds (parallax)
+  const cx=-lt*6;
+  [[200,540,1],[520,520,1.3],[860,550,1.1],[380,600,.8],[700,610,.9]].forEach(([x,y,k],i)=>{
+    const xx=x+cx*(0.6+i*0.15);
+    s+=`<g transform="translate(${xx},${y}) scale(${k})"><path d="M-130 30 Q-140 -20 -90 -26 Q-80 -80 -20 -70 Q20 -110 70 -70 Q130 -76 130 -20 Q170 0 140 30 Z" fill="#C7CED6" stroke="${C.navy2}" stroke-width="3"/></g>`;});
+  // light cone
+  s+=`<defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CF8F" stop-opacity=".95"/><stop offset="1" stop-color="#F3E3B8" stop-opacity=".55"/></linearGradient>
+     <mask id="rm"><rect x="0" y="0" width="1080" height="1920" fill="white"/><path d="M${540-60*L} 480 L${540+60*L} 480 L${540+190*L} 1330 L${540-190*L} 1330Z" fill="black" opacity="${L}"/></mask></defs>`;
+  s+=`<path d="M${540-60} 480 L${540+60} 480 L${540+190} 1330 L${540-190} 1330Z" fill="url(#cone)" opacity="${0.85*L}"/>`;
+  // rain
+  const r=rng(11); let rain='';
+  for(let i=0;i<140;i++){const x=80+r()*960, sp=700+r()*400, ph=r(); const y=480+((ph*900+lt*sp)%900); const len=26+r()*20;
+    rain+=`<line x1="${x-(y-480)*0.12}" y1="${y}" x2="${x-(y-480)*0.12-len*0.12}" y2="${y+len}" stroke="#7D8A9C" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;}
+  s+=`<g mask="url(#rm)">${rain}</g>`;
+  // ground + puddles
+  s+=`<rect x="80" y="1320" width="920" height="60" fill="#CFD5DB"/><line x1="80" y1="1320" x2="1000" y2="1320" stroke="${C.navy2}" stroke-width="3"/>`;
+  [[250,1342],[800,1350],[420,1360]].forEach(([x,y],i)=>{const ph=(lt*1.2+i*0.37)%1; s+=`<ellipse cx="${x}" cy="${y}" rx="${20+50*ph}" ry="${5+10*ph}" fill="none" stroke="#7D8A9C" stroke-width="2.5" opacity="${1-ph}"/>`});
+  // glow around figure
+  s+=`<ellipse cx="540" cy="1150" rx="${200}" ry="${260}" fill="url(#glow)" opacity="${0.95*L}"/>`;
+  // figure
+  const lift=eio(pr(t,49.4,50.8));
+  const hx=540+lerp(14,0,lift), hy=lerp(1000,982,lift);
+  s+=`<path d="M490 1030 Q470 1110 476 1320 L520 1320 L530 1180 L550 1180 L560 1320 L604 1320 Q610 1110 590 1030 Q540 1010 490 1030Z" fill="#C9D3DD" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<path d="M497 1050 Q488 1140 520 1170 M583 1050 Q592 1140 560 1170" fill="none" stroke="${C.navy}" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<circle cx="${hx}" cy="${hy}" r="40" fill="${C.skin}" stroke="${C.navy}" stroke-width="4"/>`;
+  s+=`<ellipse cx="540" cy="1322" rx="${70+40*L}" ry="10" fill="${C.gold}" opacity="${0.35*L}"/>`;
+  // light sparkles
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+lt*0.6; const rr=150+12*Math.sin(lt*2+i); s+=`<g opacity="${L*(0.5+0.5*Math.sin(lt*3+i))}">${star(540+Math.cos(a)*rr,1130+Math.sin(a)*rr*1.3,8)}</g>`}
+  s+=`</g><rect x="80" y="480" width="920" height="880" rx="40" fill="none" stroke="${C.gold}" stroke-width="3"/>`;
+  // texts
+  let tx=A(t,48.86,540,1460,T('No es una promesa de éxito.',{s:62,f:SERIF,w:700,c:C.navy}),'rise',.5)+
+         A(t,50.6,540,1550,T('Es fuerza cuando todo falla.',{s:68,f:SERIF,it:1,w:700,c:C.gold}),'rise',.5);
+  s+= t<53.4?tx:fadeOut(t,53.4,.35,tx);
+  s+=A(t,53.7,540,1500,`<g transform="translate(-300,-10)">${book(0.36)}</g>`+T('Sígueme en',{x:-215,y:-22,s:38,w:700,c:C.navy2,a:'start'})+T('Versículo y Contexto',{x:-215,y:46,s:62,f:SERIF,w:700,c:C.navy,a:'start'}),'pop',.5);
+  return s;
+}
+
+/* ---------- composition ---------- */
+const SC=[
+  {a:0,b:9.3,f:s1,tr:'fade'},
+  {a:9.3,b:15.0,f:s2,tr:'page'},
+  {a:15.0,b:21.55,f:s3,tr:'fade'},
+  {a:21.55,b:28.62,f:s4,tr:'page'},
+  {a:28.62,b:37.45,f:s5,tr:'fade'},
+  {a:37.45,b:48.7,f:s6,tr:'page'},
+  {a:48.7,b:60,f:s7,tr:'fade'},
+];
+const TD=0.3;
+let SUBS=[];
+function bg(t){
+  let s=`<defs>
+   <radialGradient id="vig" cx="50%" cy="48%" r="75%"><stop offset="0.55" stop-color="${C.cream}"/><stop offset="1" stop-color="#ECE5D4"/></radialGradient>
+   <radialGradient id="glow"><stop offset="0" stop-color="#F4DFA6" stop-opacity=".9"/><stop offset=".5" stop-color="#EBD39A" stop-opacity=".35"/><stop offset="1" stop-color="#EBD39A" stop-opacity="0"/></radialGradient>
+   <linearGradient id="edge" x1="0" x2="1"><stop offset="0" stop-color="${C.navy}" stop-opacity="0"/><stop offset="1" stop-color="${C.navy}" stop-opacity=".18"/></linearGradient>
+   <clipPath id="cardclip"><rect x="-198" y="-198" width="396" height="396" rx="34"/></clipPath>
+  </defs>`;
+  s+=`<rect width="1080" height="1920" fill="url(#vig)"/>`;
+  // parallax dust
+  const r=rng(3);
+  for(let i=0;i<40;i++){const depth=0.3+r()*0.7; const x=(r()*1080 + t*12*depth)%1080; const y=(r()*1920 - t*20*depth+1920*4)%1920; s+=`<circle cx="${x}" cy="${y}" r="${1.5+depth*3}" fill="${C.gold}" opacity="${0.10+0.18*depth}"/>`}
+  return s;
+}
+function frame(t){
+  let s='';
+  s+=`<rect x="34" y="34" width="1012" height="1852" rx="28" fill="none" stroke="${C.gold}" stroke-width="2" opacity=".55"/>`;
+  [[34,34],[1046,34],[34,1886],[1046,1886]].forEach(([x,y])=>s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" transform="rotate(45 ${x} ${y})" fill="${C.gold}" opacity=".8"/>`);
+  return s;
+}
+function subs(t){
+  let g=null; for(const x of SUBS){ if(t>=x.s && t<x.e){g=x;break} }
+  if(!g) return '';
+  let act=-1; g.w.forEach((w,i)=>{ if(t>=w[0]-0.02) act=i });
+  const sp=g.w.map((w,i)=>`<tspan fill="${i===act?C.gold:C.navy}">${w[1]}</tspan>`).join(' ');
+  const p=pr(t,g.s,g.s+0.2); const sc=0.55+0.45*(p>=1?1:back(p));
+  return `<g id="subwrap" transform="translate(540,330) scale(${sc})" opacity="${cl(p*3)}"><text id="subt" x="0" y="0" font-family="${SANS}" font-size="100" font-weight="900" text-anchor="middle" stroke="${C.cream}" stroke-width="26" stroke-linejoin="round" paint-order="stroke" style="filter:drop-shadow(0 6px 10px rgba(14,26,43,.18))">${sp}</text></g>`;
+}
+function render(t){
+  let s=bg(t);
+  SC.forEach((sc,k)=>{
+    const start=k===0?-1:sc.a-TD, end=(k<SC.length-1?SC[k+1].a+TD:99);
+    if(t<start||t>end) return;
+    const z=1+0.05*pr(t,sc.a-TD,(k<SC.length-1?SC[k+1].a:sc.b)+TD);
+    let inner=`<g transform="translate(540,1000) scale(${z}) translate(-540,-1000)">${sc.f(t)}</g>`;
+    if(k>0 && t<sc.a+TD){
+      const p=eio(pr(t,sc.a-TD,sc.a+TD));
+      if(sc.tr==='fade') inner=`<g opacity="${p}">${inner}</g>`;
+      else{
+        const x=1080*(1-p);
+        inner=`<clipPath id="pc${k}"><rect x="${x}" y="0" width="1100" height="1920"/></clipPath><rect x="${x}" y="0" width="1100" height="1920" fill="url(#vig)" clip-path="url(#pc${k})"/><g clip-path="url(#pc${k})">${inner}</g>`+
+          (p>0&&p<1?`<rect x="${x-70}" y="0" width="70" height="1920" fill="url(#edge)"/><line x1="${x}" y1="0" x2="${x}" y2="1920" stroke="${C.gold}" stroke-width="4"/>`:'');
+      }
+    }
+    s+=inner;
+  });
+  s+=frame(t);
+  s+=subs(t);
+  const root=document.getElementById('root'); root.innerHTML=s;
+  const tt=document.getElementById('subt');
+  if(tt){const w=tt.getComputedTextLength()+30; if(w>980){const wr=document.getElementById('subwrap'); wr.setAttribute('transform',wr.getAttribute('transform')+` scale(${980/w})`)}}
+}
+window.render=render; window.setSubs=x=>SUBS=x;
+</script></body></html>
