@@ -3,6 +3,8 @@
 Sitio web de **Sandoval Legal · Solución Jurídica**, oficina de abogados en Puerto Plata, República Dominicana.
 *Comprometidos con tus derechos, en cada paso del camino.*
 
+Dirección pública: **<https://sandovallegal.net>** (dominio propio conectado en Netlify, con HTTPS).
+
 Sitio estático (HTML + CSS + JS) generado con un pequeño script de Node **sin dependencias**: no hay nada que instalar ni base de datos. Listo para publicarse gratis en Netlify.
 
 ## Estructura
@@ -49,6 +51,11 @@ npm run dev
 Abre <http://localhost:4321>. Después de editar un archivo de `src/` o `public/`, detén el servidor (Ctrl+C) y vuelve a ejecutar `npm run dev`.
 En local el formulario solo redirige a la página de gracias; el envío real funciona una vez publicado en Netlify.
 
+## Volver a publicar subiendo un .zip (Netlify Drop)
+
+1. `npm run build` y comprime el **contenido** de la carpeta `dist/` (no la carpeta) en un .zip.
+2. En Netlify, abre tu sitio → **Deploys** → arrastra o elige el .zip en el recuadro de subida.
+
 ## Publicar en Netlify (gratis)
 
 1. Crea una cuenta en <https://app.netlify.com> (puedes entrar con GitHub).
@@ -70,7 +77,9 @@ El formulario “contacto” ya está preparado para Netlify Forms (`data-netlif
 
 El plan gratuito de Netlify incluye 100 envíos de formulario al mes. Los mensajes también quedan guardados en **Forms**.
 
-## Conectar un dominio propio más adelante
+## Dominio propio (ya conectado: sandovallegal.net)
+
+El dominio `sandovallegal.net` ya está conectado y `SITE_URL` apunta a él. Si algún día cambias de dominio:
 
 1. Compra el dominio (recomendado `sandovallegal.com.do` en [NIC.do](https://nic.do) o `sandovallegal.com` en cualquier registrador).
 2. En Netlify: **Domain management → Add a domain** y escribe el dominio.
@@ -78,7 +87,7 @@ El plan gratuito de Netlify incluye 100 envíos de formulario al mes. Los mensaj
 4. Netlify activa HTTPS gratis (Let’s Encrypt) en unos minutos u horas.
 5. Cambia **una sola línea** en `src/config.mjs`:
    ```js
-   export const SITE_URL = (process.env.SITE_URL || 'https://sandovallegal.com.do').replace(/\/$/, '');
+   export const SITE_URL = (process.env.SITE_URL || 'https://sandovallegal.net').replace(/\/$/, '');
    ```
    Haz commit y push: el sitemap, robots.txt, las etiquetas canónicas, Open Graph y schema.org se actualizan solos.
 6. Registra el sitio en [Google Search Console](https://search.google.com/search-console) y envía `/sitemap.xml`. Crea también un **Perfil de Empresa en Google** (sin dirección, como empresa de servicio en Puerto Plata) para el SEO local.
@@ -104,7 +113,8 @@ Para convertir fotos a WebP puedes usar <https://squoosh.app> (gratis, en el nav
 - [ ] **Logos oficiales** (`logo-blanco.jpg`, `flyer-servicios.jpg`, `flyer-penal.jpg`): no estaban en el repositorio. El sitio usa un logo vectorial que reproduce la marca descrita (cuadrado azul marino con la “S” dorada + “SANDOVAL LEGAL”), y con él se generaron el favicon y la imagen para redes. Si quieres el archivo exacto, súbelo y activa `LOGO_IMAGE`.
 - [ ] **Foto del abogado** (opcional) → `LAWYER.photo`.
 - [ ] Activar las **notificaciones por correo** del formulario en Netlify (ver arriba).
-- [ ] **Dominio propio** → cambiar `SITE_URL`.
+- [x] **Dominio propio** `sandovallegal.net` conectado y `SITE_URL` actualizado.
+- [ ] Enviar `https://sandovallegal.net/sitemap.xml` en Google Search Console.
 - [ ] **Testimonios reales** (con permiso de los clientes) → `TESTIMONIALS`.
 - [ ] Cambiar `SHOW_REVIEW_MARKS` a `false` cuando el abogado haya revisado todo.
 

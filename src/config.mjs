@@ -4,10 +4,9 @@
 // =============================================================
 
 // 👉 URL pública del sitio. Cámbiala aquí (y solo aquí) cuando
-//    compres el dominio propio, por ejemplo:
-//    'https://sandovallegal.com.do'
+//    cambies de dominio. Dominio propio actual: sandovallegal.net
 //    También puedes definirla en Netlify con la variable de entorno SITE_URL.
-export const SITE_URL = (process.env.SITE_URL || 'https://sandoval-legal.netlify.app').replace(/\/$/, '');
+export const SITE_URL = (process.env.SITE_URL || 'https://sandovallegal.net').replace(/\/$/, '');
 
 export const BUSINESS = {
   name: 'Sandoval Legal',
