@@ -143,17 +143,26 @@ function pkg(){return `<rect x="-40" y="-34" width="80" height="62" rx="6" fill=
 /* ---------- scene 1: hook ---------- */
 function card(inner,label){
   return `<rect x="-200" y="-200" width="400" height="400" rx="36" fill="${C.paper}" stroke="${C.gold}" stroke-width="3"/>
-  <g clip-path="url(#cardclip)">${inner}</g>`+T(label,{y:172,s:34,w:800,c:C.gold,ls:2});
+  <g clip-path="url(#cardclip)">${inner}<rect x="-198" y="132" width="396" height="70" fill="${C.paper}"/><line x1="-198" y1="132" x2="198" y2="132" stroke="${C.gold}" stroke-width="2" opacity=".6"/></g>`+T(label,{y:172,s:34,w:800,c:C.gold,ls:2});
 }
 function icTattoo(p){
-  return `<g transform="translate(-10,-20) rotate(-24)">
-  <rect x="-260" y="-54" width="330" height="108" rx="54" fill="${C.skin}" stroke="${C.navy}" stroke-width="4"/>
-  <path d="M60 -58 Q140 -70 150 -10 Q156 50 80 56 Q50 56 52 0 Z" fill="${C.skin}" stroke="${C.navy}" stroke-width="4"/>
-  <path d="M92 -50 Q120 -30 112 0 M100 30 Q118 30 130 14" fill="none" stroke="${C.navy}" stroke-width="3"/>
-  <g opacity="${p}" transform="translate(-95,0) scale(${0.8+0.2*p})">
-   <line x1="-110" y1="-30" x2="-110" y2="28" stroke="${C.navy}" stroke-width="5"/><line x1="-128" y1="-12" x2="-92" y2="-12" stroke="${C.navy}" stroke-width="5"/>
-   ${T('Fil 4:13',{x:10,y:16,s:50,f:SERIF,it:1,w:700})}
-  </g></g>`;
+  const N=C.navy, K=C.skin;
+  const fingers=[[-54,-150,74],[-20,-172,96],[16,-168,92],[50,-148,70]];
+  let f=fingers.map(([x,y,h])=>`<rect x="${x-15}" y="${y}" width="30" height="${h+40}" rx="15" fill="${K}" stroke="${N}" stroke-width="4"/>`).join('');
+  return `<g transform="translate(0,-14) scale(.92) rotate(-8)">
+  <rect x="-78" y="-10" width="156" height="240" fill="${K}" stroke="${N}" stroke-width="4"/>
+  ${f}
+  <g transform="translate(-70,-40) rotate(-38)"><rect x="-16" y="-70" width="32" height="92" rx="16" fill="${K}" stroke="${N}" stroke-width="4"/></g>
+  <path d="M-74 -100 Q-80 -40 -70 0 L72 0 Q80 -50 72 -100 Z" fill="${K}"/>
+  <path d="M-74 -96 Q-80 -40 -74 0 M72 -100 Q80 -50 74 0" fill="none" stroke="${N}" stroke-width="4"/>
+  <path d="M-40 -60 Q0 -40 30 -64" fill="none" stroke="${N}" stroke-width="3" opacity=".55"/>
+  <g opacity="${p}" transform="translate(0,78) scale(${0.85+0.15*p})">
+   <path d="M-66 -46 Q0 -60 66 -46 L66 30 Q0 44 -66 30 Z" fill="none" stroke="${N}" stroke-width="2.5" stroke-dasharray="6 5"/>
+   <line x1="0" y1="-38" x2="0" y2="-12" stroke="${N}" stroke-width="4"/><line x1="-9" y1="-29" x2="9" y2="-29" stroke="${N}" stroke-width="4"/>
+   ${T('Fil 4:13',{y:20,s:34,f:SERIF,it:1,w:700})}
+  </g>
+  <rect x="-92" y="150" width="184" height="80" rx="10" fill="${C.navy2}" stroke="${N}" stroke-width="4"/>
+  </g>`;
 }
 function icShirt(){
   return `<g transform="translate(0,-10)"><path d="M-62 -140 L-150 -104 L-188 -30 L-128 -2 L-108 -34 L-108 130 L108 130 L108 -34 L128 -2 L188 -30 L150 -104 L62 -140 Q0 -96 -62 -140Z" fill="#FFFFFF" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>
