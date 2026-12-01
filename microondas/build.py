@@ -836,7 +836,9 @@ for k, (mid, tc) in enumerate(HEATPTS + [(M + Vector((0.3, 0.2, -1.0)), 36.95), 
     ring.hide_render = False
     for rep in range(2):
         t0 = tc + rep * 0.45
-        kscale(ring, 0.0 if rep == 0 else t0 - 0.02, 0.0)
+        if rep == 0:
+            kscale(ring, 0.0, 0.0)
+        kscale(ring, t0 - 0.04, 0.0)
         kscale(ring, t0, 0.15, 'LINEAR')
         kscale(ring, t0 + 0.75, 1.9, 'LINEAR')
         kscale(ring, t0 + 0.8, 0.0, 'LINEAR')

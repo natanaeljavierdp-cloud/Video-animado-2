@@ -257,11 +257,11 @@ def draw_labels(frame, f, t):
 def contour_alpha(idimg):
     a = np.asarray(idimg)
     rgb = a[..., :3].astype(np.int32)
-    key = (rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2]
-    key[a[..., 3] < 128] = -1
-    e = np.zeros(key.shape, bool)
-    dx = key[:, 1:] != key[:, :-1]
-    dy = key[1:, :] != key[:-1, :]
+    bgm = a[..., 3] < 128
+    rgb[bgm] = -1000
+    e = np.zeros(bgm.shape, bool)
+    dx = np.abs(rgb[:, 1:] - rgb[:, :-1]).sum(-1) > 24
+    dy = np.abs(rgb[1:, :] - rgb[:-1, :]).sum(-1) > 24
     e[:, 1:] |= dx
     e[:, :-1] |= dx
     e[1:, :] |= dy
