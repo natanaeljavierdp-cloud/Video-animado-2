@@ -621,8 +621,8 @@ KEYS = [
     (51.6, V((-2.0, -14.5, 6.6)), V((0, 0, 1.0))),
     (53.4, V((-5.0, -14.0, 6.6)), V((0, 0, 0.9))),
     (55.4, P_POS + V((-1.4, -9.6, 3.9)), P_POS + V((-0.2, 0.4, 1.3))),
-    (57.6, P_POS + V((1.6, -8.0, 3.0)), P_POS + V((0.6, -0.4, 1.2))),
-    (59.8, P_POS + V((2.9, -6.0, 2.4)), P_POS + V((1.4, -1.4, 1.2))),
+    (57.8, P_POS + V((1.9, -7.8, 2.8)), P_POS + V((1.5, -1.5, 1.1))),
+    (59.8, P_POS + V((2.2, -6.6, 2.4)), P_POS + V((1.7, -1.7, 1.0))),
     (61.6, E_POS + V((1.0, -9.5, 0.0)), E_POS + V((0, 0, -0.8))),
     (63.9, E_POS + V((-0.5, -9.8, 0.2)), E_POS + V((0, 0, -0.8))),
     (66.6, E_POS + V((0.2, -9.6, -0.4)), E_POS + V((0, 0, -1.0))),
@@ -809,12 +809,12 @@ def update(t):
         r['m'].diffuse_color = hx(ORANGE, max(0.0, 1 - ph) * 0.9)
     # --- logo
     ls = pop(t, 66.95, 0.7)
-    LOGO.scale = (ls, ls, ls)
+    LOGO.scale = (ls * 0.8,) * 3
     q = CAM.rotation_euler.to_quaternion()
     spin = (1 - sstep(66.95, 68.2, t)) * math.pi * 2
     LOGO.rotation_mode = 'QUATERNION'
     LOGO.rotation_quaternion = q @ Quaternion((0, 1, 0), spin)
-    LOGO.location = E_POS + Vector((0, -3.0, 0.4)) + Vector((0, 0, 0.04 * math.sin(t * 2)))
+    LOGO.location = E_POS + Vector((0, -3.0, -0.35)) + Vector((0, 0, 0.04 * math.sin(t * 2)))
     # earth hides behind logo; dim earth group when logo full
     # --- signs
     for s, t_in, t_out in SIGN_T:
