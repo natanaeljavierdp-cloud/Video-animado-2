@@ -90,11 +90,12 @@ for at in (38.25, 40.5, 21.06, 21.6):
     L = int(0.2 * SR); tt = np.arange(L) / SR
     add(np.sin(2 * np.pi * (90 - 40 * tt) * tt * 2) * np.exp(-tt * 18), at, 0.35)
 
-mix = music + sfx
+import sys
+mix = (music if "--sin-musica" not in sys.argv else 0) + sfx
 mix *= np.clip((DUR - t) / 0.15, 0, 1)
 mix = np.tanh(mix * 1.1) / 1.1
 st = np.stack([mix, mix], 1)
-with wave.open('work/bed.wav', 'wb') as w:
+with wave.open(('work/sfx.wav' if '--sin-musica' in sys.argv else 'work/bed.wav'), 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.clip(st, -1, 1) * 32767).astype(np.int16).tobytes())
 print('ok', np.abs(music).max(), np.abs(sfx).max())
