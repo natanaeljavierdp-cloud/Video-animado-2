@@ -1,0 +1,492 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Frank;src:url(fonts/FrankRuhlLibre.ttf);font-weight:300 900}
+@font-face{font-family:LoraV;src:url(fonts/Lora.ttf);font-weight:400 700}
+@font-face{font-family:LoraV;src:url(fonts/Lora-Italic.ttf);font-style:italic;font-weight:400 700}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F7F4EC}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+text{font-kerning:normal}
+.serif{font-family:LoraV,FreeSerif,serif}
+.sans{font-family:Inter,'DejaVu Sans',sans-serif}
+.heb{font-family:Frank,FreeSerif,serif}
+#sub{position:absolute;left:50px;right:50px;top:235px;height:270px;display:flex;align-items:center;justify-content:center}
+#subin{text-align:center;font-family:Inter,sans-serif;font-weight:900;font-size:88px;line-height:1.04;color:#0E1A2B;letter-spacing:-1.5px;transform-origin:50% 50%}
+#subin span{display:inline-block;margin:0 .13em;transform-origin:50% 60%}
+</style>
+<script src="data.js"></script>
+</head><body><div id="stage">
+<svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <radialGradient id="vig" cx="50%" cy="48%" r="75%">
+    <stop offset="0" stop-color="#FFFDF7" stop-opacity=".9"/>
+    <stop offset=".55" stop-color="#F7F4EC" stop-opacity="0"/>
+    <stop offset="1" stop-color="#E4DAC3" stop-opacity=".85"/>
+  </radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#E8C77E" stop-opacity=".75"/><stop offset="1" stop-color="#E8C77E" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#0E1A2B" stop-opacity="0"/><stop offset="1" stop-color="#0E1A2B" stop-opacity=".22"/></linearGradient>
+  <linearGradient id="shade2" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#F7F4EC" stop-opacity="0"/></linearGradient>
+  <g id="bg"><rect width="1080" height="1920" fill="#F7F4EC"/><rect width="1080" height="1920" fill="url(#vig)"/></g>
+  <path id="star4" d="M0 -78 L13 -15 L62 0 L13 15 L0 118 L-13 15 L-62 0 L-13 -15 Z"/>
+  <clipPath id="c1"><rect id="c1r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c2"><rect id="c2r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c3"><rect id="c3r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c4"><rect id="c4r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c5"><rect id="c5r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c6"><rect id="c6r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c7"><rect id="c7r" width="1080" height="1920"/></clipPath>
+  <clipPath id="c8"><rect id="c8r" width="1080" height="1920"/></clipPath>
+  <clipPath id="parchClip"><rect id="parchClipR" x="540" y="760" width="0" height="480"/></clipPath>
+</defs>
+
+<!-- ================= SCENE 1: pesebre ================= -->
+<g id="s1" clip-path="url(#c1)"><use href="#bg"/><g id="s1z">
+  <g id="s1star" data-x="540" data-y="965">
+    <circle r="150" fill="url(#glow)" id="s1glow"/>
+    <g id="s1rays" stroke="#9A7432" stroke-width="3" stroke-linecap="round" opacity=".55">
+      <line x1="0" y1="-95" x2="0" y2="-120"/><line x1="67" y1="-67" x2="85" y2="-85"/><line x1="95" y1="0" x2="120" y2="0"/>
+      <line x1="-67" y1="-67" x2="-85" y2="-85"/><line x1="-95" y1="0" x2="-120" y2="0"/><line x1="67" y1="67" x2="85" y2="85"/><line x1="-67" y1="67" x2="-85" y2="85"/>
+    </g>
+    <use href="#star4" fill="#9A7432" transform="scale(.62)"/>
+    <use href="#star4" fill="#E9D3A0" transform="scale(.22)"/>
+  </g>
+  <g fill="none" stroke="#0E1A2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="draw" pathLength="1" d="M200 1195 L540 1045 L880 1195"/>
+    <path class="draw" pathLength="1" d="M235 1212 L540 1077 L845 1212" stroke="#9A7432" stroke-width="3"/>
+    <path class="draw" pathLength="1" d="M275 1180 L275 1500 M805 1180 L805 1500"/>
+    <path class="draw" pathLength="1" d="M120 1500 L960 1500" stroke="#9A7432" stroke-width="4"/>
+    <path class="draw" pathLength="1" d="M180 1500 l-8 -22 M205 1500 l6 -18 M880 1500 l-6 -20 M905 1500 l8 -16 M660 1500 l4 -14" stroke="#9A7432" stroke-width="3"/>
+  </g>
+  <g id="s1figs">
+    <circle cx="540" cy="1385" r="120" fill="url(#glow)" id="s1bglow"/>
+    <!-- Mary kneeling -->
+    <g transform="translate(390 1500)" stroke="#0E1A2B" stroke-width="4" stroke-linejoin="round">
+      <path d="M-46 -198 Q-50 -262 0 -264 Q50 -262 46 -198 L58 -140 Q0 -158 -58 -140 Z" fill="#B9C6D8"/>
+      <path d="M-72 0 Q-84 -110 -44 -160 Q0 -190 44 -160 Q86 -104 76 0 Z" fill="#DCE3EC"/>
+      <circle cy="-212" r="32" fill="#FBF8F1"/>
+      <path d="M-30 -150 Q10 -110 36 -128" fill="none" stroke="#9A7432" stroke-width="3"/>
+    </g>
+    <!-- Joseph standing -->
+    <g transform="translate(700 1500)" stroke="#0E1A2B" stroke-width="4" stroke-linejoin="round">
+      <path d="M78 12 L90 -330 M90 -330 q2 -32 -24 -34 q-22 0 -20 20" fill="none" stroke="#9A7432" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-46 -290 Q-48 -352 0 -354 Q48 -352 46 -290 L56 -240 L-56 -240 Z" fill="#CBBFA6"/>
+      <path d="M-62 0 L-46 -250 Q0 -278 46 -250 L64 0 Z" fill="#E9DFC9"/>
+      <circle cy="-300" r="34" fill="#FBF8F1"/>
+      <path d="M-44 -170 L48 -150" stroke="#9A7432" stroke-width="3"/>
+    </g>
+    <!-- manger + baby -->
+    <g transform="translate(540 1500)" stroke="#0E1A2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-80 -40 L-102 0 M80 -40 L102 0 M-56 -40 L-40 0 M56 -40 L40 0" fill="none"/>
+      <path d="M-100 -96 l-12 -16 M-64 -96 l5 -18 M64 -96 l-6 -16 M100 -96 l12 -14 M-20 -96 l-3 -14" stroke="#9A7432" stroke-width="3" fill="none"/>
+      <ellipse cx="12" cy="-116" rx="70" ry="26" fill="#FBF8F1"/>
+      <path d="M-14 -138 q12 22 0 44 M28 -140 q12 22 0 46" stroke="#9A7432" stroke-width="3" fill="none"/>
+      <circle cx="-62" cy="-122" r="22" fill="#FBF8F1"/>
+      <path d="M-116 -96 L116 -96 L86 -40 L-86 -40 Z" fill="#E9DFC9"/>
+    </g>
+  </g>
+  <g id="s1pill" data-x="540" data-y="840">
+    <rect x="-150" y="-38" width="300" height="76" rx="38" fill="#0E1A2B"/>
+    <text y="15" text-anchor="middle" class="sans" font-weight="800" font-size="42" fill="#F7F4EC">Isaías 7:14</text>
+  </g>
+</g>
+  <g id="s1word" data-x="540" data-y="735">
+    <text y="0" text-anchor="middle" class="serif" font-weight="700" font-size="150" fill="#0E1A2B">virgen</text>
+    <line id="s1ul" x1="-215" y1="28" x2="215" y2="28" stroke="#9A7432" stroke-width="7" stroke-linecap="round" pathLength="1"/>
+  </g>
+  <g id="s1q" data-x="540" data-y="595"><text y="0" text-anchor="middle" class="serif" font-weight="700" font-size="180" fill="#9A7432">?</text></g>
+</g>
+
+<!-- ================= SCENE 2: versículo ================= -->
+<g id="s2" clip-path="url(#c2)"><use href="#bg"/><g id="s2z">
+  <g id="s2title" data-x="540" data-y="650"><text text-anchor="middle" class="serif" font-weight="700" font-size="124" fill="#0E1A2B">Isaías 7:14</text></g>
+  <g id="s2orn" data-x="540" data-y="712" stroke="#9A7432" stroke-width="3" fill="#9A7432">
+    <line x1="-230" x2="-22" y1="0" y2="0"/><line x1="22" x2="230" y1="0" y2="0"/><path d="M0 -12 L12 0 L0 12 L-12 0 Z"/>
+  </g>
+  <rect id="s2hl" x="0" y="0" width="0" height="0" rx="10" fill="#E9D3A0" opacity="0"/>
+  <g id="s2verse" class="serif" font-style="italic" font-weight="600" font-size="70" fill="#9A7432" text-anchor="middle"></g>
+  <line id="s2ul" stroke="#9A7432" stroke-width="5" stroke-linecap="round"/>
+  <g id="s2em" data-x="540" data-y="1300"><text text-anchor="middle" class="serif" font-style="italic" font-size="50" fill="#0E1A2B">Emanuel = «Dios con nosotros»</text></g>
+  <g id="s2book" opacity=".55" fill="none" stroke="#9A7432" stroke-width="3" stroke-linejoin="round" transform="translate(540 1520)">
+    <path d="M0 40 Q-110 0 -230 18 L-230 -90 Q-110 -110 0 -62 Z"/>
+    <path d="M0 40 Q110 0 230 18 L230 -90 Q110 -110 0 -62 Z"/>
+    <path d="M0 -62 L0 40" stroke="#0E1A2B"/>
+    <path d="M-190 -60 Q-110 -72 -40 -44 M-190 -30 Q-110 -42 -40 -14 M40 -44 Q110 -72 190 -60 M40 -14 Q110 -42 190 -30" stroke-width="2"/>
+  </g>
+</g></g>
+
+<!-- ================= SCENE 3: rollo hebreo ================= -->
+<g id="s3" clip-path="url(#c3)"><use href="#bg"/><g id="s3z">
+  <rect id="parch" x="540" y="770" width="0" height="460" fill="#EFE5CF" stroke="#9A7432" stroke-width="3"/>
+  <g clip-path="url(#parchClip)">
+    <g stroke="#9A7432" stroke-width="2" opacity=".35">
+      <line x1="150" x2="930" y1="800" y2="800"/><line x1="150" x2="930" y1="1200" y2="1200"/>
+    </g>
+    <g id="s3lab" data-x="540" data-y="850"><text text-anchor="middle" class="sans" font-weight="800" font-size="36" letter-spacing="10" fill="#9A7432">HEBREO</text></g>
+    <g id="s3heb" data-x="540" data-y="1050"><text text-anchor="middle" class="heb" font-weight="500" font-size="200" fill="#0E1A2B" direction="rtl">עַלְמָה</text></g>
+    <g id="s3lat" data-x="540" data-y="1150"><text text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="66" fill="#9A7432">(almá)</text></g>
+  </g>
+  <g id="rollL" data-x="540" data-y="1000"><rect x="-24" y="-260" width="48" height="520" rx="24" fill="#E3D3AE" stroke="#0E1A2B" stroke-width="4"/>
+    <rect x="-12" y="-300" width="24" height="44" rx="10" fill="#9A7432" stroke="#0E1A2B" stroke-width="3"/><rect x="-12" y="256" width="24" height="44" rx="10" fill="#9A7432" stroke="#0E1A2B" stroke-width="3"/>
+    <line x1="-8" x2="-8" y1="-230" y2="230" stroke="#9A7432" stroke-width="2"/></g>
+  <g id="rollR" data-x="540" data-y="1000"><rect x="-24" y="-260" width="48" height="520" rx="24" fill="#E3D3AE" stroke="#0E1A2B" stroke-width="4"/>
+    <rect x="-12" y="-300" width="24" height="44" rx="10" fill="#9A7432" stroke="#0E1A2B" stroke-width="3"/><rect x="-12" y="256" width="24" height="44" rx="10" fill="#9A7432" stroke="#0E1A2B" stroke-width="3"/>
+    <line x1="8" x2="8" y1="-230" y2="230" stroke="#9A7432" stroke-width="2"/></g>
+  <g id="s3eq" data-x="540" data-y="1410"><text text-anchor="middle" class="sans" font-weight="900" font-size="80" fill="#0E1A2B"><tspan fill="#9A7432">= </tspan>muchacha joven</text></g>
+  <g id="s3no" data-x="540" data-y="1500"><text text-anchor="middle" class="serif" font-style="italic" font-size="50" fill="#0E1A2B" opacity=".8">(no necesariamente «virgen»)</text></g>
+</g></g>
+
+<!-- ================= SCENE 4: línea de tiempo + Mateo ================= -->
+<g id="s4" clip-path="url(#c4)"><use href="#bg"/><g id="s4z">
+  <g id="s4A">
+    <g id="s4card" data-x="540" data-y="890">
+      <rect x="-380" y="-175" width="760" height="350" rx="34" fill="#FBF8F1" stroke="#9A7432" stroke-width="4"/>
+      <rect x="-364" y="-159" width="728" height="318" rx="24" fill="none" stroke="#9A7432" stroke-width="1.5" opacity=".6"/>
+      <g id="s4heb">
+        <text y="35" text-anchor="middle" class="heb" font-weight="500" font-size="150" fill="#0E1A2B" direction="rtl">עַלְמָה</text>
+        <text y="120" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="50" fill="#9A7432">(almá) = muchacha joven</text>
+      </g>
+      <g id="s4grk">
+        <text y="35" text-anchor="middle" class="serif" font-weight="500" font-size="140" fill="#0E1A2B">παρθένος</text>
+        <text y="120" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="52" fill="#9A7432">(parthenos) = virgen</text>
+      </g>
+    </g>
+    <line x1="140" x2="940" y1="1320" y2="1320" stroke="#0E1A2B" stroke-width="3" opacity=".25"/>
+    <line id="s4prog" x1="220" x2="220" y1="1320" y2="1320" stroke="#9A7432" stroke-width="7" stroke-linecap="round"/>
+    <path id="s4arrow" d="M-22 -16 L0 0 L-22 16" fill="none" stroke="#9A7432" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="s4n1" data-x="220" data-y="1320">
+      <circle r="24" fill="#0E1A2B"/><circle r="10" fill="#F7F4EC"/>
+      <text y="-52" text-anchor="middle" class="sans" font-weight="900" font-size="50" fill="#0E1A2B">Hebreo</text>
+      <text y="78" text-anchor="middle" class="sans" font-weight="600" font-size="36" fill="#0E1A2B">siglo VIII a. C.</text>
+    </g>
+    <g id="s4n2" data-x="830" data-y="1320">
+      <circle r="24" fill="#9A7432"/><circle r="10" fill="#F7F4EC"/>
+      <text y="-52" text-anchor="middle" class="sans" font-weight="900" font-size="50" fill="#0E1A2B">Griego</text>
+      <text y="78" text-anchor="middle" class="sans" font-weight="600" font-size="34" fill="#0E1A2B">siglo III a. C. aprox.</text>
+      <text y="126" text-anchor="middle" class="serif" font-style="italic" font-size="34" fill="#9A7432">(la Septuaginta)</text>
+    </g>
+  </g>
+  <g id="s4B">
+    <g id="s4star" data-x="540" data-y="700"><circle r="90" fill="url(#glow)"/><use href="#star4" fill="#9A7432" transform="scale(.42)"/></g>
+    <g transform="translate(540 1080)" stroke="#0E1A2B" stroke-width="5" stroke-linejoin="round">
+      <path d="M-10 175 Q-200 140 -380 160 L-392 172 L-12 192 Z M10 175 Q200 140 380 160 L392 172 L12 192 Z" fill="#9A7432" stroke-width="3"/>
+      <g id="bkL"><path d="M0 170 Q-170 120 -360 150 L-360 -150 Q-170 -180 0 -110 Z" fill="#FBF8F1"/>
+        <g stroke="#9A7432" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M-300 -95 Q-180 -112 -60 -70"/><path d="M-300 -40 Q-180 -57 -60 -15"/><path d="M-300 15 Q-180 -2 -60 40"/><path d="M-300 70 Q-180 53 -60 95"/></g></g>
+      <g id="bkR"><path d="M0 170 Q170 120 360 150 L360 -150 Q170 -180 0 -110 Z" fill="#FBF8F1"/>
+        <g stroke="#9A7432" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M60 -70 Q180 -112 300 -95"/><path d="M60 40 Q180 -2 300 15"/><path d="M60 95 Q180 53 300 70"/></g>
+        <text x="185" y="-4" text-anchor="middle" class="serif" font-style="italic" font-weight="700" font-size="46" fill="#9A7432" stroke="none" transform="rotate(-6 185 -4)">parthenos</text></g>
+      <line x1="0" y1="-110" x2="0" y2="170"/>
+    </g>
+    <g id="s4tag" data-x="540" data-y="1360">
+      <rect x="-200" y="-50" width="400" height="100" rx="50" fill="#0E1A2B"/>
+      <text y="20" text-anchor="middle" class="sans" font-weight="900" font-size="58" fill="#F7F4EC">Mateo 1:23</text>
+    </g>
+  </g>
+</g></g>
+
+<!-- ================= SCENE 5: Isaías y Acaz ================= -->
+<g id="s5" clip-path="url(#c5)"><use href="#bg"/><g id="s5z">
+  <circle cx="540" cy="1150" r="150" fill="#E9D3A0" opacity=".45"/>
+  <path id="s5hills" d="M-120 1330 Q120 1230 330 1290 T760 1270 T1200 1300 L1200 1520 L-120 1520 Z" fill="#0E1A2B" opacity=".07"/>
+  <path id="s5wall" fill="#0E1A2B" opacity=".11"/>
+  <g id="s5ban" stroke="#0E1A2B" stroke-width="3" opacity=".3" fill="#0E1A2B"></g>
+  <rect x="0" y="1500" width="1080" height="420" fill="#EEE6D3"/>
+  <line x1="0" x2="1080" y1="1500" y2="1500" stroke="#9A7432" stroke-width="4"/>
+  <g id="s5figs">
+    <!-- Isaías -->
+    <g id="isa" data-x="330" data-y="1500" stroke="#0E1A2B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <line x1="-92" y1="10" x2="-98" y2="-400" stroke="#9A7432" stroke-width="8"/>
+      <path d="M-50 -340 Q-52 -408 0 -410 Q52 -408 50 -340 L62 -285 L-62 -285 Z" fill="#CBBFA6"/>
+      <path d="M-76 0 L-56 -298 Q0 -328 56 -298 L82 0 Z" fill="#E9DFC9"/>
+      <path d="M-52 -200 L56 -165" stroke="#9A7432" stroke-width="4"/>
+      <circle cy="-352" r="42" fill="#FBF8F1"/>
+      <path d="M-30 -330 Q0 -262 30 -330 Q0 -318 -30 -330 Z" fill="#EDE8DD" stroke-width="3"/>
+      <g id="isaArm"><path d="M38 -262 Q100 -262 146 -300" fill="none" stroke-width="24"/><path d="M38 -262 Q100 -262 146 -300" fill="none" stroke="#E9DFC9" stroke-width="14"/><circle cx="150" cy="-304" r="14" fill="#FBF8F1" stroke-width="4"/></g>
+      <path d="M-78 -268 Q-92 -230 -96 -200" fill="none" stroke-width="20"/><path d="M-78 -268 Q-92 -230 -96 -200" fill="none" stroke="#E9DFC9" stroke-width="10"/>
+    </g>
+    <g id="speech" data-x="520" data-y="1160" fill="none" stroke="#9A7432" stroke-width="5" stroke-linecap="round">
+      <path id="sp1" d="M0 -22 Q14 0 0 22"/><path id="sp2" d="M22 -40 Q46 0 22 40"/><path id="sp3" d="M44 -58 Q78 0 44 58"/>
+    </g>
+    <!-- Acaz -->
+    <g id="aca" data-x="770" data-y="1500" stroke="#0E1A2B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-60 -296 L-118 0 L118 0 L60 -296 Z" fill="#2B3A52"/>
+      <path d="M-72 0 L-56 -298 Q0 -326 56 -298 L72 0 Z" fill="#DCE3EC"/>
+      <path d="M0 -318 L0 0" stroke="#9A7432" stroke-width="7"/>
+      <path d="M-72 -18 L72 -18" stroke="#9A7432" stroke-width="5"/>
+      <path d="M-46 -346 Q-46 -396 0 -396 Q46 -396 46 -346 L40 -320 L-40 -320 Z" fill="#2B3A52"/>
+      <circle cy="-350" r="42" fill="#FBF8F1"/>
+      <path d="M-40 -382 L-40 -424 L-20 -402 L0 -432 L20 -402 L40 -424 L40 -382 Z" fill="#9A7432" stroke-width="3"/>
+      <path d="M-50 -220 Q0 -196 50 -220" fill="none" stroke-width="22"/><path d="M-50 -220 Q0 -196 50 -220" fill="none" stroke="#DCE3EC" stroke-width="12"/>
+    </g>
+    <g id="labIsa" data-x="330" data-y="1040"><text text-anchor="middle" class="sans" font-weight="900" font-size="46" fill="#0E1A2B">Isaías</text></g>
+    <g id="labAca" data-x="770" data-y="1020"><text text-anchor="middle" class="sans" font-weight="900" font-size="46" fill="#0E1A2B">Rey Acaz</text></g>
+  </g>
+  <g id="s5yr" data-x="540" data-y="730">
+    <rect x="-210" y="-36" width="420" height="72" rx="36" fill="#FBF8F1" stroke="#9A7432" stroke-width="3"/>
+    <text y="13" text-anchor="middle" class="sans" font-weight="800" font-size="38" fill="#0E1A2B">unos 700 años a. C.</text>
+  </g>
+</g></g>
+
+<!-- ================= SCENE 6: el niño crece ================= -->
+<g id="s6" clip-path="url(#c6)"><use href="#bg"/><g id="s6z">
+  <circle id="s6sun" cx="540" cy="1200" r="170" fill="#E9D3A0" opacity=".5"/>
+  <path d="M-120 1330 Q120 1230 330 1290 T760 1270 T1200 1300 L1200 1520 L-120 1520 Z" fill="#0E1A2B" opacity=".07"/>
+  <g id="kL" data-x="190" data-y="1300"></g>
+  <g id="kR" data-x="890" data-y="1300"></g>
+  <rect x="0" y="1500" width="1080" height="420" fill="#EEE6D3"/>
+  <line x1="0" x2="1080" y1="1500" y2="1500" stroke="#9A7432" stroke-width="4"/>
+  <g id="ruler" transform="translate(680 1500)" stroke="#9A7432" stroke-width="3" opacity=".7"></g>
+  <circle id="s6glow" cx="540" cy="1380" r="190" fill="url(#glow)" opacity=".6"/>
+  <g transform="translate(540 1500)" stroke="#0E1A2B" stroke-width="5" stroke-linejoin="round">
+    <g id="chBody"><path d="M-46 0 L-34 -150 Q0 -166 34 -150 L46 0 Z" fill="#E9DFC9" vector-effect="non-scaling-stroke"/>
+      <path d="M-30 -60 L30 -60" stroke="#9A7432" stroke-width="4" vector-effect="non-scaling-stroke"/></g>
+    <g id="chHead"><path d="M-36 -6 Q-38 -48 0 -48 Q38 -48 36 -6 Z" fill="#7A6446"/><circle r="34" fill="#FBF8F1"/><path d="M-34 -8 Q-30 -40 0 -40 Q28 -40 34 -12 Q10 -26 -34 -8 Z" fill="#7A6446"/></g>
+  </g>
+</g></g>
+
+<!-- ================= SCENE 7: dos lecturas ================= -->
+<g id="s7" clip-path="url(#c7)"><use href="#bg"/><g id="s7z">
+  <g id="s7head" data-x="540" data-y="620"><text text-anchor="middle" class="sans" font-weight="800" font-size="38" letter-spacing="6" fill="#9A7432">ISAÍAS 7:14 · DOS LECTURAS</text></g>
+  <line id="s7div" x1="540" x2="540" y1="700" y2="700" stroke="#9A7432" stroke-width="4" stroke-linecap="round"/>
+  <g id="s7L" data-x="270" data-y="930">
+    <circle r="190" fill="url(#glow)" opacity=".8"/>
+    <g id="s7Lstar"><use href="#star4" fill="#9A7432" transform="scale(1.15)"/><use href="#star4" fill="#E9D3A0" transform="scale(.4)"/></g>
+    <text y="290" text-anchor="middle" class="sans" font-weight="900" font-size="50" fill="#0E1A2B">Lectura cristiana</text>
+    <text y="370" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="48" fill="#9A7432">se cumplió</text>
+    <text y="432" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="48" fill="#9A7432">en Jesús</text>
+  </g>
+  <g id="s7R" data-x="810" data-y="930">
+    <circle r="190" fill="url(#glow)" opacity=".8"/>
+    <g id="s7Rscroll" stroke="#0E1A2B" stroke-width="4" stroke-linejoin="round">
+      <rect x="-90" y="-95" width="180" height="190" fill="#EFE5CF" stroke="#9A7432" stroke-width="3"/>
+      <g stroke="#9A7432" stroke-width="3" stroke-linecap="round"><line x1="-60" x2="60" y1="-55" y2="-55"/><line x1="-60" x2="40" y1="-20" y2="-20"/><line x1="-60" x2="60" y1="15" y2="15"/><line x1="-40" x2="60" y1="50" y2="50"/></g>
+      <rect x="-122" y="-120" width="38" height="240" rx="19" fill="#E3D3AE"/><rect x="84" y="-120" width="38" height="240" rx="19" fill="#E3D3AE"/>
+      <rect x="-111" y="-148" width="16" height="30" rx="6" fill="#9A7432" stroke-width="3"/><rect x="-111" y="118" width="16" height="30" rx="6" fill="#9A7432" stroke-width="3"/>
+      <rect x="95" y="-148" width="16" height="30" rx="6" fill="#9A7432" stroke-width="3"/><rect x="95" y="118" width="16" height="30" rx="6" fill="#9A7432" stroke-width="3"/>
+    </g>
+    <text y="290" text-anchor="middle" class="sans" font-weight="900" font-size="50" fill="#0E1A2B">Lectura judía</text>
+    <text y="370" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="48" fill="#9A7432">una señal para</text>
+    <text y="432" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="48" fill="#9A7432">su tiempo</text>
+  </g>
+</g></g>
+
+<!-- ================= SCENE 8: marca ================= -->
+<g id="s8" clip-path="url(#c8)"><use href="#bg"/><g id="s8z">
+  <g id="s8pill" data-x="540" data-y="650">
+    <rect x="-170" y="-46" width="340" height="92" rx="46" fill="#9A7432"/>
+    <text y="18" text-anchor="middle" class="sans" font-weight="900" font-size="50" fill="#FBF8F1">Sígueme</text>
+  </g>
+  <g transform="translate(540 960)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g id="s8glowg"><circle cy="-30" r="200" fill="url(#glow)" stroke="none" opacity=".7"/></g>
+    <use href="#star4" fill="#9A7432" stroke="none" transform="translate(0 -170) scale(.34)" id="s8star"/>
+    <path class="draw8" pathLength="1" d="M0 90 Q-120 45 -250 65 L-250 -95 Q-120 -115 0 -60 Z" stroke="#0E1A2B" stroke-width="6" fill="#FBF8F1"/>
+    <path class="draw8" pathLength="1" d="M0 90 Q120 45 250 65 L250 -95 Q120 -115 0 -60 Z" stroke="#0E1A2B" stroke-width="6" fill="#FBF8F1"/>
+    <path class="draw8" pathLength="1" d="M0 -60 L0 90" stroke="#0E1A2B" stroke-width="6"/>
+    <path class="draw8" pathLength="1" d="M-210 -55 Q-120 -70 -40 -35 M-210 -15 Q-120 -30 -40 5 M-210 25 Q-120 10 -40 45 M40 -35 Q120 -70 210 -55 M40 5 Q120 -30 210 -15 M40 45 Q120 10 210 25" stroke="#9A7432" stroke-width="4"/>
+  </g>
+  <g id="s8title" data-x="540" data-y="1175"><text text-anchor="middle" class="serif" font-weight="700" font-size="80" fill="#0E1A2B">Versículo y Contexto</text></g>
+  <g id="s8tag" data-x="540" data-y="1290">
+    <text y="0" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="52" fill="#9A7432">Un versículo sin contexto</text>
+    <text y="70" text-anchor="middle" class="serif" font-style="italic" font-weight="600" font-size="52" fill="#9A7432">es solo media historia.</text>
+  </g>
+</g></g>
+
+<!-- page edge for page-turn transitions -->
+<g id="edge" opacity="0"><rect id="edgeSh" x="0" y="0" width="70" height="1920" fill="url(#shade)"/><rect id="edgeHi" x="0" y="0" width="40" height="1920" fill="url(#shade2)"/><line id="edgeLn" x1="0" x2="0" y1="0" y2="1920" stroke="#9A7432" stroke-width="3"/></g>
+
+<!-- chip shared by scenes 5-6 -->
+<g id="chip716" data-x="540" data-y="640" opacity="0">
+  <rect x="-185" y="-46" width="370" height="92" rx="46" fill="#0E1A2B"/>
+  <text y="18" text-anchor="middle" class="sans" font-weight="900" font-size="52" fill="#F7F4EC">Isaías 7:16</text>
+</g>
+<g id="dust" fill="#9A7432"></g>
+</svg>
+<div id="sub"><div id="subin"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=2.0;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const P=(t,a,d)=>cl((t-a)/d);
+function place(id,o={}){const e=typeof id==='string'?$(id):id;const X=+e.dataset.x||0,Y=+e.dataset.y||0;
+  e.setAttribute('transform',`translate(${X+(o.dx||0)} ${Y+(o.dy||0)}) rotate(${o.r||0}) scale(${o.sx??o.s??1} ${o.sy??o.s??1})`);
+  if(o.o!==undefined)e.setAttribute('opacity',cl(o.o));}
+// standard appear: fade+rise, optional pop
+function appear(id,t,t0,{d=.45,dy=40,pop=false,out=null,od=.35,extra={}}={}){
+  const p=P(t,t0,d);let o=sm(p);let s=1;
+  if(pop) s=.6+.4*back(P(t,t0,.42));
+  let y=(1-eo(p))*dy;
+  if(out!==null){const q=P(t,out,od);o*=1-sm(q);y-=eo(q)*30;}
+  place(id,Object.assign({o,dy:y,s},extra));}
+
+// ---------- build dynamic content ----------
+const VERSE=[["«He","aquí","que","la","virgen"],["concebirá,","y","dará","a","luz"],["un","hijo,","y","llamará"],["su","nombre","Emanuel»"]];
+const VT=[8.38,8.40,8.84,9.0,9.18,9.5,10.22,10.48,10.78,10.84,10.98,11.22,11.72,11.84,12.16,12.32,12.72];
+const vspans=[];
+VERSE.forEach((line,i)=>{const tx=document.createElementNS(NS,'text');tx.setAttribute('x',540);tx.setAttribute('y',850+i*102);
+  line.forEach((w,j)=>{const ts=document.createElementNS(NS,'tspan');ts.textContent=(j?' ':'')+w;tx.appendChild(ts);vspans.push(ts);});
+  $('s2verse').appendChild(tx);});
+// wall silhouette
+(function(){let d='M-200 1340 ';let x=-200;const top=1235;
+  while(x<1300){const tower=((x/90|0)%4===0);const h=tower?top-70:top;
+    d+=`L${x} ${h} `;const w=tower?70:90;
+    if(tower){d+=`L${x} ${h-14} L${x+14} ${h-14} L${x+14} ${h} L${x+28} ${h} L${x+28} ${h-14} L${x+42} ${h-14} L${x+42} ${h} L${x+56} ${h} L${x+56} ${h-14} L${x+70} ${h-14} L${x+70} ${h} `;}
+    else{for(let k=0;k<90;k+=18)d+=`L${x+k} ${h} L${x+k} ${h-12} L${x+k+9} ${h-12} L${x+k+9} ${h} `;}
+    d+=`L${x+w} ${h} L${x+w} 1340 `;x+=w;}
+  d+='L1300 1340 Z';$('s5wall').setAttribute('d',d);})();
+const banners=[[80,1290],[150,1300],[960,1280],[1020,1295]];
+banners.forEach((b,i)=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<line x1="${b[0]}" y1="${b[1]}" x2="${b[0]}" y2="${b[1]-110}"/><path id="ban${i}" stroke="none"/>`;$('s5ban').appendChild(g);});
+function castle(g,flip){g.innerHTML=`<g fill="#0E1A2B" opacity=".32">
+ <path d="M-120 0 L-120 -90 L-108 -90 L-108 -102 L-96 -102 L-96 -90 L-84 -90 L-84 -102 L-72 -102 L-72 -90 L-60 -90 L-60 -160 L-48 -160 L-48 -174 L-36 -174 L-36 -160 L-24 -160 L-24 -174 L-12 -174 L-12 -160 L0 -160 L0 -90 L60 -90 L60 -102 L72 -102 L72 -90 L84 -90 L84 -130 L96 -130 L96 -142 L108 -142 L108 -130 L120 -130 L120 0 Z"/>
+ <line x1="-30" y1="-174" x2="-30" y2="-250" stroke="#0E1A2B" stroke-width="4"/><path class="kban" d="M-30 -250 L30 -238 L-30 -222 Z"/></g>
+ <text y="52" text-anchor="middle" class="sans" font-weight="800" font-size="38" fill="#0E1A2B" opacity=".75">${flip}</text>`;}
+castle($('kL'),'Aram');castle($('kR'),'Israel del norte');
+(function(){let s='';for(let i=0;i<=8;i++){s+=`<line x1="0" x2="${i%2?14:26}" y1="${-i*40}" y2="${-i*40}"/>`;}s+='<line x1="0" x2="0" y1="0" y2="-320"/>';$('ruler').innerHTML=s;})();
+const DUST=[];(function(){let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+  for(let i=0;i<28;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',(2+rnd()*4).toFixed(1));$('dust').appendChild(c);
+   DUST.push({c,x:rnd()*1080,y:rnd()*1920,v:12+rnd()*22,a:.12+rnd()*.25,ph:rnd()*6.28});}})();
+// subtitles halo
+(function(){let sh=[];for(let a=0;a<16;a++){const an=a/16*Math.PI*2;sh.push(`${(Math.cos(an)*8).toFixed(1)}px ${(Math.sin(an)*8).toFixed(1)}px 0 #F7F4EC`);}
+  sh.push('0 0 22px rgba(247,244,236,.95)','0 6px 18px rgba(14,26,43,.18)');$('subin').style.textShadow=sh.join(',');})();
+
+let ulBox=null;
+function measure(){ // underline/highlight for "virgen" in verse
+  const tx=$('s2verse').children[0];const full=tx.textContent;const i=full.indexOf('virgen');
+  const a=tx.getExtentOfChar(i),b=tx.getExtentOfChar(i+5);ulBox={x:a.x,y:a.y,w:b.x+b.width-a.x,h:a.height};
+  const tx4=$('s2verse').children[3];const f4=tx4.textContent;const j=f4.indexOf('Emanuel');
+  const c=tx4.getExtentOfChar(j),d=tx4.getExtentOfChar(j+6);ulBox.e={x:c.x,y:c.y,w:d.x+d.width-c.x,h:c.height};}
+
+// ---------- scenes ----------
+const SC=[['s1',0,null],['s2',8.22,'page'],['s3',13.55,'fade'],['s4',21.45,'page'],['s5',33.28,'fade'],['s6',40.02,'fade'],['s7',44.82,'page'],['s8',51.88,'fade']];
+const TD=.6, END=57.1;
+function scenes(t){
+  let edgeOn=0;
+  SC.forEach((s,i)=>{const [id,a,tr]=s;const nx=i+1<SC.length?SC[i+1][1]+TD:1e9;
+    const g=$(id);const vis=t>=a&&t<nx;g.setAttribute('display',vis?'inline':'none');if(!vis)return;
+    const p=eio(P(t,a,TD));const r=$('c'+(i+1)+'r');
+    if(tr==='page'&&p<1){const x=1080*(1-p);r.setAttribute('x',x);g.setAttribute('opacity',1);
+      edgeOn=1;$('edgeSh').setAttribute('x',x-70);$('edgeHi').setAttribute('x',x);$('edgeLn').setAttribute('x1',x);$('edgeLn').setAttribute('x2',x);}
+    else{r.setAttribute('x',0);g.setAttribute('opacity',tr==='fade'?p:1);}
+    const end=i+1<SC.length?SC[i+1][1]+TD:END;const lp=cl((t-a)/(end-a));const z=1+.055*sm(lp);
+    $(id+'z').setAttribute('transform',`translate(540 1060) scale(${z}) translate(-540 -1060)`);});
+  $('edge').setAttribute('opacity',edgeOn);
+}
+function scene1(t){
+  document.querySelectorAll('#s1 .draw').forEach((e,i)=>{const p=eo(P(t,.05+i*.15,1.3));e.setAttribute('stroke-dasharray','1 1');e.setAttribute('stroke-dashoffset',1-p);});
+  $('s1figs').setAttribute('opacity',sm(P(t,.4,1.0)));
+  const tw=1+.06*Math.sin(t*3.1);place('s1star',{o:sm(P(t,.1,.8)),s:(.6+.4*back(P(t,.1,.8)))*tw});
+  $('s1rays').setAttribute('transform',`rotate(${t*8})`);$('s1rays').setAttribute('opacity',.35+.25*Math.sin(t*2.3));
+  $('s1bglow').setAttribute('opacity',.55+.25*Math.sin(t*2));
+  appear('s1word',t,2.7,{pop:true,dy:20});
+  $('s1ul').setAttribute('stroke-dasharray','1 1');$('s1ul').setAttribute('stroke-dashoffset',1-eo(P(t,3.0,.6)));
+  const qp=P(t,3.36,.5);place('s1q',{o:sm(qp),s:.3+.7*back(qp),r:qp>=1?6*Math.sin((t-3.86)*2.6):(1-qp)*-25,dy:-6*Math.sin(t*2)});
+  appear('s1pill',t,5.44,{pop:true,dy:10});
+}
+function scene2(t){
+  appear('s2title',t,8.3,{dy:50});
+  const op=eo(P(t,8.45,.6));$('s2orn').setAttribute('transform',`translate(540 712) scale(${op} 1)`);$('s2orn').setAttribute('opacity',op);
+  vspans.forEach((s,i)=>{const p=P(t,VT[i]-.04,.22);s.setAttribute('opacity',.16+.84*sm(p));});
+  if(ulBox){const hp=eo(P(t,9.18,.35));const b=ulBox;
+    $('s2hl').setAttribute('x',b.x-10);$('s2hl').setAttribute('y',b.y+6);$('s2hl').setAttribute('width',(b.w+20)*hp);$('s2hl').setAttribute('height',b.h-4);$('s2hl').setAttribute('opacity',.75*hp);
+    const e=b.e;const ep=eo(P(t,12.75,.5));$('s2ul').setAttribute('x1',e.x);$('s2ul').setAttribute('y1',e.y+e.h+4);$('s2ul').setAttribute('x2',e.x+e.w*ep);$('s2ul').setAttribute('y2',e.y+e.h+4);$('s2ul').setAttribute('opacity',ep>0?1:0);}
+  appear('s2em',t,12.95,{dy:25});
+}
+function scene3(t){
+  const p=eio(P(t,13.75,1.4));const w=40+800*p;const L=540-w/2,R=540+w/2;
+  place('rollL',{dx:-w/2,r:0});place('rollR',{dx:w/2});
+  $('parch').setAttribute('x',L);$('parch').setAttribute('width',w);$('parchClipR').setAttribute('x',L);$('parchClipR').setAttribute('width',w);
+  appear('s3lab',t,14.06,{dy:15});
+  appear('s3heb',t,15.9,{pop:true,dy:20});
+  appear('s3lat',t,16.36,{dy:20});
+  appear('s3eq',t,18.5,{pop:true,dy:30});
+  appear('s3no',t,19.82,{dy:20});
+}
+function scene4(t){
+  // part A
+  const outA=P(t,29.05,.5);
+  $('s4A').setAttribute('opacity',1-sm(outA));$('s4A').setAttribute('transform',`translate(0 ${-60*eo(outA)})`);
+  appear('s4card',t,21.6,{pop:true,dy:20});
+  const f=P(t,27.6,.45);const sx=f<.5?1-eio(f*2):eio(f*2-1);
+  $('s4heb').setAttribute('display',f<.5?'inline':'none');$('s4grk').setAttribute('display',f<.5?'none':'inline');
+  $('s4heb').setAttribute('transform',`scale(${Math.max(.001,sx)} 1)`);$('s4grk').setAttribute('transform',`scale(${Math.max(.001,sx)} 1)`);
+  appear('s4n1',t,21.9,{pop:true,dy:0});
+  const pr=eio(P(t,22.6,2.85));const x2=220+(830-40-220)*pr;
+  $('s4prog').setAttribute('x2',x2);$('s4arrow').setAttribute('transform',`translate(${x2+14} 1320)`);$('s4arrow').setAttribute('opacity',pr>0.02&&pr<.995?1:0);
+  appear('s4n2',t,25.44,{pop:true,dy:0});
+  // part B
+  const bp=P(t,29.2,.75);$('s4B').setAttribute('opacity',sm(P(t,29.15,.3)));
+  const o=eo(bp);$('bkL').setAttribute('transform',`scale(${Math.max(.001,o)} 1)`);$('bkR').setAttribute('transform',`scale(${Math.max(.001,eo(P(t,29.35,.75)))} 1)`);
+  appear('s4tag',t,29.9,{pop:true,dy:20});
+  const sp=P(t,32.6,.5);place('s4star',{o:sm(sp),s:(.5+.5*back(sp))*(1+.05*Math.sin(t*3)),r:t*4});
+}
+function landscape(t,a){ // banners
+  banners.forEach((b,i)=>{const w=Math.sin(t*2.2+i)*6;$('ban'+i).setAttribute('d',`M${b[0]} ${b[1]-110} Q${b[0]+25} ${b[1]-112+w} ${b[0]+50} ${b[1]-100+w*1.4} Q${b[0]+25} ${b[1]-90+w} ${b[0]} ${b[1]-80} Z`);});
+}
+function scene5(t){
+  const lp=P(t,33.28,7.2);
+  $('s5wall').setAttribute('transform',`translate(${-30*lp} 0)`);$('s5hills').setAttribute('transform',`translate(${-14*lp} 0)`);
+  $('s5ban').setAttribute('transform',`translate(${-30*lp} 0)`);landscape(t);
+  $('s5figs').setAttribute('transform',`translate(${10*lp} 0)`);
+  appear('isa',t,33.5,{dy:30,d:.6});appear('aca',t,33.75,{dy:30,d:.6});
+  const talk=t>34.66&&t<40.0;const arm=talk?-6*Math.sin((t-34.66)*3.2):0;
+  $('isaArm').setAttribute('transform',`rotate(${arm} 38 -262)`);
+  ['sp1','sp2','sp3'].forEach((id,i)=>{const ph=((t*1.6)-i*.3)%1;$(id).setAttribute('opacity',talk?Math.max(0,Math.sin(ph*Math.PI))*sm(P(t,34.66,.4)):0);});
+  place('speech',{o:1});
+  appear('labIsa',t,34.66,{dy:15});appear('labAca',t,35.9,{dy:15});
+  appear('s5yr',t,36.58,{pop:true,dy:10});
+  // crown glint
+}
+function scene6(t){
+  landscape(t);
+  const g=eio(P(t,40.3,3.6));const sy=.62+1.0*g,sx=.82+.33*g,hs=1+.22*g;
+  $('chBody').setAttribute('transform',`scale(${sx} ${sy})`);
+  $('chHead').setAttribute('transform',`translate(0 ${-150*sy-34*hs+4}) scale(${hs})`);
+  $('s6glow').setAttribute('cy',1500-(90*sy+40));
+  $('s6sun').setAttribute('cy',1240-60*g);
+  ['kL','kR'].forEach((k,i)=>{const fo=P(t,43.5+i*.15,1.1);place(k,{o:1-sm(fo),dy:24*eo(fo)});});
+  document.querySelectorAll('.kban').forEach((b,i)=>b.setAttribute('transform',`skewY(${Math.sin(t*2.4+i)*5})`));
+  $('ruler').setAttribute('opacity',.7*sm(P(t,40.3,.5)));
+}
+function scene7(t){
+  appear('s7head',t,45.1,{dy:15});
+  const d=eio(P(t,45.0,.9));$('s7div').setAttribute('y1',700);$('s7div').setAttribute('y2',700+860*d);
+  appear('s7L',t,44.95,{pop:true,dy:30,d:.5});
+  appear('s7R',t,49.08,{pop:true,dy:30,d:.5});
+  $('s7Lstar').setAttribute('transform',`translate(0 ${-6*Math.sin(t*1.8)}) scale(${1+.04*Math.sin(t*3)})`);
+  $('s7Rscroll').setAttribute('transform',`translate(0 ${-6*Math.sin(t*1.8+1.2)})`);
+}
+function scene8(t){
+  appear('s8pill',t,52.02,{pop:true,dy:10});
+  document.querySelectorAll('#s8 .draw8').forEach((e,i)=>{const p=eo(P(t,52.1+i*.12,1.1));e.setAttribute('stroke-dasharray','1 1');e.setAttribute('stroke-dashoffset',1-p);e.setAttribute('fill-opacity',sm(P(t,52.6,.6)));});
+  $('s8star').setAttribute('opacity',sm(P(t,52.9,.5)));
+  appear('s8title',t,52.54,{dy:30});
+  appear('s8tag',t,53.9,{dy:30});
+  $('s8pill').querySelector('rect').setAttribute('opacity',1);
+}
+function chip(t){const a=P(t,37.9,.45),b=P(t,44.75,.3);place('chip716',{o:sm(a)*(1-sm(b)),s:.6+.4*back(a)});}
+function dust(t){DUST.forEach(d=>{let y=((d.y-t*d.v)%1920+1920)%1920;const x=d.x+18*Math.sin(t*.5+d.ph);d.c.setAttribute('cx',x.toFixed(1));d.c.setAttribute('cy',y.toFixed(1));d.c.setAttribute('opacity',(d.a*(.6+.4*Math.sin(t*1.3+d.ph))).toFixed(3));});}
+let lastG=-1;
+function subs(t){
+  let gi=-1;for(let i=0;i<SUBS.length;i++){if(t>=SUBS[i].a-.06&&t<Math.min(SUBS[i].e,END-.02)){gi=i;break;}}
+  const el=$('subin');
+  if(gi!==lastG){el.innerHTML=gi<0?'':SUBS[gi].w.map(w=>`<span>${w[0]}</span>`).join(' ');lastG=gi;}
+  if(gi<0)return;const g=SUBS[gi];
+  const p=P(t,g.a-.06,.22);el.style.transform=`scale(${.72+.28*back(p)}) translateY(${(1-eo(p))*18}px)`;el.style.opacity=sm(P(t,g.a-.06,.1));
+  const sp=el.children;
+  g.w.forEach((w,i)=>{const nx=i+1<g.w.length?g.w[i+1][1]:w[2]+.25;const act=t>=w[1]-.03&&t<nx-.03;
+    sp[i].style.color=act?'#9A7432':'#0E1A2B';const q=P(t,w[1]-.03,.18);sp[i].style.transform=act?`scale(${1+.08*Math.sin(Math.PI*q)+.02})`:'scale(1)';});
+}
+window.render=function(t){scenes(t);
+  const vis=id=>$(id).getAttribute('display')!=='none';
+  if(vis('s1'))scene1(t);if(vis('s2'))scene2(t);if(vis('s3'))scene3(t);if(vis('s4'))scene4(t);
+  if(vis('s5'))scene5(t);if(vis('s6'))scene6(t);if(vis('s7'))scene7(t);if(vis('s8'))scene8(t);
+  chip(t);dust(t);subs(t);};
+window.ready=document.fonts.ready.then(()=>{measure();render(0);return true;});
+</script>
+</body></html>
