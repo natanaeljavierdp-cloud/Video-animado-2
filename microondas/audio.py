@@ -104,7 +104,7 @@ fi = int(0.8 * SR)
 fade[:fi] = np.linspace(0, 1, fi)
 fo0 = int(61.6 * SR)
 fade[fo0:] = np.linspace(1, 0, N - fo0)
-music = np.stack([L * fade, R * fade])
+music = np.stack([L * fade, R * fade]) * 0.4
 
 # ------------------------------------------------------------------ efectos
 fx = np.zeros(N)
