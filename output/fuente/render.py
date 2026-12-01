@@ -807,7 +807,7 @@ if __name__ == '__main__':
     else:
         a, b, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                              '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                              '-c:v', 'libx264rgb', '-preset', 'ultrafast', '-qp', '0', out], stdin=subprocess.PIPE)
         for n in range(a, b):
             s = frame(n / FPS); s.flush(); p.stdin.write(bytes(s.get_data()))
         p.stdin.close(); p.wait()
