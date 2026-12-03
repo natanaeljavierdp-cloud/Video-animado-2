@@ -16,6 +16,7 @@ OUT = os.path.join(HERE, "out")
 W, H, FPS = 1080, 1920, 24
 AUDIO = A("voz_miguel.mp3")
 CLOSING = A("cierre_la_ciencia_del_remedio.mp4")
+MUSIC = A("musica_fondo.mp3")
 DUR = 54.6
 NFR = int(math.ceil(DUR * FPS))
 
@@ -1134,12 +1135,22 @@ def main():
 def finalize():
     main_v = os.path.join(OUT, "main_lossless.mkv")
     final = os.path.join(OUT, "la_ciencia_del_remedio_vaporub_pies.mp4")
+    d = NFR / FPS
     fc = ("[0:v]format=yuv420p,setsar=1[v0];"
-          "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=%.4f[a0];"
+          # voz
+          "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=%(d).4f,asplit=2[vo][vsc];"
+          # música: bucle con fundido cruzado de 3 s, -13 dB, fade in/out
+          "[3:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[m1][m2];"
+          "[m1][m2]acrossfade=d=3:c1=tri:c2=tri,atrim=0:%(d).4f,asetpts=N/SR/TB,volume=-13dB,"
+          "afade=t=in:d=1.0,afade=t=out:st=%(fo).4f:d=1.8[mus];"
+          # ducking: la música baja cuando habla Miguel
+          "[mus][vsc]sidechaincompress=threshold=0.025:ratio=5:attack=25:release=400:makeup=1[duck];"
+          "[vo][duck]amix=inputs=2:normalize=0:duration=first,volume=2.5dB,alimiter=limit=0.95[a0];"
           "[2:v]fps=24,scale=1080:1920:flags=lanczos,format=yuv420p,setsar=1[v1];"
           "[2:a]aresample=48000,aformat=channel_layouts=stereo[a1];"
-          "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]") % (NFR / FPS)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", main_v, "-i", AUDIO, "-i", CLOSING, "-filter_complex", fc,
+          "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]") % {"d": d, "fo": d - 1.8}
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", main_v, "-i", AUDIO, "-i", CLOSING, "-i", MUSIC,
+                    "-filter_complex", fc,
                     "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
                     "-level", "4.2", "-pix_fmt", "yuv420p", "-tune", "film", "-r", "24",
                     "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", final], check=True)
