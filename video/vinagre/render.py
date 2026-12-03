@@ -1105,7 +1105,7 @@ def worker(args):
 def main():
     ap_ = argparse.ArgumentParser()
     ap_.add_argument('--audio', required=True); ap_.add_argument('--logo', required=True)
-    ap_.add_argument('--outro', required=True); ap_.add_argument('--out', required=True)
+    ap_.add_argument('--outro', required=True); ap_.add_argument('--music', default=''); ap_.add_argument('--out', required=True)
     ap_.add_argument('--work', default='/tmp/vinagre_work'); ap_.add_argument('--jobs', type=int, default=os.cpu_count())
     ap_.add_argument('--preview', type=str, default='')
     a = ap_.parse_args()
@@ -1128,10 +1128,18 @@ def main():
     fc = (f"[0:v]setsar=1,format=yuv420p[a];"
           f"[1:v]fps={FPS},scale={W}:{H}:flags=lanczos,setsar=1,format=yuv420p[b];"
           f"[a][b]concat=n=2:v=1:a=0[v];"
-          f"[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{dur:.4f}[va];"
-          f"[1:a]aresample=48000,aformat=channel_layouts=stereo[ca];"
-          f"[va][ca]concat=n=2:v=0:a=1[aout]")
-    cmd = ['ffmpeg', '-v', 'error', '-stats', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', a.outro, '-i', a.audio,
+          f"[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=4dB,apad,atrim=0:{dur:.4f}[va];"
+          f"[1:a]aresample=48000,aformat=channel_layouts=stereo[ca];")
+    total = dur + 4.0
+    if a.music:  # música de fondo con ducking bajo la voz; se desvanece al entrar el cierre
+        fc += (f"[va][ca]concat=n=2:v=0:a=1,asplit=2[narr][key];"
+               f"[3:a]aresample=48000,aformat=channel_layouts=stereo,volume=-9dB,afade=t=in:d=0.6,"
+               f"afade=t=out:st={dur:.3f}:d=1.4,apad,atrim=0:{total:.3f}[mus];"
+               f"[mus][key]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=350:makeup=1[duck];"
+               f"[narr][duck]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=11,aresample=48000[aout]")
+    else:
+        fc += "[va][ca]concat=n=2:v=0:a=1[aout]"
+    cmd = ['ffmpeg', '-v', 'error', '-stats', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', a.outro, '-i', a.audio] + (['-i', a.music] if a.music else []) + [
            '-filter_complex', fc, '-map', '[v]', '-map', '[aout]',
            '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
            '-r', str(FPS), '-tune', 'film', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', a.out]
