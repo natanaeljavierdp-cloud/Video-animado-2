@@ -1780,6 +1780,9 @@ def main():
     ap.add_argument("--audio", required=True)
     ap.add_argument("--logo", required=True)
     ap.add_argument("--cierre", required=True)
+    ap.add_argument("--musica", default="", help="música de fondo (opcional), se mezcla bajo la voz")
+    ap.add_argument("--musica-db", type=float, default=-17.0, help="volumen base de la música (dB)")
+    ap.add_argument("--solo-mezcla", action="store_true", help="reutiliza work/main.mkv y solo rehace el montaje")
     ap.add_argument("--out", required=True)
     ap.add_argument("--work", default=os.path.join(HERE, "work"))
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
@@ -1798,6 +1801,8 @@ def main():
         return
 
     total = int(round(DURATION * FPS))
+    if a.solo_mezcla:
+        return final_mix(a, os.path.join(a.work, "main.mkv"), total / FPS)
     if a.frames:
         f0, f1 = map(int, a.frames.split(":"))
     else:
@@ -1822,8 +1827,11 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
                     main_mkv], check=True)
 
-    # montaje final: animación + voz, cierre al final (fundido corto), H.264 High CRF 18, AAC 320k
-    dur_main = (f1 - f0) / FPS
+    final_mix(a, main_mkv, (f1 - f0) / FPS)
+
+
+def final_mix(a, main_mkv, dur_main):
+# montaje final: animación + voz, cierre al final (fundido corto), H.264 High CRF 18, AAC 320k
     xf = 0.3
     off = dur_main - xf
     filt = (
@@ -1836,7 +1844,19 @@ def main():
         f"[a0][a1]amix=inputs=2:duration=longest:normalize=0,"
         f"aformat=channel_layouts=stereo[a]"
     )
-    subprocess.run(["ffmpeg", "-v", "error", "-stats", "-y", "-i", main_mkv, "-i", a.audio, "-i", a.cierre,
+    inputs = ["-i", main_mkv, "-i", a.audio, "-i", a.cierre]
+    if a.musica:
+        # voz -> sidechain: la música baja cuando Miguel habla y sube en las pausas;
+        # entra en fundido y se desvanece justo antes del cierre (que trae su propio audio)
+        fo = off - 1.8
+        filt = filt.replace("[1:a]aresample=48000,apad", "[1:a]aresample=48000,asplit=2[vsc][vv];[vv]apad")
+        filt = filt.replace("[a0][a1]amix=inputs=2", "[a0][a1][mus]amix=inputs=3")
+        filt += (f";[3:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{off:.3f},"
+                 f"volume={a.musica_db}dB,afade=t=in:d=1.2,afade=t=out:st={fo:.3f}:d=1.8[mraw];"
+                 f"[vsc]aformat=channel_layouts=stereo,apad=whole_dur={off:.3f}[sc];"
+                 f"[mraw][sc]sidechaincompress=threshold=0.03:ratio=4:attack=60:release=450:makeup=1[mus]")
+        inputs += ["-i", a.musica]
+    subprocess.run(["ffmpeg", "-v", "error", "-stats", "-y", *inputs,
                     "-filter_complex", filt, "-map", "[v]", "-map", "[a]",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
                     "-level", "4.2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
