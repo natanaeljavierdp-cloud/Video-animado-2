@@ -1240,6 +1240,9 @@ def worker(k, f0, f1):
 
 def main():
     os.makedirs(BUILD, exist_ok=True)
+    if len(sys.argv) > 1 and sys.argv[1] == "--audio-only":
+        mux(os.path.join(BUILD, "video.mp4"))
+        return
     if len(sys.argv) > 2 and sys.argv[1] == "--still":
         init()
         for ts in sys.argv[2:]:
@@ -1265,12 +1268,26 @@ def main():
         f.write("file 'seg_99_cierre.mp4'\n")
     video = os.path.join(BUILD, "video.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", video], check=True)
+    mux(video)
+
+def build_audio():
+    """Voz + música de fondo (extendida con cruce, con ducking bajo la voz) + audio del cierre."""
     audio = os.path.join(BUILD, "audio.m4a")
+    mus = os.path.join(A, "musica.mp3")
+    fc = (f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={DUR},asplit=2[voz][key];"
+          "[2:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[m1][m2];"
+          f"[m1][m2]acrossfade=d=3:c1=tri:c2=tri,atrim=0:{DUR},asetpts=N/SR/TB,"
+          f"volume=0.30,afade=t=in:d=0.6,afade=t=out:st={DUR - 2.2}:d=2.2[mus];"
+          "[mus][key]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350:makeup=1[duck];"
+          "[voz][duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[main];"
+          "[1:a]aresample=48000,aformat=channel_layouts=stereo[a1];[main][a1]concat=n=2:v=0:a=1[a]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(A, "voz.mp3"), "-i", os.path.join(A, "cierre.mp4"),
-                    "-filter_complex",
-                    f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={DUR}[a0];"
-                    "[1:a]aresample=48000,aformat=channel_layouts=stereo[a1];[a0][a1]concat=n=2:v=0:a=1[a]",
+                    "-i", mus, "-filter_complex", fc,
                     "-map", "[a]", "-c:a", "aac", "-b:a", "320k", audio], check=True)
+    return audio
+
+def mux(video):
+    audio = build_audio()
     final = os.path.join(ROOT, "la_ciencia_del_remedio_manzanilla_ojeras.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", audio, "-map", "0:v", "-map", "1:a",
                     "-c", "copy", "-movflags", "+faststart", "-shortest", final], check=True)
