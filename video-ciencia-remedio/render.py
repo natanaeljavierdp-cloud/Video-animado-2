@@ -1842,7 +1842,7 @@ def final_mix(a, main_mkv, dur_main):
         f"[1:a]aresample=48000,apad=whole_dur={off:.3f}[a0];"
         f"[2:a]aresample=48000,adelay={int(off * 1000)}:all=1[a1];"
         f"[a0][a1]amix=inputs=2:duration=longest:normalize=0,"
-        f"aformat=channel_layouts=stereo[a]"
+        f"aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
     )
     inputs = ["-i", main_mkv, "-i", a.audio, "-i", a.cierre]
     if a.musica:
