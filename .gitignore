@@ -3,3 +3,4 @@ dist/
 .DS_Store
 dinero_sin_filtro/build/
 dinero_sin_filtro/*.mp4
+__pycache__/
