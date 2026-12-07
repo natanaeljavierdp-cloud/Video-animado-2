@@ -18,14 +18,22 @@ def lp(x,f,o=2): return sosfilt(butter(o,f,'low',fs=SR,output='sos'),x)
 def hp(x,f,o=2): return sosfilt(butter(o,f,'high',fs=SR,output='sos'),x)
 def env(n,a,r):
     t=np.arange(n)/SR; e=np.minimum(1,t/max(a,1e-4))*np.exp(-np.maximum(0,t-a)/r); return e
+def win_rms(x,w=int(0.4*48000)):
+    x=x if x.ndim==1 else x.mean(1)
+    n=len(x)//w
+    if n==0: return np.sqrt(np.mean(x**2))
+    return np.sqrt(np.mean(x[:n*w].reshape(n,w)**2,1))
+def fx_norm(x,target):
+    return x*target/max(1e-9,win_rms(x).max())
 def norm_rms(x,target):
     r=np.sqrt(np.mean(x[np.abs(x)>1e-4]**2)) if np.any(np.abs(x)>1e-4) else 1
     return x*target/r
 # ---------------- SFX (each normalized to 30% of voice rms) -----------
 fx=np.zeros((N,2))
-FXR=0.30*vrms
+_vw=win_rms(voice); VREF=np.median(_vw[_vw>0.02]); FXR=0.30*VREF
+print('voice ref',VREF)
 def add(sig,t,pan=0.0,gain=1.0):
-    i=int(t*SR); sig=sig[:max(0,N-i)]
+    sig=fx_norm(sig,FXR*min(gain,1.0)); i=int(t*SR); sig=sig[:max(0,N-i)]
     if sig.ndim==1: sig=np.stack([sig*(1-max(0,pan)),sig*(1+min(0,pan))],1)
     fx[i:i+len(sig)]+=sig*gain
 def boom():
@@ -127,6 +135,9 @@ m67=(t_all>S6)&(t_all<S8); lvl[m67]=0.17
 lvl=np.convolve(lvl,np.ones(SR)/SR,'same')
 fade=np.minimum(1,t_all/1.5)*np.clip((VOICE_DUR+3.0-t_all)/2.5,0,1)
 music=norm_rms(music,vrms)*(lvl*fade)[:,None]
+_m=win_rms(fx).max()/VREF
+if _m>0.30: fx*=0.30/_m
+print('fx max window / voice ref:',round(win_rms(fx).max()/VREF,3))
 mix=music+fx
 mix[:len(voice)]+=voice[:N]
 pk=np.abs(mix).max(); print('peak',pk)
