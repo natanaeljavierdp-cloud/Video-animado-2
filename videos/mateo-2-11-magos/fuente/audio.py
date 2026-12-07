@@ -183,12 +183,33 @@ if __name__ == '__main__':
         (20.33, chime(1568)), (20.93, chime(1760)), (21.73, chime(2093)),
         (8.45, sparkle(5, 1.6, 22)), (38.4, sparkle(6, 1.0, 8)), (41.1, sparkle(7, 1.0, 8)), (58.25, sparkle(8, 1.4, 12)),
     ]
-    sfx = np.zeros(N)
+    import re
+    def mom_max(x):
+        x = np.stack([x, x], 1) if x.ndim == 1 else x
+        pad = np.zeros((int(0.5 * SR), 2)); x = np.vstack([pad, x, pad])
+        p = D + '/_m.wav'
+        with wave.open(p, 'wb') as f:
+            f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+        o = subprocess.run(['ffmpeg', '-nostats', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        return max(float(v) for v in re.findall(r' M:\s*(-?[\d.]+)', o))
+    # voice reference: 90th percentile of momentary loudness while speaking
+    p = D + '/_v.wav'
+    with wave.open(p, 'wb') as f:
+        f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((voice * 32767).astype(np.int16).tobytes())
+    o = subprocess.run(['ffmpeg', '-nostats', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    M = [float(v) for v in re.findall(r' M:\s*(-?[\d.]+)', o)]
+    Lv = float(np.percentile([m for m in M if m > -60], 90))
+    target = Lv + 20 * np.log10(0.30)   # 70 % below the voice
+    print('voice ref LUFS', Lv, 'sfx target', target)
+    sfx_st = np.zeros((N, 2))
     for t0, s in sfx_list:
-        s = s / rms_peak(s) * Rv * 0.30
-        a = int(t0 * SR); b = min(N, a + len(s))
-        sfx[a:b] += s[:b - a]
-    sfx_st = reverb(sfx, 1.4, 0.25, 5)
+        s = s / np.abs(s).max() * 0.3
+        sr_ = reverb(s, 1.4, 0.25, 5)
+        g = 10 ** ((target - mom_max(sr_)) / 20)
+        sr_ = sr_ * g
+        print(f'  sfx {t0:6.2f}s  -> {mom_max(sr_):.1f} LUFS')
+        a = int(t0 * SR); b = min(N, a + len(sr_))
+        sfx_st[a:b] += sr_[:b - a]
     mus = music()
     mus = mus / rms_peak(mus) * Rv * 0.16
     # gentle ducking under voice
@@ -196,6 +217,8 @@ if __name__ == '__main__':
     w = int(0.2 * SR)
     env = np.convolve(vm, np.ones(w) / w, 'same')
     duck = 1 - 0.35 * np.clip(env / (env.max() * 0.25), 0, 1)
+    import sys
+    np.save(D + '/stem_voice.npy', voice); np.save(D + '/stem_sfx.npy', sfx_st); np.save(D + '/stem_mus.npy', mus * duck[:, None])
     mix = voice + mus * duck[:, None] + sfx_st
     pk = np.abs(mix).max()
     if pk > 0.97: mix = mix / pk * 0.97
