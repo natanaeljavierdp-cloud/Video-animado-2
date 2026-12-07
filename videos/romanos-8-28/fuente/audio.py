@@ -91,13 +91,22 @@ music *= (VR * 0.17) / mr
 
 # ---------------- efectos ----------------
 sfx = np.zeros((N, 2), np.float32)
-def place(x, t0, gain_rel=0.30, pan=0.5):
-    """normaliza el efecto a gain_rel × RMS de la voz (sobre su parte activa)"""
-    x = np.asarray(x, np.float32)
-    env = np.abs(x)
-    act = x[env > env.max() * 0.05]
-    r = np.sqrt(np.mean(act ** 2)) if len(act) else 1
-    x = x * (VR * gain_rel / r)
+import pyloudnorm as pyln
+METER = pyln.Meter(SR)
+VOICE_LUFS = METER.integrated_loudness(voice[:, 0].astype(np.float64))
+VOICE_PEAK = np.abs(voice).max()
+REPORT = []
+def place(x, t0, gain_rel=0.30, pan=0.5, name=''):
+    """efecto a 30% de la voz (70% por debajo): sonoridad percibida Y pico, lo más estricto"""
+    x = np.asarray(x, np.float64)
+    pad = np.concatenate([x, np.zeros(max(0, int(0.5 * SR) - len(x)))])
+    lx = METER.integrated_loudness(pad)
+    g_lufs = 10 ** ((VOICE_LUFS + 20 * np.log10(gain_rel) - lx) / 20)
+    g_peak = VOICE_PEAK * gain_rel / np.abs(x).max()
+    g = min(g_lufs, g_peak)
+    x = (x * g).astype(np.float32)
+    REPORT.append((name or round(t0, 2), round(20 * np.log10(np.abs(x).max() / VOICE_PEAK), 1),
+                   round(METER.integrated_loudness(np.concatenate([x, np.zeros(max(0, int(0.5 * SR) - len(x)))]).astype(np.float64)) - VOICE_LUFS, 1)))
     i0 = int(t0 * SR); i1 = min(N, i0 + len(x))
     sfx[i0:i1, 0] += x[:i1 - i0] * min(1, 2 * (1 - pan))
     sfx[i0:i1, 1] += x[:i1 - i0] * min(1, 2 * pan)
@@ -152,19 +161,20 @@ def wheel(d):
     return (n + hum) * env
 
 place(crack(), 1.22, 0.30, 0.45)
-place(crack(0.8), 2.2, 0.26, 0.6)
+place(crack(0.8), 2.2, 0.30, 0.6)
 place(boom(), 5.12, 0.30)                 # freeze 1
 place(page(), 14.15, 0.30, 0.6)           # paso de página
-place(whoosh(), 14.5, 0.28)               # la cámara se aleja
-place(wind(7.3), 29.0, 0.20)              # viento en el paisaje seco
+place(whoosh(), 14.5, 0.30)               # la cámara se aleja
+place(wind(7.3), 29.0, 0.30)              # viento en el paisaje seco
 for ts in (37.7, 38.9, 39.96, 40.84):     # palabras que caen
     place(boom(1.2), ts + 0.05, 0.30)
 place(boom(), 43.45, 0.30)                # freeze 2
-place(wheel(6.9), 49.9, 0.18)             # torno
-place(whoosh(1.0), 61.3, 0.18)            # amanecer
+place(wheel(6.9), 49.9, 0.30)             # torno
+place(whoosh(1.0), 61.3, 0.30)            # amanecer
 place(page(), 71.75, 0.30, 0.6)           # paso de página firma
 
 mix = out_voice + music + sfx
+print('voz LUFS', round(VOICE_LUFS,1)); [print('efecto', r[0], 'pico vs voz dB', r[1], 'sonoridad vs voz dB', r[2]) for r in REPORT]
 peak = np.abs(mix).max()
 print('peak', peak, 'music rms', np.sqrt(np.mean(music ** 2)), 'VR', VR)
 mix *= 0.93 / peak
