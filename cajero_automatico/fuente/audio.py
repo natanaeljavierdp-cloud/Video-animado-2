@@ -158,7 +158,7 @@ voice = np.pad(voice, ((0, N - len(voice)), (0, 0)))
 mus = music()
 mus_env = np.ones(N, np.float32)
 mus_env[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
-mix += np.stack([mus, mus], 1) * mus_env[:, None] * 0.085
+MUS = np.stack([mus, mus], 1) * mus_env[:, None] * 0.085
 
 # ---------------- colocación de efectos
 # (sin whoosh inicial)
@@ -201,7 +201,15 @@ place(click(True), 55.95, 0.45)            # puerta de la bóveda
 place(click(), 56.12, 0.25)                # pernos
 
 # voz al frente con ducking de lo demás
-fx = mix.copy()
+def _lvl(x):
+    m = np.abs(x).max(1); w = int(0.05 * SR); k = len(m) // w
+    pk = m[:k * w].reshape(k, w).max(1)
+    pk = pk[pk > 1e-4]
+    return float(np.percentile(pk, 99)) if pk.size else 1.0
+v_lvl = _lvl(voice); s_lvl = _lvl(mix)
+mix *= 0.30 * v_lvl / s_lvl          # efectos 70 % por debajo de la voz
+print('voz', v_lvl, 'efectos', s_lvl, '->', _lvl(mix))
+fx = mix + MUS
 venv = np.abs(voice).mean(1)
 venv = onepole(venv, 4)
 duck = 1 - 0.35 * np.clip(venv / (venv.max() * 0.3 + 1e-9), 0, 1)
