@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# Videos renderizados (demasiado grandes para GitHub)
+videos/
