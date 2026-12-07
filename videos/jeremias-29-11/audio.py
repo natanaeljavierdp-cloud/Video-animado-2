@@ -9,6 +9,7 @@ def load(p):
     return np.frombuffer(r.stdout, np.float32).astype(np.float64)
 voice = load(f'{D}/voz.mp3')
 vpk = np.max(np.abs(voice))
+vr = np.sqrt(np.mean(voice[voice**2>1e-4]**2))
 N = int(TOTAL*SR); t = np.arange(N)/SR
 def bp(x, lo, hi, o=2): return signal.sosfilt(signal.butter(o,[lo,hi],'band',fs=SR,output='sos'), x)
 def lp(x, f, o=2): return signal.sosfilt(signal.butter(o,f,'low',fs=SR,output='sos'), x)
@@ -99,7 +100,8 @@ def tick():
     return np.sin(2*np.pi*2200*tt)*np.exp(-tt*14)*0.7+np.sin(2*np.pi*3300*tt)*np.exp(-tt*20)*0.4
 sfx = np.zeros(N)
 def put(y, at, g=1.0):
-    y = y/np.max(np.abs(y))*0.30*vpk*g   # efectos al 30% de la voz
+    k = int(0.1*SR); st_rms = np.sqrt(np.convolve(y**2, np.ones(k)/k, 'same'))
+    y = y/st_rms.max()*0.30*vr*g     # momento más fuerte del efecto = 30% del volumen de la voz (70% por debajo)
     st=int(at*SR); e=min(N,st+len(y)); sfx[st:e]+=y[:e-st]
 for a in (1.55,2.22,2.86): put(tick(), a, 0.55)
 put(boom(), 7.06); put(boom(), 47.98)
@@ -108,6 +110,7 @@ for a in (22.6, 40.9, 68.7, 33.0): put(page(), a, 0.9)
 for a in (17.55, 30.6, 40.35, 47.1, 67.45, 20.6): put(shimmer(), a, 0.8)
 put(crack(), 31.25, 0.9); put(crack(), 32.05, 1.0)
 put(whoosh(0.8), 49.5, 0.7); put(shimmer(), 58.4, 0.7)
+np.save(f'{D}/sfx.npy', sfx.astype(np.float32))
 mix = music + sfx
 mix[:len(voice)] += voice
 pk = np.max(np.abs(mix))
