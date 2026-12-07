@@ -2,7 +2,7 @@
 import numpy as np, subprocess, sys, json
 SR = 48000
 VOZ = sys.argv[1]; OUT = sys.argv[2]
-DUR = 60.5
+DUR = 57.917
 
 def load(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
@@ -152,7 +152,8 @@ def music():
     out = onepole(out, 5000)
     return out / np.abs(out).max()
 
-voice = load(VOZ)[:N]
+voice = load(VOZ)[:int(57.30 * SR)]
+_f = int(0.08 * SR); voice[-_f:] *= np.linspace(1, 0, _f)[:, None]
 voice = np.pad(voice, ((0, N - len(voice)), (0, 0)))
 mus = music()
 mus_env = np.ones(N, np.float32)
@@ -198,7 +199,6 @@ for tt in [53.30, 53.70, 54.05, 54.30, 54.55, 54.85, 55.10, 55.30]: place(click(
 place(whoosh(1.0), 53.0, 0.25)
 place(click(True), 55.95, 0.45)            # puerta de la bóveda
 place(click(), 56.12, 0.25)                # pernos
-place(whoosh(1.2), 59.3, 0.15)
 
 # voz al frente con ducking de lo demás
 fx = mix.copy()
@@ -207,7 +207,7 @@ venv = onepole(venv, 4)
 duck = 1 - 0.35 * np.clip(venv / (venv.max() * 0.3 + 1e-9), 0, 1)
 final = fx * duck[:, None] + voice * 1.0
 # fundido final
-fo = int(0.5 * SR)
+fo = int(0.6 * SR)
 final[-fo:] *= np.linspace(1, 0, fo)[:, None]
 peak = np.abs(final).max()
 final = final / peak * 0.93

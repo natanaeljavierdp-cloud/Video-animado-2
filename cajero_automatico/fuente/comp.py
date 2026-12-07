@@ -88,6 +88,9 @@ def _fix_end():
         CHUNKS[k][2] = min(CHUNKS[k][2], CHUNKS[k + 1][1])
     CHUNKS[-1][2] = 60.5
 _fix_end()
+# la frase final la dice el cierre: se quita de la narración
+while CHUNKS and CHUNKS[-1][1] >= 57.3: CHUNKS.pop()
+CHUNKS[-1][2] = 57.6
 
 QUESTION = (53.05, 56.0)   # durante la pregunta no se repite en subtítulo
 
@@ -516,8 +519,8 @@ def frame(fr):
         img = Image.fromarray((np.clip(base + gb * 0.9, 0, 1) * 255).astype(np.uint8))
     img = img.convert('RGBA'); img.alpha_composite(ov); img = img.convert('RGB')
     # fundido a negro final
-    if t > 59.6:
-        k = up(t, 59.6, 60.45)
+    if t > 57.3:
+        k = up(t, 57.3, 57.9)
         img = Image.blend(img, Image.new('RGB', (W, H), (0, 0, 0)), k)
     return img
 

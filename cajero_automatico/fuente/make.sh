@@ -4,8 +4,8 @@
 # Uso: ./make.sh voz.mp3 cierre_por_dentro_21.mp4   (words.json ya incluido; rutas de trabajo en /home/user/work)
 set -euo pipefail
 VOZ="$1"; CIERRE="$2"; W=/home/user/work; mkdir -p $W/r
-python3 scene.py $W/r 0 1452
-python3 comp.py $W/r 0 1452 | ffmpeg -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 24 -i - \
+python3 scene.py $W/r 0 1390
+python3 comp.py $W/r 0 1390 | ffmpeg -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 24 -i - \
   -c:v libx264 -preset slow -crf 14 -profile:v high -pix_fmt yuv420p $W/main_video.mp4
 python3 audio.py "$VOZ" $W/mix.wav
 ffmpeg -y -i $W/main_video.mp4 -i $W/mix.wav -i "$CIERRE" -filter_complex \
