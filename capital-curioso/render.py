@@ -357,7 +357,7 @@ WORDS = word_times()
 def draw_subs(frame, t):
     for t0, t1, chunks in WORDS:
         for ci, ch in enumerate(chunks):
-            c0 = ch[0][1]; c1 = chunks[ci + 1][0][1] if ci + 1 < len(chunks) else t1 + 0.25
+            c0 = ch[0][1]; c1 = chunks[ci + 1][0][1] if ci + 1 < len(chunks) else (t1 + 0.25 if t1 < 9 else 10.1)
             if not (c0 - 0.02 <= t < c1): continue
             f = font(F_BLACK, 74)
             words = [w[0].upper() for w in ch]
