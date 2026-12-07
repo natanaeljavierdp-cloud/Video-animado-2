@@ -1261,7 +1261,7 @@ def full_scene(i, t):
 def grade(cv, t, light):
     a = np.asarray(cv.convert('RGB')).astype(np.float32)
     a *= VIG
-    a += GRAIN[int(t * FPS) % 6][..., None] * 0.35
+    a += GRAIN[(int(t * FPS) // 2) % 6][..., None] * 0.12
     return a
 
 def frame(n):
@@ -1310,7 +1310,7 @@ if __name__ == '__main__':
             frame(n).save(f'{outdir}/f{n:05d}.png')
     else:
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                              '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', f'{outdir}/part_{a:05d}.mp4'], stdin=subprocess.PIPE)
+                              '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', f'{outdir}/part_{a:05d}.mp4'], stdin=subprocess.PIPE)
         for n in range(a, b):
             p.stdin.write(frame(n).tobytes())
         p.stdin.close(); p.wait()

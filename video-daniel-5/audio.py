@@ -5,7 +5,7 @@ def load(p):
     raw=subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw,np.float32).copy()
 voice=load('in/voz.mp3'); V=np.zeros(N,np.float32); V[:len(voice)]=voice
-act=voice[np.abs(voice)>0.02]; vrms=np.sqrt(np.mean(act**2)); print('voice rms',vrms)
+act=voice[np.abs(voice)>0.02]; VPK=np.percentile(np.abs(voice),99.9); vrms=np.sqrt(np.mean(act**2)); print('voice rms',vrms)
 t=np.arange(N)/SR
 def lp(x,a):  # one-pole lowpass, a in (0,1)
     from scipy.signal import lfilter
@@ -62,6 +62,8 @@ def place(sig,at,level):
     sig=np.asarray(sig,float); a=sig[np.abs(sig)>1e-4]
     r=np.sqrt(np.mean(a**2)) if len(a) else 1
     sig=sig/r*vrms*level
+    pk=np.max(np.abs(sig)); cap=0.30*VPK
+    if pk>cap: sig=sig*cap/pk
     i=int(at*SR); L=min(len(sig),N-i); S[i:i+L]+=sig[:L]
 FX=0.30  # SFX at 30% of voice
 def boom():
@@ -102,32 +104,38 @@ def clink():
         i=int(at*SR); l=L-i; x=np.arange(l)/SR
         s[i:]+=(np.sin(2*np.pi*2300*x)+0.6*np.sin(2*np.pi*3700*x))*np.exp(-x*25)*(1-at*0.5)
     return s
-place(scrape(8.2),0.1,FX*0.8)
-place(boom(),8.42,FX*1.3)
+place(scrape(8.2),0.1,FX)
+place(boom(),8.42,FX)
 place(pageturn(),9.2,FX)
-place(murmur(11.6),9.4,FX*0.8)
-place(shimmer(1500),14.8,FX*0.7)
+place(murmur(11.6),9.4,FX)
+place(shimmer(1500),14.8,FX)
 place(pageturn(),21.0,FX)
-place(scrape(6.0),21.3,FX*0.8)
+place(scrape(6.0),21.3,FX)
 place(pageturn(),27.2,FX)
-place(clink(),29.1,FX*0.8)
+place(clink(),29.1,FX)
 place(pageturn(),37.0,FX)
-place(boom(),37.62,FX*1.3)
-for k in range(15): place(shimmer(1400+k*60),37.9+k*0.11,FX*0.35)
-for at in [39.58,40.08,40.76,41.26]: place(shimmer(2200),at,FX*0.6)
+place(boom(),37.62,FX)
+_L=int((15*0.11+1.4)*SR); _sh=np.zeros(_L)
+for k in range(15):
+    _i=int(k*0.11*SR); _s=shimmer(1400+k*60); _sh[_i:_i+len(_s)]+=_s[:_L-_i]
+place(_sh,37.9,FX)
+for at in [39.58,40.08,40.76,41.26]: place(shimmer(2200),at,FX)
 place(pageturn(),44.0,FX)
-place(clang(),44.6,FX*0.7)
-for at in [47.24,51.5,56.32]: place(pageturn(),at-0.1,FX*0.8)
-place(clang(),54.1,FX*1.1)
-place(clang()*np.linspace(1,1,int(2.5*SR)),58.84,FX*0.8)
-place(shimmer(1700),64.3,FX*0.6)
+place(clang(),44.6,FX)
+for at in [47.24,51.5,56.32]: place(pageturn(),at-0.1,FX)
+place(clang(),54.1,FX)
+place(clang()*np.linspace(1,1,int(2.5*SR)),58.84,FX)
+place(shimmer(1700),64.3,FX)
 place(pageturn(),65.0,FX)
 place(pageturn(),71.4,FX)
-place(clang(),71.8,FX*0.5)
+place(clang(),71.8,FX)
 place(pageturn(),76.3,FX)
 place(pageturn(),82.0,FX)
 place(pageturn(),84.3,FX)
 MIX=V+S+M
+def rms(x):
+    x=x[np.abs(x)>1e-4]; return np.sqrt(np.mean(x**2))
+print('voice rms',rms(V),'sfx rms',rms(S),'ratio',rms(S)/rms(V),'voice pk',np.max(np.abs(V)),'sfx pk',np.max(np.abs(S)))
 pk=np.max(np.abs(MIX)); MIX=MIX/pk*0.89
 with wave.open('mix.wav','wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
