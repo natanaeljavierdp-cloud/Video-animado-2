@@ -160,10 +160,10 @@ mus_env[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
 mix += np.stack([mus, mus], 1) * mus_env[:, None] * 0.085
 
 # ---------------- colocación de efectos
-place(whoosh(0.9), 0.0, 0.35)
-place(boom(), 0.02, 0.55)
-place(shimmer(1.0), 0.05, 0.12)
-place(hum(8.2, 80), 0.0, 0.10)
+# (sin whoosh inicial)
+# (sin golpe grave inicial: tapaba la voz)
+# (sin brillo inicial)
+place(hum(8.2, 80), 0.0, 0.05)
 for k in range(5): place(rustle(0.5), 0.6 + k * 0.85, 0.08, pan=0.2)
 place(whoosh(1.1), 8.85, 0.45)
 for tt in (16.6, 28.35): place(whoosh(0.8), tt, 0.22)
