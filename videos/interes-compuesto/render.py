@@ -652,7 +652,7 @@ def scene1(img, arr, t):
                 k = ph / 0.6
                 if k <= 1:
                     ch = chip_sprite()
-                    y = 1150 + (1385 - 1150) * (k ** 2)
+                    y = 1272 + (1388 - 1272) * (k ** 2)
                     sc = 1 - 0.45 * clamp((k - 0.6) / 0.4)
                     a = 1 - clamp((k - 0.82) / 0.18)
                     chs = ch.resize((int(ch.size[0] * sc), int(ch.size[1] * sc)), Image.BICUBIC)
@@ -862,8 +862,9 @@ def scene3(img, arr, t):
         hx, hy = pts[-1]
         d.ellipse((hx - 12, hy - 12, hx + 12, hy + 12), fill=(120, 122, 120), outline=(255, 255, 255), width=4)
         val = 120000 if q >= 1 else int(fv(35, age_end) * s35)
-        draw_text(img, (min(hx - 24, CX1 - 10), hy + 66), "≈ $" + f"{val:,}", F_MONO, 44, (95, 97, 95), "rs")
-        draw_text(img, (min(hx - 24, CX1 - 10), hy + 104), "DESDE LOS 35", F_MED, 22, (110, 112, 110), "rs", tracking=3)
+        la = ease(lin(t, 36.6, 37.0))
+        draw_text(img, (hx - 24, hy - 26), "≈ $" + f"{val:,}", F_MONO, 44, (95, 97, 95), "rs", alpha=la)
+        draw_text(img, (hx - 24, hy - 82), "DESDE LOS 35", F_MED, 22, (110, 112, 110), "rs", tracking=3, alpha=la)
     # start marker 35
     if t > 33.5:
         a = ease(lin(t, 33.5, 34.2))
