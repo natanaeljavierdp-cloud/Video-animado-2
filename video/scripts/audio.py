@@ -148,7 +148,9 @@ def shimmer(dur=1.4):
 voice = load_voice()
 vr = np.sqrt(np.mean(voice[np.abs(voice) > 0.02] ** 2))  # RMS de la voz activa
 
+SFXK = 10 ** (-16 / 20) / 0.25  # efectos a -16 dB (escala todos los niveles)
 def place(buf, snd, at, rel):
+    rel = rel * SFXK
     """Coloca un efecto con su RMS activo = rel * RMS de voz."""
     act = snd[:, np.abs(snd[0]) > 0.02 * np.max(np.abs(snd[0]))]
     r = np.sqrt(np.mean(act ** 2)) if act.size else 1
@@ -175,7 +177,7 @@ for at in json.load(open(f'{D}/ticks.json')):
 
 # musica a 35% (-9 dB) de la voz (RMS)
 mr = np.sqrt(np.mean(music[:, :int(MAIN * SR)] ** 2))
-music = music / mr * vr * 0.35
+music = music / mr * vr * 10 ** (-15 / 20)  # musica a -15 dB
 
 mix = music + sfx + voice[None, :]
 peak = np.max(np.abs(mix)); mix = mix / peak * 0.89
@@ -183,4 +185,4 @@ out = (mix.T * 32767).astype(np.int16)
 import wave
 with wave.open(f'{D}/mix_raw.wav', 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(out.tobytes())
-print('voice rms', vr, 'music/voice dB', 20 * np.log10(0.35), 'peak', peak)
+print('voice rms', vr, 'music/voice dB', 20 * np.log10(np.sqrt(np.mean(music[:, :int(MAIN * SR)] ** 2)) / vr), 'peak', peak)
