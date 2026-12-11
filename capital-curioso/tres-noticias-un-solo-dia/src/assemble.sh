@@ -2,7 +2,7 @@
 set -e
 cd "$(dirname "$0")/../work"
 OUT=${1:-final.mp4}
-printf "file 'seg/seg0.mp4'\nfile 'seg/seg1.mp4'\nfile 'seg/seg2.mp4'\nfile 'seg/seg3.mp4'\n" > seg/list.txt
+printf "file 'seg0.mp4'\nfile 'seg1.mp4'\nfile 'seg2.mp4'\nfile 'seg3.mp4'\n" > seg/list.txt
 ffmpeg -v error -y -f concat -safe 0 -i seg/list.txt -c copy main_raw.mp4
 ffmpeg -v error -y -i main_raw.mp4 -i ../cierre/cierre.mp4 -i mix.wav \
   -filter_complex "[0:v]setsar=1,fps=30,format=yuv420p[a];[1:v]scale=1080:1920:flags=lanczos,setsar=1,fps=30,format=yuv420p[b];[a][b]concat=n=2:v=1:a=0[v]" \

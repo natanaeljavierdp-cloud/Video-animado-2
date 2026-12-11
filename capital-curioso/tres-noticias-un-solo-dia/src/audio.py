@@ -251,7 +251,8 @@ add(s_pop, S(227) - 0.1, -5)
 # ---------------------------------------------------------------- mix + checks
 mix = v + music_d + sfx
 mix = limiter(mix, -1.1)
-out = np.stack([mix, mix], 1)
+# identical L/R channels read +3.01 dB in stereo (BS.1770): compensate so the voice is -14 LUFS in the delivered stereo file
+out = np.stack([mix, mix], 1) * g(-3.01)
 sf.write(f'{ROOT}/work/mix.wav', out, SR, subtype='PCM_24')
 vv = v[:int(VOICE_LEN * SR)]
 report = {
