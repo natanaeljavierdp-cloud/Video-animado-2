@@ -1,0 +1,13 @@
+{
+ "voice_LUFS": -14.07,
+ "voice_TP": -1.1,
+ "music_LUFS_preduck": -23.07,
+ "music_vs_voice_dB": -9.0,
+ "music_LUFS_ducked": -25.96,
+ "sfx_peak_dBFS": -7.9,
+ "voice_peak_dBFS": -1.11,
+ "sfx_TP": -7.9,
+ "mix_LUFS": -13.99,
+ "mix_TP": -1.1,
+ "n_sfx": 68
+}
