@@ -15,3 +15,10 @@ sobre mapa satelital oscuro (NASA Blue Marble + relieve, fronteras Natural Earth
 
 Orden: `tighten.py` → rubberband → `asr.py` → `align.py` → `basemap.py` + `geo.py` → `render.py range …` (4 procesos) → `audio.py` → `assemble.sh`.
 Los archivos pesados (audio, mapas, segmentos, mp4) no se versionan.
+
+## v2 — corrección de audio (voz sin procesar)
+La v1 usaba la voz acelerada con rubberband (sonaba metálica). En la v2 la voz es la toma original de ElevenLabs,
+decodificada y remuestreada una sola vez a 48 kHz con soxr, con solo una ganancia lineal fija (+2,57 dB).
+No lleva compresor, limitador, EQ, cambio de tono ni de velocidad. El ducking se aplica solo a la música.
+Las escenas se volvieron a sincronizar con la voz a su velocidad natural (81,3 s): `v2/tokens.json`, `audio2.py`, `assemble2.sh`.
+Ver `v2/mix_report.json`.

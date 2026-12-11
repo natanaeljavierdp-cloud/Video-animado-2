@@ -1,0 +1,16 @@
+{
+ "voice_LUFS_mono": -18.5,
+ "voice_gain_dB": 2.57,
+ "voice_TP": -1.12,
+ "music_LUFS_preduck": -27.38,
+ "music_vs_voice_dB": -8.88,
+ "music_LUFS_ducked": -30.22,
+ "sfx_peak_dBFS": -10.95,
+ "voice_peak_dBFS": -1.29,
+ "sfx_TP": -9.69,
+ "voice_LUFS_stereo": -15.49,
+ "mix_LUFS_stereo": -15.52,
+ "mix_LUFS_mono": -18.53,
+ "mix_TP": -1.05,
+ "n_sfx": 68
+}

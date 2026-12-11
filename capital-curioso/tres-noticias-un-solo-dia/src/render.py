@@ -6,8 +6,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS, SS = 1080, 1920, 30, 2
 NAVY = (11, 31, 58); RED = (214, 40, 40); WHITE = (255, 255, 255)
 BGRAY = (143, 163, 190); DARK = (5, 12, 24)
-T = json.load(open(f'{ROOT}/work/tokens.json'))
-VOICE_DUR = 69.90
+WORK = os.environ.get('CC_WORK', f'{ROOT}/work')
+T = json.load(open(f'{WORK}/tokens.json'))
+VOICE_DUR = float(os.environ.get('CC_VOICE_DUR', '69.90'))
 DUR = VOICE_DUR + 0.25
 NFRAMES = int(math.ceil(DUR * FPS))
 
@@ -1045,7 +1046,7 @@ def render_range(a, b, out):
 if __name__ == '__main__':
     if sys.argv[1] == 'still':
         for ts in sys.argv[2:]:
-            Image.fromarray(frame(float(ts))).save(f'{ROOT}/work/still_{float(ts):05.2f}.jpg', quality=90)
+            Image.fromarray(frame(float(ts))).save(f'{WORK}/still_{float(ts):05.2f}.jpg', quality=90)
     elif sys.argv[1] == 'range':
         render_range(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
     elif sys.argv[1] == 'info':
