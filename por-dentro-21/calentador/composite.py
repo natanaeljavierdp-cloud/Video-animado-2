@@ -259,7 +259,7 @@ def outro(dr, t):
     if a1 > 0.01:
         draw_words(dr, [('SÍGUENOS', YEL)], W / 2, 330, 120, 13, a1)
     if a2 > 0.01:
-        draw_words(dr, [('PARA', WHITE), ('VER', WHITE), ('MÁS', WHITE), ('COSAS…', WHITE)], W / 2, 470, 84, 10, a2)
+        draw_words(dr, [('PARA', WHITE), ('VER', WHITE), ('MÁS', WHITE), ('COSAS…', WHITE)], W / 2, 470, 70, 9, a2)
     if a3 > 0.01:
         draw_words(dr, [('POR', YEL), ('DENTRO.', YEL)], W / 2, 600, 120, 13, a3)
 
@@ -409,7 +409,7 @@ def draw_labels(dr, A, t):
     label(dr, A, 'water_bot', [('agua', False), ('fría', True)], t, 24.9, 28.3, (-110, 260), size=62)
     label(dr, A, 'hot', [('salida', False), ('caliente', True)], t, 29.3, 31.1, (-260, -180), size=60)
     label(dr, A, 'dip', [('tubo', False), ('de', False), ('agua', True), ('fría', True)], t, 33.9, 39.45, (260, -300), size=60)
-    label(dr, A, 'thermo', [('termostato', True)], t, 39.84, 46.65, (-60, -330), size=70)
+    label(dr, A, 'thermo', [('termostato', True)], t, 39.84, 46.65, (90, -340), size=70)
     label(dr, A, 'anode', [('barra', False), ('protectora', True)], t, 47.76, 53.35, (-40, -360), size=66)
 
 # ------------------------------------------------------------ main
