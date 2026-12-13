@@ -1,3 +1,4 @@
 node_modules/
 dist/
 .DS_Store
+entregas_dinero_sin_filtro/*.mp4
