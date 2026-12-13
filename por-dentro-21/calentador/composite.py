@@ -203,6 +203,8 @@ def thermometer(dr, t, x, y0, y1):
     if k <= 0:
         return
     s = back_out(clamp((t - 39.7) / 0.45))
+    if s < 0.5:
+        return
     a = int(255 * k)
     w = 46 * s
     br = 52 * s
