@@ -18,6 +18,11 @@ def wav_write(path, x):
     w = wave.open(path, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((x * 32767).astype('<i2').tobytes()); w.close()
 
+def mmax(path):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-v', 'verbose', '-i', path, '-af', 'ebur128=framelog=verbose', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    vals = [float(x) for x in re.findall(r' M:\s*(-?[\d.]+)', r)]
+    return max(vals)
+
 def lufs(path):
     r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
@@ -31,6 +36,8 @@ voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 wav_write(SCR + '/v_raw.wav', voice)
 Iv, pv = lufs(SCR + '/v_raw.wav')
 gain_db = -14.0 - Iv
+# solo volumen: si -14 LUFS haria pasar la voz de -0.1 dBTP, se limita la ganancia (sin compresor ni limitador)
+gain_db = min(gain_db, -0.1 - pv)
 voice_g = voice * 10 ** (gain_db / 20)
 print('voz LUFS %.2f -> ganancia %+.2f dB, pico original %.2f dBTP' % (Iv, gain_db, pv))
 wav_write(SCR + '/v_norm.wav', voice_g)
@@ -108,7 +115,7 @@ for b in range(nbars):
 fade_m = np.clip((DUR - 0.05 - t) / 0.75, 0, 1)
 music *= fade_m[:, None] * np.clip(t / 0.4, 0, 1)[:, None]
 wav_write(SCR + '/m_raw.wav', music / (np.abs(music).max() + 1e-9) * 0.5)
-Im, _ = lufs(SCR + '/m_raw.wav')
+Im, _ = lufs(SCR + '/m_raw.wav'); print('musica I', Im)
 music = music / (np.abs(music).max() + 1e-9) * 0.5 * 10 ** (((Ivn - 9) - Im) / 20)
 # ducking (sidechain con la voz): -7 dB mientras habla
 music *= (10 ** (-7 * duck / 20))[:, None]
@@ -174,11 +181,12 @@ hum = hum[:N] * spd * (10 ** (-6 * duck / 20))
 fx_events = fx.copy()
 # nivel: efectos puntuales a -12 dB de la voz; zumbido mas bajo aun (-18 dB) para no tapar la voz
 wav_write(SCR + '/fx_raw.wav', fx_events / (np.abs(fx_events).max() + 1e-9) * 0.5)
-If, _ = lufs(SCR + '/fx_raw.wav')
-fx_events = fx_events / (np.abs(fx_events).max() + 1e-9) * 0.5 * 10 ** (((Ivn - 12) - If) / 20)
+If = mmax(SCR + '/fx_raw.wav'); Vm = mmax(SCR + '/v_norm.wav')
+print('fx M max', If, 'voz M max', Vm)
+fx_events = fx_events / (np.abs(fx_events).max() + 1e-9) * 0.5 * 10 ** (((Vm - 12) - If) / 20)
 wav_write(SCR + '/hum_raw.wav', hum / (np.abs(hum).max() + 1e-9) * 0.5)
-Ih, _ = lufs(SCR + '/hum_raw.wav')
-hum = hum / (np.abs(hum).max() + 1e-9) * 0.5 * 10 ** (((Ivn - 18) - Ih) / 20)
+Ih = mmax(SCR + '/hum_raw.wav')
+hum = hum / (np.abs(hum).max() + 1e-9) * 0.5 * 10 ** (((Vm - 18) - Ih) / 20)
 
 mix = music + np.stack([voice_g + fx_events + hum] * 2, 1)
 # la voz pasa sin efectos; si la suma supera 0 dBFS se baja solo musica/efectos
@@ -187,10 +195,18 @@ print('pico mezcla', 20 * math.log10(pk))
 if pk > 0.98:
     bed = music + np.stack([fx_events + hum] * 2, 1)
     vv = np.stack([voice_g] * 2, 1)
-    for g in np.linspace(1, 0.3, 15):
-        if np.abs(vv + bed * g).max() <= 0.98:
-            break
-    mix = vv + bed * g
-    print('cama reducida x%.2f' % g)
+    need = np.ones(N)
+    over = np.abs(vv + bed).max(1) > 0.98
+    bmax = np.abs(bed).max(1) + 1e-9
+    need[over] = np.clip((0.98 - np.abs(voice_g[over])) / bmax[over], 0.05, 1)
+    blk = 240
+    nb = N // blk + 1
+    gb = np.array([need[i * blk:(i + 1) * blk].min() if i * blk < N else 1 for i in range(nb)])
+    gb = np.minimum(gb, np.minimum(np.r_[gb[1:], 1], np.r_[1, gb[:-1]]))
+    g = np.repeat(gb, blk)[:N]
+    k = np.hanning(481); k /= k.sum()
+    g = np.minimum(g, np.convolve(g, k, 'same'))
+    mix = vv + bed * g[:, None]
+    print('caidas locales de la cama: %.2f%% del tiempo' % (100 * (g < 0.99).mean()))
 wav_write(os.path.join(SCR, 'mix.wav'), mix)
 print('mezcla:', lufs(os.path.join(SCR, 'mix.wav')))
