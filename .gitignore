@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .DS_Store
+pd21/*.mp3
+pd21/*.mp4
