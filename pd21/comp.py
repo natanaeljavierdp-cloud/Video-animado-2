@@ -341,9 +341,11 @@ def blur_np(a, scale, rad):
 
 # textos grandes
 Q_IMG = text_img([('?', YEL)], 330, 18)
-PREG = text_img([('¿QUÉ PREPARAS ', WHITE), ('TÚ?', YEL)], 104, 12)
-SIG1 = text_img([('SÍGUENOS PARA VER', WHITE)], 82, 10)
-SIG2 = text_img([('MÁS COSAS… ', WHITE), ('POR DENTRO.', YEL)], 82, 10)
+PREG = text_img([('¿QUÉ PREPARAS ', WHITE), ('TÚ?', YEL)], 86, 11)
+SIG1 = text_img([('SÍGUENOS PARA VER', WHITE)], 76, 10)
+SIG2 = text_img([('MÁS COSAS…', WHITE)], 76, 10)
+SIG3 = text_img([('POR DENTRO.', YEL)], 96, 12)
+print('anchos', PREG.width, SIG1.width, SIG2.width)
 
 def frame(f):
     t = f / FPS
@@ -402,8 +404,10 @@ def frame(f):
     # frase final
     if t > 53.15:
         s1 = back(53.2, 53.55, t); s2 = back(53.9, 54.3, t)
-        paste_scaled(canvas, SIG1, W / 2, 1460, scale=max(s1, 0.01), alpha=ss(53.15, 53.3, t))
-        paste_scaled(canvas, SIG2, W / 2, 1565, scale=max(s2, 0.01), alpha=ss(53.85, 54.0, t))
+        s3 = back(55.15, 55.45, t)
+        paste_scaled(canvas, SIG1, W / 2, 1400, scale=max(s1, 0.01), alpha=ss(53.15, 53.3, t))
+        paste_scaled(canvas, SIG2, W / 2, 1500, scale=max(s2, 0.01), alpha=ss(53.85, 54.0, t))
+        paste_scaled(canvas, SIG3, W / 2, 1615, scale=max(s3, 0.01), alpha=ss(55.1, 55.2, t))
     # subtitulos arriba al centro
     if t < 53.12:
         for j, (st, en, c) in enumerate(SUBS):
@@ -414,7 +418,7 @@ def frame(f):
                 paste_scaled(canvas, im, W / 2, 255, scale=sc, alpha=ss(st, st + 0.08, t))
     out = np.asarray(canvas.convert('RGB'), np.float32)
     # fundido a negro final
-    fade = ss(55.25, DUR - 0.03, t)
+    fade = ss(55.45, DUR - 0.02, t)
     if fade > 0:
         out = out * (1 - fade)
     return out.astype(np.uint8)
