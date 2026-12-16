@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .DS_Store
+# videos renderizados (exceden el límite de 100 MB de GitHub)
+entregas/*.mp4
