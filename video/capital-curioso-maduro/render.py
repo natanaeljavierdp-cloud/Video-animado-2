@@ -375,6 +375,7 @@ def checkmark(ctx, x, y, sc, p, col, a=1.0):
     ctx.arc(0, 0, 60, 0, 2*math.pi); ctx.set_source_rgba(*col, a * clamp(p*3)); ctx.fill()
     pts = [(-28, 2), (-8, 24), (32, -22)]
     L1 = math.dist(pts[0], pts[1]); L2 = math.dist(pts[1], pts[2]); L = (L1 + L2) * clamp(p * 1.4 - 0.3)
+    if L < 1: ctx.restore(); return
     ctx.move_to(*pts[0])
     if L <= L1:
         u = L / L1; ctx.line_to(lerp(pts[0][0], pts[1][0], u), lerp(pts[0][1], pts[1][1], u))
@@ -521,6 +522,62 @@ def emoji_surface():
         _emoji = (cairo.ImageSurface.create_for_data(bgra, cairo.FORMAT_ARGB32, bgra.shape[1], bgra.shape[0]), bgra)
     return _emoji[0]
 
+# ---------------- photos -----------------
+from crops import CROPS
+FOTOS = "/tmp/claude-0/s/993680144555/scratchpad/fotos/"
+_ph = {}
+def photo_surface(name, d, gray=False):
+    key = (name, d, gray)
+    if key not in _ph:
+        cx, cy, sd = CROPS[name]
+        im = Image.open(FOTOS + name + ".jpg").convert("RGB")
+        im = im.crop((cx - sd//2, cy - sd//2, cx + sd//2, cy + sd//2)).resize((d, d), Image.LANCZOS)
+        a = np.asarray(im).astype(np.float32) / 255
+        if gray:
+            l = (a * np.array([0.299, 0.587, 0.114])).sum(2, keepdims=True)
+            a = np.repeat(l, 3, 2) * 0.72
+        else:
+            a = a * 0.86
+        navy = np.array(NAVY, np.float32)
+        a = a * 0.9 + navy * 0.1          # leve filtro oscuro / azul para integrar con el mapa
+        a = np.clip(a, 0, 1)
+        bgra = np.empty((d, d, 4), np.uint8)
+        bgra[..., 0] = (a[..., 2] * 255).astype(np.uint8); bgra[..., 1] = (a[..., 1] * 255).astype(np.uint8)
+        bgra[..., 2] = (a[..., 0] * 255).astype(np.uint8); bgra[..., 3] = 255
+        bgra = np.ascontiguousarray(bgra)
+        _ph[key] = (cairo.ImageSurface.create_for_data(bgra, cairo.FORMAT_ARGB32, d, d), bgra)
+    return _ph[key][0]
+
+def pop_scale(ft, t0, dur=0.42):
+    p = prog(ft, t0, dur)
+    if p <= 0: return 0.0
+    return max(0.0, eoback(p, 2.2))
+
+def photo(ctx, name, cx, cy, r, sc, a=1.0, gray=False):
+    """circular photo, red 6px border, soft shadow; sc = pop scale"""
+    if sc <= 0.01 or a <= 0: return
+    d = int(round(2 * r))
+    surf = photo_surface(name, d, gray)
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc)
+    # soft shadow
+    gr = cairo.RadialGradient(0, 14, r * 0.8, 0, 14, r + 34)
+    gr.add_color_stop_rgba(0, 0, 0, 0, 0.55 * a); gr.add_color_stop_rgba(1, 0, 0, 0, 0)
+    ctx.set_source(gr); ctx.arc(0, 14, r + 34, 0, 2*math.pi); ctx.fill()
+    ctx.save(); ctx.arc(0, 0, r, 0, 2*math.pi); ctx.clip()
+    ctx.set_source_surface(surf, -d/2, -d/2); ctx.paint_with_alpha(a); ctx.restore()
+    ctx.arc(0, 0, r + 3, 0, 2*math.pi); ctx.set_source_rgba(*RED, a); ctx.set_line_width(6); ctx.stroke()
+    ctx.restore()
+
+def photo_tag(ctx, cx, y, name, role, a=1.0):
+    """navy plate: name white, role blue-gray (for scenes without an existing label)"""
+    if a <= 0: return
+    ns = fit(ctx, name, "black", 40, 420); rs = 28
+    w = max(text_w(ctx, name, "black", ns), text_w(ctx, role, "sb", rs)) + 44
+    rrect(ctx, cx - w/2, y, w, 104, 8); ctx.set_source_rgba(*NAVY, 0.95 * a); ctx.fill()
+    ctx.rectangle(cx - w/2, y, 8, 104); ctx.set_source_rgba(*RED, a); ctx.fill()
+    text(ctx, name, cx + 4, y + 50, "black", ns, WHITE, a, shadow=False)
+    text(ctx, role, cx + 4, y + 88, "sb", rs, GB, a, shadow=False)
+
 # ---------------- scenes (UI) -----------------
 def scene_ui(ctx, t, ft):
     """t = visual time"""
@@ -538,6 +595,10 @@ def scene_ui(ctx, t, ft):
                 ctx.set_source_rgba(1, 1, 1, p); ctx.set_line_width(3); ctx.stroke()
                 text(ctx, "NUEVA YORK", nx + 180, ny - 120, "xb", 44, WHITE, p, align="l", outline=5)
                 text(ctx, "MANHATTAN · EE. UU.", nx + 180, ny - 80, "sb", 28, GB, p, align="l", outline=4)
+        # Maduro photo (pops on "Nicolás")
+        psc = pop_scale(ft, WORDS[0]["s"])
+        photo(ctx, "maduro", 225, 640, 128, psc, a_out)
+        photo_tag(ctx, 225, 795, "NICOLÁS MADURO", "Acusado", eo3(prog(ft, WORDS[0]["s"] + 0.2, 0.35)) * a_out)
         # headline
         p1 = prog(t, T["puede"] - 0.1, 0.3)
         if p1 > 0:
@@ -615,12 +676,10 @@ def scene_ui(ctx, t, ft):
                 ctx.rectangle(540 - w/2 - 24, 978, 8, 58); ctx.set_source_rgba(*RED, pl); ctx.fill()
                 text(ctx, txt, 540 + 4, 1019, "xb", 34, WHITE, pl, shadow=False)
         for (tt, kind, xe, name, role, d) in [(T["maduro2"], "m", 290, "NICOLÁS MADURO", "ACUSADO", -1), (T["cilia"], "f", 720, "CILIA FLORES", "ACUSADA", 1)]:
-            ps = prog(t, tt - 0.25, 0.9)
+            ps = prog(ft, tt, 0.42)
             if ps > 0 and part1_out > 0:
                 a = a_out * part1_out
-                xx = xe + d * 420 * (1 - eo3(ps))
-                bob = -abs(math.sin(ps * math.pi * 4)) * 14 * (1 - ps)
-                silhouette(ctx, xx, 1290 + bob, 0.56, a * clamp(ps * 3), kind)
+                photo(ctx, "maduro" if kind == "m" else "cilia", xe, 1162, 122, pop_scale(ft, tt), a)
                 pt = eo3(prog(t, tt + 0.2, 0.4)) * a
                 if pt > 0:
                     ns = fit(ctx, name, "black", 44, 410)
@@ -693,7 +752,7 @@ def scene_ui(ctx, t, ft):
         ja = (1 - eo3(split))
         pj = prog(t, T["analisa"] - 0.5, 0.6)
         if pj > 0 and ja > 0:
-            silhouette(ctx, 540, 1290 + 60*(1 - eo3(pj)), 0.95, a_out * ja * clamp(pj*2), "j")
+            photo(ctx, "torres", 540, 1075, 185, pop_scale(ft, T["analisa"]), a_out * ja)
             gavel(ctx, 900, 1140, 0.5, -0.5, a_out * ja * clamp(pj*2))
         lower_third(ctx, t, T["analisa"] - 0.05, 60, 1310, "ANALISA TORRES", "JUEZA FEDERAL", out_t=T["gobierno"] - 0.3)
         if t < T["analisa"] - 0.2:
@@ -720,12 +779,20 @@ def scene_ui(ctx, t, ft):
                 X = x0 + xo
                 panel(ctx, X, 660, pw, 820, a_out, r=22, alpha=0.9)
                 ctx.rectangle(X, 660, pw, 12); ctx.set_source_rgba(*(GREEN if ok else RED), a_out); ctx.fill()
-                silhouette(ctx, X + pw/2, 1130, 0.62, a_out, kind)
+                if ok:
+                    photo(ctx, "delcy", X + pw/2, 985, 118, pop_scale(ft, T["delcy"]), a_out)
+                else:
+                    photo(ctx, "maduro", X + pw/2, 985, 118, pop_scale(ft, T["maduro4"]), a_out, gray=True)
                 ns = fit(ctx, name[1], "black", 52, pw - 40)
-                text(ctx, name[0], X + pw/2, 1195, "black", 46, WHITE, a_out, shadow=False)
-                text(ctx, name[1], X + pw/2, 1250, "black", ns, WHITE, a_out, shadow=False)
-                text(ctx, l1, X + pw/2, 1335, "sb", 36, GB, a_out, shadow=False)
-                text(ctx, l2, X + pw/2, 1380, "sb", 36, GB, a_out, shadow=False)
+                text(ctx, name[0], X + pw/2, 1185, "black", 46, WHITE, a_out, shadow=False)
+                text(ctx, name[1], X + pw/2, 1238, "black", ns, WHITE, a_out, shadow=False)
+                role = "PRESIDENTA ENCARGADA" if ok else "ACUSADO"
+                rs = fit(ctx, role, "xb", 26, pw - 70)
+                rw = text_w(ctx, role, "xb", rs)
+                rrect(ctx, X + pw/2 - rw/2 - 16, 1258, rw + 32, 42, 4); ctx.set_source_rgba(*RED, a_out); ctx.fill()
+                text(ctx, role, X + pw/2, 1288, "xb", rs, WHITE, a_out, shadow=False)
+                text(ctx, l1, X + pw/2, 1360, "sb", 36, GB, a_out, shadow=False)
+                text(ctx, l2, X + pw/2, 1405, "sb", 36, GB, a_out, shadow=False)
                 pk = prog(t, (T["delcy"] + 0.1) if ok else (tt + 0.35), 0.45)
                 if ok:
                     if pk > 0: checkmark(ctx, X + pw/2, 780, 0.95, pk, GREEN, a_out)
@@ -810,8 +877,9 @@ def scene_ui(ctx, t, ft):
         pn = prog(t, T["manuel"] - 0.1, 0.5)
         n_out = prog(t, T["eeuu"] - 0.5, 0.4)
         if pn > 0:
-            silhouette(ctx, 200, 1240 + 80 * (1 - eo3(pn)), 0.62, a_out * clamp(pn * 2) * (1 - n_out), "mil")
-        lower_third(ctx, t, T["manuel"] + 0.05, 60, 1260, "MANUEL NORIEGA", "EXGOBERNANTE DE PANAMÁ", out_t=T["eeuu"] - 0.5)
+            mvn = eio3(prog(t, T["eeuu"] - 0.5, 0.6))
+            photo(ctx, "noriega", lerp(205, 290, mvn), lerp(1095, 880, mvn), lerp(125, 150, mvn), pop_scale(ft, T["manuel"]), a_out)
+        lower_third(ctx, t, T["manuel"] + 0.05, 60, 1260, "MANUEL NORIEGA", "PANAMÁ", out_t=T["eeuu"] - 0.5)
         slam(ctx, t, T["alego"] - 0.05, 540, 640, "ALEGÓ INMUNIDAD", "black", 70, WHITE, a_out * (1 - n_out), bg=RED)
         # route
         pr = prog(t, T["eeuu"] + 0.2, 1.1)
@@ -838,7 +906,7 @@ def scene_ui(ctx, t, ft):
             pulse_dot(ctx, t, mx, my, pm, 0.9)
             text(ctx, "MIAMI", mx + 45, my - 30, "black", 46, WHITE, pm, align="l", outline=6)
             text(ctx, "Juicio federal", mx + 45, my + 10, "sb", 30, GB, pm, align="l", outline=4)
-        stamp(ctx, t, T["condeno"] - 0.02, 470, 900, "CONDENADO", "MIAMI · 1992", a_out)
+        stamp(ctx, t, T["condeno"] - 0.02, 440, 905, "CONDENADO", "MIAMI · 1992", a_out)
     # ---------- 7. ENCUESTA
     if t > SC[6] - 0.2:
         ph = eo3(prog(t, T["unpres"] - 0.25, 0.5))
