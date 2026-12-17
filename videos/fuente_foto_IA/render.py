@@ -6,7 +6,8 @@ from multiprocessing import Pool
 W, H, FPS = 1080, 1920, 30
 VO = 0.30                       # la voz entra en t=0.30 s
 VOICE_LEN = 73.80
-TOTAL = 74.9                    # luego se pega el cierre
+import timewarp as _tw
+TOTAL = round(_tw.NEW_END + VO + 0.8, 2)   # luego se pega el cierre
 NAVY = (11, 27, 52); NAVY2 = (6, 15, 32)
 GOLD = (212, 175, 95); GOLD_L = (240, 210, 140); GOLD_D = (150, 115, 55)
 SILVER = (196, 202, 210); WHITE = (255, 255, 255)
@@ -329,7 +330,7 @@ def law_panel(t, ts, kind):
         a = fade(0.1, 0.6)
         d.line((WW / 2 - 180 * a, 150, WW / 2 + 180 * a, 150), fill=GOLD + (255,), width=3)
     if kind == 'A':
-        T = dict(title=2.05, desc=5.3, num=9.9, grave=12.6)
+        S0 = v(33.0); T = {k: v(x) - S0 for k, x in dict(title=35.05, desc=38.3, num=42.9, grave=45.6).items()}
         ctext(185, 'Art. 192 – Código Penal', ft, GOLD_L, T['title'])
         ctext(268, '(Ley 74-25)', fsub, SILVER, T['title'] + 0.2)
         ctext(380, '', fd, WHITE, T['desc'], wrap=['Imágenes falsas o alteradas', 'que dañen el honor'])
@@ -353,7 +354,7 @@ def law_panel(t, ts, kind):
             dl.text(((WW - tw) / 2, 30), txt, font=f2, fill=WHITE + (int(255 * a),))
             b.alpha_composite(lay, (0, int(830 + (1 - a) * 30)))
     else:
-        T = dict(title=1.4, desc=6.0, num=8.85)
+        S0 = v(48.9); T = {k: v(x) - S0 for k, x in dict(title=50.3, desc=54.9, num=57.75).items()}
         ctext(185, 'Arts. 21 y 22 – Ley 53-07', ft, GOLD_L, T['title'])
         ctext(268, 'Crímenes y Delitos de Alta Tecnología', fsub, SILVER, T['title'] + 0.2)
         ctext(380, '', fd, WHITE, T['desc'], wrap=['Difamación e injuria', 'por medios electrónicos'])
@@ -417,7 +418,8 @@ def final_panel(t, ts):
     return b
 
 # ---------------- Escenas (tiempos en VIDEO) ----------------
-def v(x): return x + VO
+from timewarp import warp, NEW_END
+def v(x): return warp(x) + VO if x >= 0 else x + VO
 SC = [
     ('card', '01', v(-0.3), v(7.30)),
     ('card', '02', v(7.30), v(11.00)),

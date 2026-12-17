@@ -102,7 +102,7 @@ for i in range(nseg):
 music = np.stack([reverb(music_L, 2.5, 0.25, 1), reverb(music_R, 2.5, 0.25, 2)], 1)
 # fade in / fade out
 fi = int(1.0 * SR); music[:fi] *= np.linspace(0, 1, fi)[:, None]
-END = 74.9  # el video principal termina aquí (luego entra el cierre)
+import timewarp as _tw; END = round(_tw.NEW_END + 0.30 + 0.8, 2)
 e0 = int((END - 3.0) * SR); e1 = int(END * SR)
 music[e0:e1] *= np.linspace(1, 0, e1 - e0)[:, None]; music[e1:] = 0
 music /= np.abs(music).max() * 1.1

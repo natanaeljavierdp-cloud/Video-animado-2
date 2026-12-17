@@ -1,13 +1,19 @@
 import numpy as np, soundfile as sf, pyloudnorm as pyln, subprocess
 SR = 48000
-VO = 0.30; TOTAL = 74.9
-def v(x): return x + VO
+VO = 0.30
+import timewarp as _tw; TOTAL = round(_tw.NEW_END + VO + 0.8, 2)
+from timewarp import warp, NEW_END
+def v(x): return warp(x) + VO
 meter = pyln.Meter(SR)
 
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'voz.mp3', '-ar', str(SR), '-ac', '2', 'voz48.wav'], check=True)
 voice, _ = sf.read('voz48.wav')
 L_v = meter.integrated_loudness(voice)
 g_v = 10 ** ((-14 - L_v) / 20)
+pk_lim = 10 ** (-1 / 20) / np.abs(voice).max()      # techo -1 dBFS sin procesar la voz
+g_v = min(g_v, pk_lim)
+VL = L_v + 20 * np.log10(g_v)                      # nivel real de la voz
+print('voz objetivo LUFS', round(VL, 2))
 voice = voice * g_v                      # SOLO ganancia, sin ningún otro proceso
 print('voz LUFS antes', round(L_v, 2), 'ganancia dB', round(20 * np.log10(g_v), 2), 'pico', round(20 * np.log10(np.abs(voice).max()), 2))
 
@@ -17,7 +23,7 @@ V = np.zeros((N, 2)); s0 = int(VO * SR); V[s0:s0 + len(voice)] = voice[:N - s0]
 # Música a -9 dB respecto a la voz (-23 LUFS)
 music, _ = sf.read('music.wav'); music = music[:N]
 if len(music) < N: music = np.pad(music, ((0, N - len(music)), (0, 0)))
-music *= 10 ** ((-23 - meter.integrated_loudness(music[:int(70 * SR)])) / 20)
+music *= 10 ** (((VL - 9) - meter.integrated_loudness(music[:int(70 * SR)])) / 20)
 
 # Ducking (sidechain con la voz): envolvente de la voz -> reducción de la música
 env = np.abs(V).max(1)
@@ -45,7 +51,7 @@ def sfx(name, t, extra_db=0):
     x, _ = sf.read(name)
     pad = np.pad(x, ((0, max(0, int(0.5 * SR) - len(x))), (0, 0)))
     L = meter.integrated_loudness(pad)
-    x = x * 10 ** ((-26 + extra_db - L) / 20)
+    x = x * 10 ** (((VL - 12) + extra_db - L) / 20)
     i = int(t * SR); n = min(len(x), N - i)
     return i, x[:n]
 FX = np.zeros((N, 2))
