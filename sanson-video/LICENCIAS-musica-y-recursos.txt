@@ -1,0 +1,46 @@
+SANSÓN: SU FUERZA NO ESTABA EN EL PELO — Versículo y Contexto
+Música y recursos usados
+==============================================================
+
+IMPORTANTE: la licencia de la música (Creative Commons Atribución) permite usarla
+en videos comerciales y en redes, pero EXIGE dar crédito. Pega esto en la
+descripción de la publicación:
+
+   Música: "Variations On A Kurdish Theme" y "Drum Solo" — Turku, Nomads of the
+   Silk Road; "The Endless" — Kevin MacLeod (incompetech.com).
+   Licencia Creative Commons Atribución (CC BY). Fragmentos editados y mezclados.
+
+--------------------------------------------------------------
+MÚSICA (grabaciones con instrumentos, solo pasajes sin canto)
+
+1) Nombre:   Variations On A Kurdish Theme   (laúd y flauta; base de todo el video)
+   Autor:    Turku, Nomads of the Silk Road — álbum "Nomads of the Silk Road"
+   Enlace:   http://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Nomads_of_the_Silk_Road/09_Variations_On_A_Kurdish_Theme
+   Licencia: Creative Commons Atribución (CC BY)
+             uso comercial: sí | modificar: sí | dar crédito: obligatorio
+
+2) Nombre:   Drum Solo   (golpes sueltos de tambor de mano)
+   Autor:    Turku, Nomads of the Silk Road — álbum "Alleys of Istanbul"
+   Enlace:   http://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/09_-Drum_Solo
+   Licencia: Creative Commons Atribución (CC BY)
+             uso comercial: sí | modificar: sí | dar crédito: obligatorio
+
+3) Nombre:   The Endless   (nota grave de cuerdas, reafinada y alargada)
+   Autor:    Kevin MacLeod (incompetech.com) — álbum "Classical Sampler"
+   Enlace:   http://freemusicarchive.org/music/Kevin_MacLeod/Classical_Sampler/The_Endless
+   Licencia: Creative Commons Atribución (CC BY)
+             uso comercial: sí | modificar: sí | dar crédito: obligatorio
+
+Los datos de licencia salen de la ficha de Free Music Archive incluida en el
+conjunto "free-music-archive-full" (Hugging Face). La página web de cada canción
+no se pudo abrir desde aquí; ahí aparece el número de versión de la licencia.
+
+--------------------------------------------------------------
+EFECTOS DE SONIDO: creados desde cero para este video. Sin licencia de terceros.
+VOZ: ElevenLabs, voz Vivian, modelo eleven_v4, 1 sola generación.
+
+--------------------------------------------------------------
+RECURSOS VISUALES
+Texturas: ambientCG (https://ambientcg.com) — CC0, no piden crédito.
+Cuerpos 3D base: proyecto "anny" (Apache 2.0), basado en MakeHuman (CC0).
+Letras: Crimson Text, EB Garamond e Inter — licencia SIL Open Font.
