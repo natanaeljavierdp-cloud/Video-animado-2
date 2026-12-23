@@ -1,0 +1,29 @@
+MÚSICA
+Nombre:   Notanico Merengue
+Autor:    Kevin MacLeod (incompetech.com)
+Enlace:   https://incompetech.com/music/royalty-free/mp3-royaltyfree/Notanico%20Merengue.mp3
+          https://incompetech.filmmusic.io/song/4145-notanico-merengue/
+Licencia: Creative Commons Atribución 4.0 (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+          Permite uso comercial y en redes. EXIGE dar crédito.
+Cambios:  se usó un fragmento, se ajustó el volumen y se añadieron toques de percusión, marimba, arpa y guitarra.
+
+CRÉDITO PARA PEGAR EN LA DESCRIPCIÓN DEL VIDEO:
+"Notanico Merengue" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+TOQUES POR PAÍS (tambora/percusión, güira, maracas, marimba, arpa y guitarra tipo cuatro)
+Programados para este video con el banco de instrumentos muestreados FluidR3 GM (Frank Wen, licencia MIT).
+
+EFECTOS DE SONIDO
+Creados para este video por síntesis. No provienen de ElevenLabs ni de bibliotecas.
+
+TEXTURAS
+ambientCG (https://ambientcg.com), licencia CC0 1.0: Bark012, Bark014, Clay005, Clay007, Concrete034,
+Grass004, Ground037, Ground103, LeafSet023, LeafSet024, Moss002, PavingStones138, Planks037A, Plaster001,
+Rock030, Rock063, Wood094, Wood099.
+
+TIPOGRAFÍA
+Montserrat Black, licencia SIL Open Font License.
+
+VOZ
+ElevenLabs, "Axel - Voz Cálida", modelo eleven_v4, una sola toma.
