@@ -1,0 +1,23 @@
+MÚSICA DEL VIDEO: CapitalCurioso_SalarioMinimo.mp4
+
+Nombre: Hot Pursuit
+Autor: Kevin MacLeod (incompetech.com)
+Enlace: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hot%20Pursuit.mp3
+Catálogo: https://incompetech.com/music/royalty-free/
+Licencia: Creative Commons Atribución 4.0 Internacional (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/deed.es
+Uso comercial y en redes: permitido, DANDO CRÉDITO al autor.
+Cambios: se recortó, se reordenaron secciones y se ajustó el volumen.
+
+CRÉDITO OBLIGATORIO (pégalo en la descripción de cada publicación):
+"Hot Pursuit" Kevin MacLeod (incompetech.com)
+Licencia Creative Commons: Atribución 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+OTROS RECURSOS
+Efectos de sonido: creados desde cero para este video.
+Mapa: NASA Blue Marble y NASA Black Marble (NASA EOSDIS GIBS), dominio público.
+Fronteras: Natural Earth, dominio público.
+Relieve: Terrain Tiles (Mapzen / AWS Open Data; fuentes SRTM, GMTED2010 y ETOPO1).
+Tipografía: Poppins (licencia SIL OFL).
+Voz: ElevenLabs, "Jaider - Narration Spanish", eleven_v4, 1 generación.
