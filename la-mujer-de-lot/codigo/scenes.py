@@ -109,10 +109,10 @@ def puffs(I,Zb,c,t,G,seed,foc,col=(.42,.21,.085),y0=0,v=1.45,am=.10):
     for i in range(260):
         n=names[i%len(names)];x,y,z=G[n][1];age=(t*1.1+r[i,0])%1.;b=y-v*age*.9+(r[i,1]-.5)*.4;P.append([x+(r[i,2]-.5)*.45,b,z+.03+age*.26*r[i,3]]);Rr.append(.05+.26*age);Al.append(am*(1-age)**1.3*min(1,age*8))
     p=C.project(A(P),c);C.splat(I,Zb+.25,p,A(Rr)*c['f']/np.maximum(p[:,2],.3),np.tile(C.f3(col),(260,1)),A(Al)*np.clip((p[:,2]-.3)/.4,0,1),np.full(260,1.));return I
-def groupscene(t,c,G,foc,ap,stat,exp=1.3,mist=.45,n=360,feet=False):
+def groupscene(t,c,G,foc,ap,stat,exp=1.3,mist=.45,n=360,feet=False,pam=.10,pre={}):
     cen=np.mean([g[1] for g in G.values()],0);al=sum([G[k][0] for k in G],[]);dm=rk.shadow(al,cen+A([0,0,.8]),SUN,11,1536,40);hum=sum([G[k][0] for k in G if k[0]!='a'],[]);ang=sum([G[k][0] for k in G if k[0]=='a'],[])
     pts=[(A(G[k][1])+[0,.0,1.0],A([1.0,.72,.36])*.60,1.15) for k in G if k[0]=='a']
-    B=rk.render(stat,c,near=.03);F=rk.render(hum,c,near=.03);bs=bgshade(B,c,smcity(),dm,NIGHT,pts=pts);fs=figshade(F,c,smcity(),None,NIGHT,rim=2.0,pts=pts)
+    B=rk.render(stat,c,near=.03,aa='FXAA');F=rk.render(hum,c,near=.03);bs=bgshade(B,c,smcity(),dm,NIGHT,pts=pts,**pre);fs=figshade(F,c,smcity(),None,NIGHT,rim=2.0,pts=pts)
     ls=[(bs,B[2]),(fs,F[2])]
     if ang:
         N_=rk.render(ang,c,near=.03);an=figshade(N_,c,None,None,NIGHT,rim=2.2,rimc=(1.5,1.12,.68),bump=0.,amb_up=(.95,.74,.50),amb_dn=(.42,.31,.20),scol=(1.,.66,.34),fogd=.003);ls.append((an,N_[2]))
@@ -121,15 +121,15 @@ def groupscene(t,c,G,foc,ap,stat,exp=1.3,mist=.45,n=360,feet=False):
     I,Zb=comp(ls,sky(c,t=t,**SKY),c,foc,ap)
     if ang:
         a=cv2.resize(an[...,:3],(W//8,H//8),interpolation=cv2.INTER_AREA);I=I+cv2.resize(cv2.GaussianBlur(a,(0,0),9),(W,H))*.42+cv2.resize(cv2.GaussianBlur(a,(0,0),26),(W,H))*.30
-    I=puffs(I,Zb,c,t,G,5,foc);I=C.smoke(I,c,(.42,.17,.05),mist,t,y0=300,y1=1900,Z=Zb,z=foc*1.2);I=motes(I,Zb,c,t,n);I=embers(I,Zb,c,t);return I,Zb
+    I=puffs(I,Zb,c,t,G,5,foc,am=pam);I=C.smoke(I,c,(.42,.17,.05),mist,t,y0=300,y1=1900,Z=Zb,z=foc*1.2);I=motes(I,Zb,c,t,n);I=embers(I,Zb,c,t);return I,Zb
 def s3b(t):
     world();[T.settex(n,'road') for n in rk.OBJ if n.startswith('road')];G=group(t-7.2,1.2,1.5);a=u_(t,7.2,10.1);e=path([(7.2,(-1.9,14.4,1.9)),(8.6,(-.8,12.4,1.05)),(10.1,(.6,10.9,.70))],t);c=cam(e,lp((.1,2.,2.9),(.1,4.6,1.42),ez(a)),32,t,.018);foc=float(np.linalg.norm(A(G['lot'][1])-c['eye']))
     I,Zb=groupscene(t,c,G,foc,.05,allstat()+PB()+GS());I=salt_amb(I,Zb,c,t,foc);return finish(I,c,1.32,SUN,.36,.42)
 def salt_amb(I,Zb,c,t,foc,n=150,box=5.,seed=6,s=.0035):
     r=np.random.RandomState(seed).rand(n,4);e=c['eye'];P=(r[:,:3]*box+A([.15,.05,-.12])*t-e)%box-box/2+e;k=np.linalg.norm(P-e,axis=1)>.5;return saltair(I,Zb,c,P[k],(s*(.5+r[:,3]**3*2.4))[k],foc,.03,t,(1.1,1.12,1.15),.95)
 def s3c(t):
-    world();[T.settex(n,'road') for n in rk.OBJ if n.startswith('road')];G=group(t-9.5,14.2,1.5);a=u_(t,9.5,12.);y=G['lot'][1][1];e=A([lp(1.35,-.75,ez(a)),y+lp(3.6,2.7,a),lp(.17,.24,a)])+A([road(np.float64(y+2)),0,gz(float(road(np.float64(y+2))),y+2)]);c=cam(e,(float(road(np.float64(y)))+lp(.4,.0,a),y-1.0,.52+.10*a+gz(0,y)),28,t,.012);foc=float(np.linalg.norm(A(G['w'][1])*0+A([G['lot'][1][0],G['a2'][1][1],.3])-c['eye']))
-    I,Zb=groupscene(t,c,G,foc,.055,allstat()+PB()+GS(),mist=.35);I=salt_amb(I,Zb,c,t,foc,120,3.,7,.0028);return finish(I,c,1.35,SUN,.36,.42)
+    world();[T.settex(n,'road') for n in rk.OBJ if n.startswith('road')];G=group(t-9.5,14.2,1.5);a=u_(t,9.5,12.);y=G['lot'][1][1];x0=float(road(np.float64(y)));e=A([x0+lp(1.5,-.55,ez(a)),y+lp(2.35,1.75,a),gz(x0,y+2)+lp(.30,.20,a)]);c=cam(e,(x0+lp(.45,-.05,a),y-.6,gz(x0,y)+lp(.42,.34,a)),30,t,.012);foc=float(np.linalg.norm(A([G['lot'][1][0],y,.25])-c['eye']))
+    I,Zb=groupscene(t,c,G,foc,.05,allstat()+PB()+GS(),mist=.35,pam=.20,pre=dict(amb_up=(.085,.095,.14)));I=salt_amb(I,Zb,c,t,foc,150,3.,7,.0026);return finish(I,c,1.4,SUN,.36,.42)
 # ================= 4 aerea
 def s4(t):
     world();G=group(t-11.5,33.,1.5);a=u_(t,11.4,14.7);e=path([(11.4,(13,-58,40)),(13.,(8.,-20,25)),(14.7,(3.2,15,12.5))],t);c=cam(e,lp((1,52,0),(1.5,66,5),ez(a)),28,t,.10,roll=.03*(1-a))
@@ -162,9 +162,10 @@ def salt():
     for j in range(1500):        # monticulo al pie
         a=r.rand()*6.28;q=abs(r.randn())*.30+.06;s=.003+.012*r.rand()**3;x,y=ST[0]+q*math.cos(a),ST[1]+q*math.sin(a);qq=np.linalg.qr(r.randn(3,3))[0];cr[0].append(cube*s@qq+[x,y,gz(x,y)+s*.5+.055*max(0,1-q/.5)**1.4]);cr[1].append(cf+8*cn);cr[2].append(cube[:,:2]*.1+r.rand(2));cn+=1
     rk.mesh('salt.cr',np.concatenate(cr[0]),np.concatenate(cr[1]),np.concatenate(cr[2]),TX+'salt.png',smooth=False);SALT['n'].append('salt.cr')
-    g=np.linspace(-.62,.62,60);X_,Y_=np.meshgrid(g,g);rr=np.sqrt(X_**2+Y_**2)*(1+.35*(nz(X_*1.5,Y_*1.5)-.5));zz=-.5*np.clip(rr-.47,0,1)+.075*np.clip(1-rr/.50,0,1)**1.4+(nz(X_*6,Y_*6)-.5)*.014*np.clip(1-rr/.6,0,1)-.02*(rr>.50);i=np.arange(59*60).reshape(59,60)[:,:-1].ravel();rk.mesh('salt.mo',np.stack([X_+ST[0],Y_+ST[1],zz+ground(X_+ST[0],Y_+ST[1])+.02],-1).reshape(-1,3),np.stack([i,i+1,i+61,i+60],-1),np.stack([X_*2,Y_*2],-1).reshape(-1,2),TX+'salt.png');SALT['n'].append('salt.mo');SALT['p']=A(pts);SALT['z']=z0
+    ra=np.linspace(0,1,34)**.9;an=np.linspace(0,2*np.pi,97);Q,AN=np.meshgrid(ra,an,indexing='ij');bd=.50*(.80+.55*nz(np.cos(AN)*.35+.5,np.sin(AN)*.35+.5));X_=Q*bd*np.cos(AN);Y_=Q*bd*np.sin(AN);gr=ground((X_+ST[0]).reshape(-1,1),(Y_+ST[1]).reshape(-1,1)).reshape(X_.shape)
+    zz=gr+.012+.085*(1-Q)**1.3+(nz(X_*6+.5,Y_*6+.5)-.5)*.022*(1-Q**3)-.05*Q**5;i=np.arange(33*97).reshape(33,97)[:,:-1].ravel();rk.mesh('salt.mo',np.stack([X_+ST[0],Y_+ST[1],zz],-1).reshape(-1,3),np.stack([i,i+97,i+98,i+1],-1),np.stack([X_*2,Y_*2],-1).reshape(-1,2),TX+'salt.png');SALT['n'].append('salt.mo');SALT['p']=A(pts);SALT['z']=z0
 def saltshade(L,cam,sm,pre,**k):
-    d=dict(pre);d.update(rim=2.2,rimc=(1.2,1.0,.80),wrap=.45,aor=.10,bump=.5,sbias=.10,spec=.30,amb_up=(.20,.25,.36),amb_dn=(.13,.13,.15),scol=(1.7,1.25,.88),fogd=.002);d.update(k);return C.shade(L,cam,sm=sm,**d)
+    d=dict(pre);d.update(rim=2.2,rimc=(1.2,1.0,.80),wrap=.45,aor=.10,bump=.5,sbias=.10,spec=.30,amb_up=(.20,.25,.36),amb_dn=(.13,.13,.15),scol=(1.32,1.0,.74),fogd=.002);d.update(k);return C.shade(L,cam,sm=sm,**d)
 def glint(I,Zb,c,t,top,n=260,am=1.):
     p=SALT['p'];k=p[:,2]<SALT['z']+top;v=c['eye']-p[:,:3];v/=np.linalg.norm(v,axis=1,keepdims=True);i=np.arange(len(p));tw=np.clip(np.sin(t*2.6*(.6+(i%7)*.13)+i*1.7),0,1)**14*k*((v*p[:,3:]).sum(1)>.05);j=np.nonzero(tw>.05)[0]
     if len(j)==0: return I
@@ -177,8 +178,8 @@ def glint(I,Zb,c,t,top,n=260,am=1.):
 def zworld(Z,c):
     y,x=np.mgrid[0:H,0:W].astype(np.float32);M=c['M'];z=np.where(Z>1e6,0,Z);vx=(x+.5-W/2)/c['f'];vy=(H/2-y-.5)/c['f'];return [c['eye'][i]+(M[i,0]*vx+M[i,1]*vy-M[i,2])*z for i in range(3)]
 def s6a(t):
-    salt();z0=SALT['z'];pr=path([(15.6,-.10),(16.3,.12),(17.6,1.05),(18.55,1.95),(19.6,2.2)],t);a=path([(15.5,math.pi/2-.30),(17.4,math.pi/2+.55),(19.6,math.pi/2+1.75)],t);r=path([(15.5,2.55),(17.5,3.25),(19.6,3.0)],t);h=path([(15.5,.42),(17.,.85),(18.6,1.30),(19.6,1.42)],t);tz=path([(15.5,.42),(17.,.88),(18.6,.92),(19.6,1.0)],t)
-    c=cam((ST[0]+r*math.cos(a),ST[1]+r*math.sin(a),z0+h),(ST[0],ST[1],z0+tz),32,t,.006);dm=smap('sst',SALT['n'],(ST[0],ST[1],z0+.8),SUN,7,2048,30);B=rk.render(allstat()+PB()+GS(),c,near=.05);bs=bgshade(B,c,smcity(),dm,NIGHT);ls=[(bs,B[2])];S=rk.render(SALT['n'],c,near=.05);ss_=saltshade(S,c,None,NIGHT,pts=[(A([c['eye'][0],c['eye'][1],z0+1.9]),A([.34,.40,.52]),1.7)])
+    salt();z0=SALT['z'];pr=path([(15.6,-.10),(16.3,.12),(17.6,1.05),(18.55,1.95),(19.6,2.2)],t);a=path([(15.5,math.pi/2-.30),(17.4,math.pi/2+.55),(19.6,math.pi/2+1.75)],t);r=path([(15.5,3.35),(17.5,3.30),(19.6,3.0)],t);h=path([(15.5,.50),(17.,.88),(18.6,1.30),(19.6,1.42)],t);tz=path([(15.5,.92),(17.,.90),(18.6,.92),(19.6,1.0)],t)
+    c=cam((ST[0]+r*math.cos(a),ST[1]+r*math.sin(a),z0+h),(ST[0],ST[1],z0+tz),32,t,.006);dm=smap('sst',SALT['n'],(ST[0],ST[1],z0+.8),SUN,7,2048,30);B=rk.render(allstat()+PB()+GS(),c,near=.05,aa='FXAA');bs=bgshade(B,c,smcity(),dm,NIGHT);ls=[(bs,B[2])];S=rk.render(SALT['n'],c,near=.05);ss_=saltshade(S,c,None,NIGHT,pts=[(A([c['eye'][0],c['eye'][1],z0+1.9]),A([.34,.40,.52]),1.7)])
     band=None
     if pr<1.9:
         o=put('w',lookpose(1.),ST[0],ST[1],STYAW,0.,wind=.25);F=rk.render(o,c,near=.05);fs=figshade(F,c,None,None,NIGHT,rim=2.6,scol=(3.,1.25,.38),fogd=.002)
@@ -211,7 +212,7 @@ def s9(t):
 def words3d(I,Zb,c,word,t,t0,t1,org,width,foc,tilt):
     """palabra de sal que se forma y se deshace"""
     if t<t0 or t>t1+.9: return I
-    q,r=glyphs(word,11000,3);u=A([1,0,0.]);v=A([0,math.cos(tilt),math.sin(tilt)]);G=A(org)+q[:,:1]*width*u+q[:,1:]*width*v;f=ez((t-t0-r[:,0]*.22)/.28);d=np.clip((t-t1-(q[:,0]+.5)*.20-r[:,1]*.12)/.50,0,1);P=G+np.stack([(1-f)*(r[:,2]-.5)*.08+d**1.5*(.05+.14*r[:,3]),(1-f)*(r[:,3]-.5)*.05+d*(r[:,2]-.5)*.09,(1-f)*(r[:,1]-.3)*.05-d**2*.05+.02*np.sin(d*5+r[:,4]*6)*d],-1);al=f*(1-d**2.2)
+    q,r=glyphs(word,11000,3);u=A([1,0,0.]);v=A([0,math.cos(tilt),math.sin(tilt)]);G=A(org)+q[:,:1]*width*u+q[:,1:]*width*v;f=ez((t-t0-r[:,0]*.22)/.28);d=np.clip((t-t1-(q[:,0]+.5)*.20-r[:,1]*.12)/.40,0,1);P=G+np.stack([(1-f)*(r[:,2]-.5)*.08+d**1.5*(.05+.14*r[:,3]),(1-f)*(r[:,3]-.5)*.05+d*(r[:,2]-.5)*.09,(1-f)*(r[:,1]-.3)*.05-d**2*.05+.02*np.sin(d*5+r[:,4]*6)*d],-1);al=f*(1-d**2.2)
     p=C.project(G[::2]+[.0012,-.0010,-.0035],c);C.splat(I,Zb+.05,p,np.full(len(p),.0017*c['f']/foc),np.tile(C.f3([.012,.010,.012]),(len(p),1)),.33*al[::2]*(d[::2]<=0),np.full(len(p),.95));return saltair(I,Zb+.05,c,P,.00075+.0005*r[:,4],foc,.004,t*.6*(1),(1.42,1.44,1.48),al)
 def parchscene(t,c,foc,ap,qp,qtilt,words=()):
     table();P=TB['P'];rk.setv('parch',(P+[0,.0,0]).reshape(-1,3));M=R(Y,qtilt[0])@R(X,qtilt[1]);qn=[]
@@ -222,9 +223,9 @@ def parchscene(t,c,foc,ap,qp,qtilt,words=()):
 def pz_par(x,y):
     P=TB['P'];i=np.clip(((y/.41+.5)*179).astype(int),0,161);j=np.clip(((x/.29+.5)*129).astype(int),0,129);return P[i,j,2]-.012+.001
 def s7a(t):
-    tip=path([(21.2,(.085,.02,.085)),(22.6,(.012,-.004,.030)),(23.1,(.010,-.006,.0245)),(24.,(.014,-.005,.0285))],t)+A([.0008*math.sin(t*17),.0006*math.sin(t*13),0]);c=cam(path([(21.2,(.10,-.42,.38)),(22.6,(-.02,-.35,.300)),(24.,(-.050,-.30,.250))],t),path([(21.2,(.0,.03,.01)),(24.,(-.002,.012,.012))],t),36,t,.0012);foc=float(np.linalg.norm(c['eye']-A([.0,0,.012])));I=parchscene(t,c,foc,.0055,tip,(.55,-.25));return finish(I,c,1.5,vg=.7,sat=.80)
+    tip=path([(21.2,(.085,.02,.085)),(22.6,(.012,-.004,.030)),(23.1,(.010,-.006,.0245)),(24.,(.014,-.005,.0285))],t)+A([.0008*math.sin(t*17),.0006*math.sin(t*13),0]);c=cam(path([(21.2,(.09,-.44,.40)),(22.6,(-.035,-.375,.325)),(24.,(-.060,-.335,.285))],t),path([(21.2,(-.012,.03,.01)),(24.,(-.018,.012,.012))],t),36,t,.0012);foc=float(np.linalg.norm(c['eye']-A([.0,0,.012])));I=parchscene(t,c,foc,.0055,tip,(.55,-.25));return finish(I,c,1.5,vg=.7,sat=.80)
 def s7b(t):
-    tip=path([(23.2,(.075,.045,.050)),(26.1,(.080,.045,.055)),(27.0,(.040,.0,.034)),(28.,(.12,.06,.12))],t)+A([.0008*math.sin(t*15),.0006*math.sin(t*12),0]);c=cam(path([(23.2,(.09,-.33,.36)),(25.,(-.05,-.34,.335)),(26.3,(-.06,-.30,.27)),(28.,(.05,-.23,.19))],t),path([(23.2,(.0,.02,.02)),(26.,(-.010,.01,.02)),(28.,(.01,-.0,.012))],t),32,t,.0012);foc=path([(23.2,.46),(23.9,.40),(26.1,.385),(27.,.33),(28.,.30)],t);w=[('¿CURIOSIDAD?',t,23.72,24.40,(0,.022,.055),.158),('¿TRISTEZA?',t,24.98,26.05,(0,.022,.055),.140)]
+    tip=path([(23.2,(.075,.045,.050)),(26.1,(.080,.045,.055)),(27.0,(.040,.0,.034)),(28.,(.12,.06,.12))],t)+A([.0008*math.sin(t*15),.0006*math.sin(t*12),0]);c=cam(path([(23.2,(.09,-.33,.36)),(25.,(-.05,-.34,.335)),(26.3,(-.07,-.33,.30)),(28.,(.0,-.29,.25))],t),path([(23.2,(-.012,.02,.02)),(26.,(-.018,.01,.02)),(28.,(-.018,-.0,.012))],t),32,t,.0012);foc=path([(23.2,.46),(23.9,.40),(26.1,.385),(27.,.33),(28.,.30)],t);w=[('¿CURIOSIDAD?',t,23.70,24.64,(0,.022,.055),.158),('¿TRISTEZA?',t,25.0,26.12,(0,.022,.055),.140)]
     foc=float(np.linalg.norm(c['eye']-A([0,.01,.05]))) if t<26.3 else foc;I=parchscene(t,c,foc,.0055,tip,(.75,-.15),w);return finish(I,c,1.5,vg=.7,sat=.80)
 # ================= 8 paginas que pasan
 NM=['pgA_R','pf0','pf1','pf2','pf3','pf4','pf5','pf6','pgL17_R'];FT=[27.75,28.25,28.65,28.98,29.28,29.56,29.84,30.14]
@@ -342,7 +343,7 @@ def s12(t):
     I=C.dof(I,np.where(L[2]>1e6,20,L[2]),c['f'],foc,.010);Zb=np.where(L[2]>1e6,1e9,L[2]).astype(np.float32);I=flames(I,Zb,c,t,foc,.008,lf);p0=T.flamepos(0)
     if t>OFF:                       # brasa e hilo de humo
         q=C.project(p0,c)[0];em=math.exp(-(t-OFF)*1.5);C.splat(I,Zb+.02,q[None],[3.4],[[2.2*em,.55*em,.08*em]],[1.],[.9]);n=1500;age=np.linspace(0,min(t-OFF,2.6),n);r=np.random.RandomState(1).rand(n,2);h=.150*age**.85;w_=h*1.0;P=p0+np.stack([.018*np.sin(h*42-t*3.1)*np.minimum(1,h*9)+.010*np.sin(h*95+t*2.)*np.minimum(1,h*7)+.004*(r[:,0]-.5)*(1+age*3)+.012*age,.010*np.cos(h*37-t*2.4)*np.minimum(1,h*8),h],-1);p=C.project(P,c);rad=(.0009+.0040*age)*c['f']/p[:,2];J=np.zeros_like(I);C.splat(J,Zb+.05,p,rad,np.tile(C.f3([.19,.22,.30]),(n,1)),.026*np.clip(1.15-age/2.7,0,1)*np.minimum(1,age*12+.25),np.full(n,1.));I=I+cv2.GaussianBlur(J,(0,0),1.6)*1.25
-    r=np.random.RandomState(5).rand(260,5);P=np.stack([(r[:,0]-.5)*.7,(r[:,1]-.5)*.5-.1,.02+.35*((r[:,2]-t*.02*(1+r[:,3]))%1)],-1);saltair(I,Zb,c,P,.0006+.0010*r[:,4]**3,foc,.012,t,A([1.2,1.22,1.25])*(.12+.88*k),.8);x=np.stack([(r[:,0]-.5)*.30,(r[:,1]-.5)*.21],-1);saltair(I,Zb+.004,c,np.stack([x[:,0],x[:,1],T.pz(x[:,0])+.001],-1),.0006+.0008*r[:,4]**2,foc,.01,0,A([1.15,1.17,1.2])*(.08+.92*k)*(1 if sk<.02 else 0));I=motes(I,Zb,c,t,160,1.,(1.,.6,.25),.0006,.5*k,(.02,.01,.015),foc,.01);return finish(I,c,1.55,vg=.8,sat=.80)
+    r=np.random.RandomState(5).rand(260,5);P=np.stack([(r[:,0]-.5)*.7,(r[:,1]-.5)*.5-.1,.02+.35*((r[:,2]-t*.02*(1+r[:,3]))%1)],-1);saltair(I,Zb,c,P,.0006+.0010*r[:,4]**3,foc,.012,t,A([1.2,1.22,1.25])*(.12+.88*k),.8);x=np.stack([(r[:,0]-.5)*.30,(r[:,1]-.5)*.21],-1);saltair(I,Zb+.004,c,np.stack([x[:,0],x[:,1],T.pz(x[:,0])+.001],-1),.0006+.0008*r[:,4]**2,foc,.01,0,A([1.15,1.17,1.2])*(.08+.92*k),1.-ez(sk*6));I=motes(I,Zb,c,t,160,1.,(1.,.6,.25),.0006,.5*k,(.02,.01,.015),foc,.01);return finish(I,c,1.55,vg=.8,sat=.80)
 # nombre: (funcion, entra, sale)
 SH=[('s1',s1,0.,2.45),('s2',s2,2.45,5.25),('s3a',s3a,5.25,7.55),('s3b',s3b,7.55,9.8),('s3c',s3c,9.8,11.75),('s4',s4,11.75,14.3),('s5a',s5a,14.3,15.05),('s5b',s5b,15.05,15.85),('s6a',s6a,15.85,19.05),('s6b',s6b,19.05,21.6),('s7a',s7a,21.6,23.55),('s7b',s7b,23.55,27.7),('s8a',s8a,27.7,31.6),('s8b',s8b,31.6,33.3),('s8c',s8c,33.3,35.1),('s9',s9,35.1,39.15),('s10',s10,39.15,46.5),('s11',s11,46.5,50.2),('s12',s12,50.2,56.25)]
 HN=5   # cuadros de margen a cada lado para la transicion

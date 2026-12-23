@@ -32,7 +32,7 @@ def trans(A,B,u,kind,sd):
         x0=(-.35+1.7*u)*W;w=250+60*np.sin(yy/170+u*5);d=(xx-x0-90*np.sin(yy/260+u*4)-(NS-.5)*240)/w;m=S(.5-d*1.1)[...,None];I=A*(1-m)+B*m;f=np.exp(-d*d*1.8)[...,None];co=np.exp(-d*d*7)[...,None];return I*(1-f*.55)+f*np.float32([1.,.50,.13])*.95+co*np.float32([.55,.50,.32])
     if kind=='pagina':
         e=S(np.float32(u));x0=W*(1.08-1.75*e);wd=60+W*.62*math.sin(math.pi*min(1,u*1.02+.02));I=np.where((xx>x0+wd*.55)[...,None],B,A);s=np.exp(-np.maximum(x0+wd*.0-xx,0)/70)[...,None];I=np.where((xx<x0)[...,None],I*(1-.55*s),I);sh=np.exp(-np.maximum(xx-(x0+wd),0)/90)[...,None];I=np.where((xx>x0+wd)[...,None],I*(1-.5*sh),I)
-        c=(xx-x0)/max(wd,1)+.05*np.sin(yy/H*3+.5);pg=(c>=0)&(c<1);mx=np.float32(np.clip(np.arcsin(np.clip(c,0,1))/(math.pi/2)*1480,0,1499));t=cv2.remap(PG,mx,yy,cv2.INTER_LINEAR);lt=(.30+.75*np.sin(np.clip(c,0,1)*math.pi)**.6+.10*c)[...,None];t=t*lt*np.float32([1.,.90,.74]);t=cv2.blur(t,(9,3));return np.where(pg[...,None],t,I)
+        c=(xx-x0)/max(wd,1)+.05*np.sin(yy/H*3+.5);pg=(c>=0)&(c<1);mx=np.float32(np.clip(np.arcsin(np.clip(c,0,1))/(math.pi/2)*1480,0,1499));t=cv2.remap(PG,mx,yy,cv2.INTER_LINEAR);lt=(.30+.75*np.clip(np.sin(np.clip(c,0,1)*math.pi),0,1)**.6+.10*c)[...,None];t=t*lt*np.float32([1.,.90,.74]);t=cv2.blur(t,(9,3));return np.where(pg[...,None],t,I)
 # ---------------- textos
 F=lambda n,w,s:(lambda f:(f.set_variation_by_axes([w]),f)[1])(ImageFont.truetype(f'{R}/fonts/{n}%5Bwght%5D.ttf',s))
 CRE=(247,244,236);GOL=(230,178,76);NIG=(14,26,43)
@@ -120,21 +120,21 @@ def word(txt,f,col,st,sh=.55):
 _lay={}
 def sub(I,t,f_):
     for i,(ws,ts) in enumerate(SUB):
-        if ts[0]-.02<=t<END[i]:
+        if ts[0]-.02<=t<END[i]-.02:
             if i not in _lay:
-                s=92
+                s=104
                 while True:
                     f=fnt(s);sp=f.getlength(' ');L=[f.getlength(w.lstrip('*')) for w in ws];T=sum(L)+sp*(len(ws)-1)
-                    if T<=900: break
+                    if T<=930: break
                     s-=3
                 x=W/2-T/2;o=[]
                 for w,l in zip(ws,L): im,p=word(w.lstrip('*'),f,GOL if w[0]=='*' else CRE,9);o.append((im,x-p,s));x+=l+sp
                 _lay[i]=o
-            a_=min(1,(END[i]-t)/.07+.25)
+            a_=min(1,(END[i]-t)/.07+.25);yc=225 if 15.8<ts[0]<19 else 185 if 41.5<ts[0]<43.7 else 330
             for (im,x,s),tw in zip(_lay[i],ts):
                 q=(t-tw+.03)/.125
                 if q<=0: continue
-                q=min(q,1);sc=1+.16*(1-q)**2;j=im if sc<1.004 else cv2.resize(im,None,fx=sc,fy=sc,interpolation=cv2.INTER_LINEAR);h,w=im.shape[:2];paste(I,j,int(x-(sc-1)*w/2),int(330-s*.85-(sc-1)*h/2),min(1,q*1.6)*a_)
+                q=min(q,1);sc=1+.16*(1-q)**2;j=im if sc<1.004 else cv2.resize(im,None,fx=sc,fy=sc,interpolation=cv2.INTER_LINEAR);h,w=im.shape[:2];paste(I,j,int(x-(sc-1)*w/2),int(yc-s*.85-(sc-1)*h/2),min(1,q*1.6)*a_)
 def big(I,t,lines,t0s,t1,y,size,cite=None,cy=0):
     for (ln,tl) in zip(lines,t0s):
         q=np.clip((t-tl)/.28,0,1);o=1-np.clip((t-t1)/.30,0,1)
@@ -161,6 +161,7 @@ def frame(f):
     else: b=round(SH[j][2]*24);u=(f-(b-HN)+.5)/(2*HN);I=trans(CL[j].get(f),CL[j+1].get(f),u,TR[j],j)
     for k in range(i-1): CL[k].close()
     I=np.ascontiguousarray(I)
+    if not np.isfinite(I).all(): print('NAN',f,flush=True);I=np.nan_to_num(I)
     big(I,t,['NO MIRES','ATRÁS'],[13.0,13.62],14.12,760,150,('Génesis 19:17',13.25))
     big(I,t,['¿SIGUES','MIRANDO','ATRÁS?'],[48.38,48.80,49.40],50.02,1240,128)
     sub(I,t,f)
