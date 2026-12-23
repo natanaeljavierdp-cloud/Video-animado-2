@@ -1,0 +1,50 @@
+LA MUJER DE LOT: UNA SOLA MIRADA - Versículo y Contexto
+Créditos y licencias de lo que no se creó para este video
+
+MÚSICA (grabaciones reales; todas permiten uso comercial en redes con atribución)
+Se recortaron, mezclaron y ajustaron de volumen.
+
+1) "Ritual" - Kevin MacLeod
+   Enlace: http://freemusicarchive.org/music/Kevin_MacLeod/Thatched_Villagers/Ritual
+   Licencia: Creative Commons Atribución 3.0 (CC BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+   Dónde suena: huida de Sodoma (0:05 a 0:15)
+
+2) "Temple of the Manes" - Kevin MacLeod
+   Enlace: http://freemusicarchive.org/music/Kevin_MacLeod/Thatched_Villagers/Temple_of_the_Manes
+   Licencia: Creative Commons Atribución 3.0 (CC BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+   Dónde suena: inicio, estatua, fondo de la clave y final
+
+3) "Variations On A Kurdish Theme" - Turku, Nomads of the Silk Road
+   Enlace: http://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Nomads_of_the_Silk_Road/09_Variations_On_A_Kurdish_Theme
+   Licencia: Creative Commons Atribución 4.0 (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+   Dónde suena: preguntas, Lucas 17:32 y la clave (0:21 a 0:47)
+
+4) "Drum Solo" - Turku, Nomads of the Silk Road
+   Enlace: http://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/09_-Drum_Solo
+   Licencia: Creative Commons Atribución 4.0 (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+   Dónde suena: percusión de la huida (0:07 a 0:15)
+
+Las licencias y autores son los que figuran en la ficha de Free Music Archive de cada pista
+(copia pública: https://huggingface.co/datasets/benjamin-paine/free-music-archive-full).
+
+TEXTO DE ATRIBUCIÓN PARA PEGAR EN LA DESCRIPCIÓN DE LA PUBLICACIÓN
+Música: "Ritual" y "Temple of the Manes" de Kevin MacLeod (CC BY 3.0); "Variations On A Kurdish Theme"
+y "Drum Solo" de Turku, Nomads of the Silk Road (CC BY 4.0). Fragmentos editados.
+
+EFECTOS DE SONIDO
+Creados desde cero por programa para este video (pasos, viento, truenos, sal, pluma, vela, páginas, soplo, golpes).
+
+VOZ
+ElevenLabs, voz "Vivian", modelo eleven_v4, una sola toma.
+
+TEXTURAS 3D
+ambientCG (https://ambientcg.com) - Licencia CC0 1.0 (dominio público, sin atribución obligatoria).
+
+FIGURAS 3D
+Malla base de MakeHuman (http://www.makehumancommunity.org) - CC0 1.0.
+
+TIPOGRAFÍAS
+Montserrat, EB Garamond y Cinzel - SIL Open Font License 1.1 (Google Fonts).
+
+PROGRAMAS
+Blender (motor Workbench), Python, FFmpeg, faster-whisper.
