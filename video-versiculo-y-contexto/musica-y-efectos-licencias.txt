@@ -1,0 +1,171 @@
+MÚSICA Y EFECTOS - LICENCIAS
+Video: Dios no te da más de lo que puedes soportar (Versículo y Contexto)
+
+Texto de la licencia CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/deed.es
+Las grabaciones son de Freesound y se obtuvieron del conjunto de datos público
+https://huggingface.co/datasets/0x3/freesound-laion-640k, donde figuran con licencia CC0.
+
+=== MÚSICA (instrumentos reales, montaje propio con estas grabaciones) ===
+
+- Nombre: Frame drum oneshot RAW 04.
+  Autor: cabled_mess
+  Enlace: https://freesound.org/s/345626/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Cello Section - vibrato sustain - C4 (susvib C3 v1 1.
+  Autor: Samulis
+  Enlace: https://freesound.org/s/372818/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Solo Contrabass - non-vibrato sustain - D2 (BKCtbss SusNV D1 v3 rr1.
+  Autor: Samulis
+  Enlace: https://freesound.org/s/373119/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: ney-01.
+  Autor: avnonsen
+  Enlace: https://freesound.org/s/440816/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #3 Oud Motif A1.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550873/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #2 Oud Motif F#1.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550874/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #1 Oud Motif D1.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550876/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #7 Oud Motif D3.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550877/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #6 Oud Motif A2.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550878/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #5 Oud Motif F#2.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550879/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #4 Oud Motif D2.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550880/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: #8 Oud Motif F#3.
+  Autor: tarane468
+  Enlace: https://freesound.org/s/550882/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Walking Nomads - Orchestra Strings Score Cinematic Drama Sad Mood Dark Theatre Film Atmo Music Surround.
+  Autor: szegvari
+  Enlace: https://freesound.org/s/610069/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Desert Dreams - Sad Mood Drama Dark Strings Orchestra Cinematic Atmo Music Surround.
+  Autor: szegvari
+  Enlace: https://freesound.org/s/612535/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+=== EFECTOS DE SONIDO ===
+
+- Nombre: stone falls and breaks low pitch.
+  Autor: SoundCollectah
+  Enlace: https://freesound.org/s/109360/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: rock falls with cracking.
+  Autor: SoundCollectah
+  Enlace: https://freesound.org/s/157804/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Long Low Thunder 03.
+  Autor: unfa
+  Enlace: https://freesound.org/s/177477/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: door creak 3.
+  Autor: Brighella
+  Enlace: https://freesound.org/s/196149/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: blowing out candle.
+  Autor: Reitanna
+  Enlace: https://freesound.org/s/242867/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Book Pages Turning.
+  Autor: NikoMyth
+  Enlace: https://freesound.org/s/348133/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Ethnic (ethnicLowOpen hit f 1.
+  Autor: Samulis
+  Enlace: https://freesound.org/s/375300/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Man Blowing Candle Out.
+  Autor: bbrocer
+  Enlace: https://freesound.org/s/382667/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Cinematic Low Pitch Impact.
+  Autor: Jofae
+  Enlace: https://freesound.org/s/408141/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: R10-50-Footsteps On Hard Stone.
+  Autor: craigsmith
+  Enlace: https://freesound.org/s/480636/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Quill and Parchment.
+  Autor: Nickh69
+  Enlace: https://freesound.org/s/507864/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Rain sustained.
+  Autor: letaidye
+  Enlace: https://freesound.org/s/530156/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Wooden Wick Candle Crackle 1.
+  Autor: deadrobotmusic
+  Enlace: https://freesound.org/s/622854/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+- Nombre: Rope - leash - slide - tie - swoosh - movement - handle.
+  Autor: ValentinPetiteau
+  Enlace: https://freesound.org/s/624488/
+  Licencia: Creative Commons 0 (CC0 1.0), uso comercial permitido, sin atribución obligatoria
+
+=== TEXTURAS 3D (ambientCG, licencia CC0 1.0) ===
+
+- Rock030: https://ambientcg.com/view?id=Rock030
+- Rock058: https://ambientcg.com/view?id=Rock058
+- Ground054: https://ambientcg.com/view?id=Ground054
+- PavingStones138: https://ambientcg.com/view?id=PavingStones138
+- Planks037A: https://ambientcg.com/view?id=Planks037A
+- Wood066: https://ambientcg.com/view?id=Wood066
+- Leather026: https://ambientcg.com/view?id=Leather026
+- Fabric066: https://ambientcg.com/view?id=Fabric066
+- Fabric030: https://ambientcg.com/view?id=Fabric030
+- Rope001: https://ambientcg.com/view?id=Rope001
+- Paper001: https://ambientcg.com/view?id=Paper001
+- Paper003: https://ambientcg.com/view?id=Paper003
+
+=== TIPOGRAFÍAS (SIL Open Font License 1.1) ===
+
+- Montserrat: https://fonts.google.com/specimen/Montserrat
+- Cinzel: https://fonts.google.com/specimen/Cinzel
+- Cardo: https://fonts.google.com/specimen/Cardo
