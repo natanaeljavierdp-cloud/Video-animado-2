@@ -27,7 +27,7 @@ def room(e,win=True,curt=True,seed=0,bed=True):
     P.append(tube([[.7,2.55,1.95],[2,2.55,1.95]],.022,8)[:3]);e.obj('bars',*join(P),wd,'BG')
     if bed:
         rg=e.mat('rug',T(e,'rug','Fabric030',(.75,.40,.28),1.5,.8,size=384),bump=.002,wrap=.2);uu,vv=uvgrid(120,60);e.obj('rug',np.stack([-1.35+2.7*uu,-.55+1.25*vv,.035+.012*nz(uu*2,vv,1.5,3)+.05*np.exp(-((vv-.97)/.05)**2)*(.5+nz(uu*3,vv,1))],-1).reshape(-1,3),grid(120,60),np.stack([uu*3,vv*1.4],-1).reshape(-1,2),rg)
-        cushion(e,(-1.17,.27,.09),(.40,.60,.17),e.mat('cush',T(e,'cu','Fabric030',(.95,.75,.5),1.3,.8,size=400),bump=.002,wrap=.3))
+        cushion(e,(-1.20,.50,.07),(.22,.20,.12),e.mat('cush',T(e,'cu','Fabric030',(.95,.75,.5),1.3,.8,size=400),bump=.002,wrap=.3))
 SLEEP={'upperleg01.L':(-26,0,0),'lowerleg01.L':(48,0,0),'upperleg01.R':(-40,9,0),'lowerleg01.R':(62,0,0),'upperarm01.L':(-60,-30,0),'lowerarm01.L':(-70,0,0),'upperarm01.R':(6,-46,0),'lowerarm01.R':(-16,0,0),'spine03':(8,0,0),'neck01':(10,0,0),'head':(8,0,0)}
 RS=np.array([[0,0,-1],[0,-1,0],[-1,0,0]],float)  # lying on left side, back to camera (-y)
 def dustburst(p,t0,n=260,seed=2,I=1.,sp=1.,ln=0.,yaw=.35):
@@ -201,7 +201,7 @@ class S06(Shot):
         s.A.pose(ps,rot=R0,loc=tuple(tgt-w),blen=.55)
         for i,o in enumerate(s.bo):
             b=s.bee[i];a=t*(2.2+b[0]*2.5)+b[1]*6.28;p=s.hc+np.array([math.cos(a)*(.16+.35*b[2]),math.sin(a*1.3)*.22-.05,.12+.26*b[3]+.05*math.sin(a*2.3)]);e.xf(o,loc=p,rot=(0,.3*math.sin(a),a+1.6))
-        q=ss(15.9,17.9,t);o=lerp((1.75,-2.0,.85),(-.12,-1.35,.50),q);tg=lerp((.25,.3,.30),(.02,.2,.24),q)
+        q=ss(15.9,17.9,t);o=lerp((1.75,-2.0,.85),(-.12,-1.35,.50),q);tg=lerp((.25,.3,.60),(.02,.2,.36),q)
         if not s.sm:s.sm=1
         return dict(cam=(o,tg,.04,lerp(46,38,q)),focus=np.linalg.norm(o-s.hc),ap=.014,sky=s.sk,lights=[sun((.42,1,.22),(1.,.55,.22),3.3,sh=0,vol=.10),sun((-.3,-1,.7),(.35,.45,.85),.16)],shadows=[dict(pos=(2.1,5.,1.35),target=(0,0,.1),size=2.6,ortho=True,res=1536,bias=.02,soft=2.5,nbias=.012)],up=(.16,.15,.20),dn=(.12,.075,.04),fog=dict(d=.016,start=3,col=(.85,.40,.16)),vol=dict(d=.10,zmax=9),aura=(*GOLD,.62),expo=.95,parts=[s.dust()],near=.05,lift=.6)
     def dust(s):
@@ -226,7 +226,7 @@ class S08(Shot):
                 for q in range(26):
                     d=g.normal(size=3)*[.4,1,1]*.02;fr.append(tube(smoothpath([(0,0,0),(-sd*.03,*d[1:]*.8),(-sd*g.uniform(.05,.10),*(d[1:]*2.4))],5),np.linspace(.0035,.001,5),4)[:3])
                 a,b,c=join(fr);fo=e.obj('fr',a,b,c,s.m);s.R.append((i,sd,o,v,p,z,tl,fo,a))
-        s.du=Dust(300,(-1.6,-2.2,.3),(1.6,1.6,2.4),.0035,.7);s.rb=[dustburst((0,-1.02+.05*i,z),s.TS[i],90,seed=i+3,I=.45,sp=.45) for i,z in enumerate((1.18,.94,1.36))]
+        s.du=Dust(300,(-1.6,-2.2,.3),(1.6,1.6,2.4),.0035,.7);s.rb=[dustburst((0,-1.02+.05*i,z),s.TS[i],70,seed=i+3,I=.16,sp=.7,ln=.30,yaw=0) for i,z in enumerate((1.18,.94,1.36))]
         s.c=Curtain(e,(.10,2.25,.35),2.2,2.55,mat=e.mat('curt',T(e,'cu2','Fabric030',(.75,.62,.52),1.3,.8,size=512),wrap=.8,bump=.001))
     def cfg(s,t):
         e=s.e;s.c.upd(t)
@@ -266,7 +266,7 @@ class S10(S01):
     t0,t1=23.65,25.55
     def build(s,e):S01.build(s,e);s.land=np.array([-.62,-.92,.03]);s.th=25.12-23.65+.0;s.db=dustburst((-.62,-.92,.03),25.12,I=.7,ln=.33);s.lw=leave_wisps((-.1,.1,.35),23.2,26,n=90,I=.8,w=.85,d=.4)
     def cfg(s,t):
-        e=s.e;s.th=1.47;s.cut(t-23.65);s.c.upd(t)
+        e=s.e;s.th=1.47;s.cut(max(0.,t-23.65));s.c.upd(t)
         if not hasattr(e,'_moon'):moonmap(e)
         q=ss(23.4,25.8,t);o=lerp((-1.75,-1.35,1.15),(-1.15,-1.95,.42),q);tg=lerp((-.92,.12,.26),(-.72,-.55,.14),q);r=ss(24.5,25.1,t);f=np.linalg.norm(o-lerp((-1.0,.2,.35),s.land,r))
         return dict(cam=(o,tg,-.08+.1*q,44),focus=f,ap=.007,lights=roomlights(t,s.lp)+[point((-2.2,-1.6,1.9),MOON,.9),point((-1.1,-1.5,.55),FIRE,.20,.05),point((-.2,-.5,.6),GOLD,.16,.05)],shadows=roomsh(e,s.lp),up=(.020,.028,.05),dn=(.02,.014,.009),aura=(*GOLD,.36-.10*q),vol=dict(d=.055,zmax=7),flames=[(s.lp,.13,1)],parts=[s.du,s.db,s.lw],expo=1.35)
@@ -299,7 +299,7 @@ class S12(Shot):
             x=np.array(p[k]);x[1]+=.7*math.sin(t*47+len(k))*c*(1-d);p[k]=tuple(x)
         from mathutils import Quaternion
         q0=Matrix(RS).to_quaternion();q1=Matrix(eul((0,0,180))).to_quaternion();R=np.array(q0.slerp(q1,ss(26.2,26.75,t)).to_matrix());ft=-s.A.h.foot;zz=lerp(lerp((0,.1,.27),(0,.12,.20-(.0)),a),(0,.15,ft),b);s.A.pose(p,rot=R,loc=(0,0,0));low=s.A.body[:,2].min();z=.045-low if a>.5 else zz[2]*(1-a*2)+(.045-low)*a*2;s.A.pose(p,rot=R,loc=(zz[0],zz[1],z))
-        k=ss(26.4,28.2,t);k2=ss(28.2,30.3,t);o=lerp(lerp((-1.35,-2.35,.75),(-.75,-2.75,.80),k),(.62,-2.35,1.45),k2);tg=lerp(lerp((-.15,.1,.62),(0,.15,1.40),k),(0,.15,1.55),k2)
+        k=ss(26.4,28.2,t);k2=ss(28.2,30.3,t);o=lerp(lerp((-1.35,-2.35,.75),(-.75,-2.75,.80),k),(.62,-2.35,1.45),k2);tg=lerp(lerp((-.15,.1,1.0),(0,.15,1.40),k),(0,.15,1.55),k2)
         return dict(cam=(o,tg,.05*math.sin(t*1.2),lerp(46,44,k)),focus=np.linalg.norm(o-np.array([0,.1,1.])),ap=.012,lights=roomlights(t,s.lp,1.3)+[point((-2.2,-1.6,1.9),MOON,.5),point((-1.8,1.6,2.2),FIRE,.8*flick(t,4),.05)],shadows=roomsh(e,s.lp,(0,0,.9)),up=(.018,.026,.05),dn=(.02,.014,.009),aura=(*GOLD,.24+.22*c*(1-d)*math.exp(-max(0,t-28.6)*1.2)-.06*d),vol=dict(d=.055,zmax=7),flames=[(s.lp,.13,1),(s.fg,.15,1)],parts=[s.du,s.lw],expo=1.3)
 def cutbraids(e,A,L,mat='haircut2',layer='MAIN',z=.045,r=.024,spec=.10):
     hm=hairmat(e,mat,rim=0,spec=spec)
@@ -388,7 +388,7 @@ class Mill(Shot):
 class S16(Mill):
     t0,t1=41.85,44.4
     def cfg(s,t):
-        s.sim(t);k=ss(41.6,44.6,t);o=lerp((2.9,-3.1,1.15),(1.4,-3.3,1.75),k);tg=lerp((.62,-.45,1.02),(.88,-.65,1.22),k);return s.base(t,(o,tg,.04*math.sin(t),49),np.linalg.norm(o-s.loc-[0,0,.2]),.010)
+        s.sim(t);k=ss(41.6,44.6,t);o=lerp((2.9,-3.1,1.15),(1.4,-3.3,1.75),k);tg=np.array([s.loc[0]*.8+.05,s.loc[1]*.8+.15,lerp(1.02,1.2,k)]);return s.base(t,(o,tg,.04*math.sin(t),49),np.linalg.norm(o-s.loc-[0,0,.2]),.010)
 class S16b(Mill):
     t0,t1=44.4,46.55
     def cfg(s,t):

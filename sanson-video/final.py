@@ -9,7 +9,7 @@ def fb(h,w,n0,oc,seed):
     r=np.random.default_rng(seed);o=np.zeros((h,w),f32);a=1
     for k in range(oc):o+=cv2.resize(r.random((n0*2**k*2+2,n0*2**k+2)).astype(f32),(w,h),interpolation=cv2.INTER_CUBIC)*a;a*=.55
     return (o-o.min())/(o.max()-o.min())
-NO=fb(H*2,W,3,6,1);YY,XX=np.mgrid[0:H,0:W].astype(f32)
+NO=fb(H*2,W,3,6,1);_r=(1-np.abs(np.linspace(-1,1,2*H,dtype=f32)))[:,None];_r=_r*_r*(3-2*_r);NO=NO*_r+np.roll(NO,H,0)*(1-_r);NO=(NO-NO.min())/(NO.max()-NO.min());YY,XX=np.mgrid[0:H,0:W].astype(f32)
 def tex(n,s=1.):
     a=cv2.imread(f'{R}tex/{n}/{n}_2K-JPG_Color.jpg').astype(f32)/255;return cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA) if s==1 else a
 PAP=np.clip(tex('Paper001')*np.array([.70,.86,.97],f32),0,1);PAP=PAP/PAP.mean()*.74;CL=tex('Fabric030');CL=CL/CL.mean()
@@ -77,7 +77,7 @@ def drawgrp(q,n):
     key=(id(q),n)
     if key in _c:return _c[key]
     S=2;big=q['big'];fs=150 if big else 96
-    ws=[w[0] for w in q['w']];ws=[w.upper() for w in ws] if big else ws;lines=[]
+    ws=[w[0] for w in q['w']];ws=['¿'*(i==0)+w.upper() for i,w in enumerate(ws)] if big else ws;lines=[]
     while True:
         F=ImageFont.truetype(FN,fs*S);sp=F.getlength(' ');lines=[[]];x=0
         for i,w in enumerate(ws):

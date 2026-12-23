@@ -195,7 +195,7 @@ class Figure:
                         P.append(p)
                     P=np.array(P)
                     if len(s.br)>1:
-                        w=np.linspace(0,1,len(P))[:,None];P=P+np.array([(b['k']-3)*.012,0,0])*w
+                        w=np.linspace(0,1,len(P))[:,None];P=P+np.array([(b['k']-3)*(.055 if floor is not None else .012),(-.02*abs(b['k']-3) if floor is not None else 0),0])*w**.6
                 (v,f,u),(tv,tf,tu)=braid(P,.0165,seg=84,sides=7,seed=b['k']);bm.append((v,f,u));tm.append((tv,tf,tu))
             v,f,u=join(bm);tv,tf,tu=join(tm);v=v*sc+loc;tv=tv*sc+loc
             if not hasattr(s,'bo'):

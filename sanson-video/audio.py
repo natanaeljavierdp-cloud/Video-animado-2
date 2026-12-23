@@ -96,7 +96,7 @@ E=[(whoosh(1.75,300,1100,.8),.15,-4),(thud(85,.5),1.92,1),(page(.35),1.94,-10),(
  (page(1.0),14.75,-1),(whoosh(1.1,200,700),15.,-5),(bees(2.),15.95,0),(page(),17.55,-1),(shimmer(1.),17.95,-9),(whoosh(.5,300,900),18.75,-5)]
 for q in(19.35,20.0,20.62):E+=[(snap(),q-.10,2),(cloth(.6),q+.05,-8)]
 E+=[(cloth(.9),20.8,-3),(crackle(2.4),21.2,-7),(whoosh(1.4,300,1000,.8),23.7,-5),(thud(85,.5),25.12,1),(page(),25.35,-3),(cloth(1.2),26.3,-3),(cloth(.8),28.0,-6),
- (shimmer(2.8,False),31.0,-8),(whoosh(1.8,700,180,.3),32.6,-6),(page(),34.2,-1),(boom(),37.95,3),(whoosh(1.4,250,800,.5),39.8,-7),(mill(5.4),41.4,1),(whoosh(.8,200,600),46.2,-5),(shimmer(2.6),49.0,-7),(page(.7),50.45,-1),(crackle(7),51,-7)]
+ (shimmer(2.8,False),31.0,-8),(whoosh(1.8,700,180,.3),32.6,-6),(page(),34.2,-1),(boom(),38.12,3),(whoosh(1.4,250,800,.5),39.8,-7),(mill(5.4),41.4,1),(whoosh(.8,200,600),46.2,-5),(shimmer(2.6),49.0,-7),(page(.7),50.45,-1),(crackle(7),51,-7)]
 u=T_(1.5);E+=[(mill(1.5)*np.exp(-u*1.2),50.7,-3)]
 u=T_(.62);E+=[(bp(noise(.62),250,3800)*np.sin(np.pi*np.minimum(u/.62,1))**1.3,58.50,1),(bp(noise(.35),1200,6000)*np.exp(-T_(.35)*16),58.95,-5),(page(.7),4.5 and 60.75,-9)]
 for q in np.arange(41.7,46.5,.55):E.append((clink(),q+g.uniform(-.06,.06),-7+g.uniform(-3,1)))
@@ -104,6 +104,11 @@ for i,(x,at,l) in enumerate(E):add(FX,nrm(x,l),at,1.,0 if i%2==0 else g.uniform(
 FX=rev(FX,.16)
 B=mus+FX;c=.875;need=np.min(np.clip((c-np.abs(V))/(np.abs(B)+1e-9),0,1),1)  # only music+effects give way; the voice is never touched
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
-gn=uniform_filter1d(minimum_filter1d(need,961),481);B*=gn[:,None];mix=V+B;I0,P0=lufs(mix);d=min(0,-.8-P0);mix*=db(d);print('nan',np.isnan(mix).sum(),'min bus gain',round(float(gn.min()),2))
+gn=uniform_filter1d(minimum_filter1d(need,961),481);B*=gn[:,None];
+import json
+wg=np.ones(N);r_=lambda x:np.sqrt((x**2).mean())+1e-9
+for a_,b_,_w in json.load(open('/home/user/w/words.json')):
+    i,j=int(a_*SR),int(b_*SR);wg[i:j]=np.minimum(wg[i:j],r_(V[i:j].mean(1))/r_(B[i:j].mean(1))*db(-8))   # every word stays at least 8 dB above music+effects
+wg=uniform_filter1d(minimum_filter1d(wg,2881),2881);B*=wg[:,None];mix=V+B;I0,P0=lufs(mix);d=min(0,-.8-P0);mix*=db(d);print('nan',np.isnan(mix).sum(),'min bus gain',round(float(gn.min()),2))
 print('voice',VL,'music(0-34 ducked)',lufs(mus[:34*SR])[0],'music 34.5-38.4',lufs(mus[int(34.5*SR):int(38.4*SR)])[0],'music 46.6-54',lufs(mus[int(46.6*SR):54*SR])[0],'fx',lufs(FX),'mix',lufs(mix),'trim',d)
-sf.write('/home/user/w/mix.wav',mix,SR,subtype='PCM_24');sf.write('/home/user/w/stem_mus.wav',mus,SR);sf.write('/home/user/w/stem_fx.wav',FX,SR)
+sf.write('/home/user/w/mix.wav',mix,SR,subtype='PCM_24');sf.write('/home/user/w/stem_mus.wav',B-FX*0,SR);sf.write('/home/user/w/stem_fx.wav',B*0,SR)
