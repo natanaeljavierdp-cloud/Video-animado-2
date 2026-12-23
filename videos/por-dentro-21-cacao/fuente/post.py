@@ -63,21 +63,21 @@ def subs(im,t):
             if g[0][1]<a: t1=min(t1,a)
         if t0<=t<t1:
             s=84
-            while sum(wd(w[0],s) for w in g)+wd(' ',s)*(len(g)-1)>880: s-=2
+            while sum(wd(w[0].upper(),s) for w in g)+wd(' ',s)*(len(g)-1)>880: s-=2
             now=[k for k,w in enumerate(g) if t>=w[1]-.04]; parts=[]
             for k,w in enumerate(g): c=YEL if re.sub(r'[^\wáéíóúñ.]','',w[0].lower()).strip('.') in KEY else WHT; parts.append((w[0].upper(),c if k in now else None))
             put(im,line(parts,s,9),W/2,250,pop(t-t0) if len(now)==1 else 1+.05*max(0,1-(t-g[now[-1]][1])/.12)); return
 LAB=[('D','sem',[('SEMILLAS',YEL)],14.45,17.3,(.70,.71)),('D','pul',[('PULPA',YEL)],15.88,17.3,(.24,.27)),
  ('F','fer',[('FERMENTAR',YEL)],21.7,22.62,(.5,.77)),('F','sec',[('SECAR',YEL)],22.86,23.45,(.5,.74)),('F','tos',[('TOSTAR',YEL)],23.68,24.42,(.62,.30)),
  ('H','san',[('SÁNCHEZ:',YEL),('SIN|FERMENTAR',WHT)],27.1,29.0,(.40,.77)),('H','his',[('HISPANIOLA:',YEL),('|FERMENTADO',WHT)],29.3,31.6,(.42,.79)),
- ('G2','org',[('ORGÁNICO',YEL)],33.9,35.4,(.5,.80)),('J','nac',[('CACAO',WHT),('NACIONAL',YEL)],37.6,39.15,(.5,.80)),('J','flo',[('AROMA A',WHT),('FLORES',YEL)],39.2,40.3,(.36,.80)),
- ('K','chu',[('CHUAO',YEL)],41.9,43.35,(.5,.24)),('K','mar',[('SE LLEGA',WHT),('POR MAR',YEL)],42.9,43.75,(.5,.76)),('K','sol',[('SECADO',WHT),('AL SOL',YEL)],44.75,46.7,(.5,.835))]
+ ('G2','org',[('ORGÁNICO',YEL)],33.9,35.4,(.5,.80)),('J','nac',[('CACAO',WHT),('NACIONAL',YEL)],37.6,39.15,(.5,.80)),('J','flo',[('AROMA A',WHT),('FLORES',YEL)],39.2,40.3,(.30,.31)),
+ ('K','chu',[('CHUAO',YEL)],41.9,42.9,(.5,.24)),('K','mar',[('SE LLEGA',WHT),('POR MAR',YEL)],42.45,43.6,(.5,.72)),('K','sol',[('SECADO',WHT),('AL SOL',YEL)],44.75,46.7,(.5,.835))]
 def labels(im,t,n):
     for sh,a,parts,t0,t1,(lx,ly) in LAB:
         if not(t0<=t<t1): continue
         d=an(sh).get(str(round(t*FPS)),{}).get(a); 
         if not d: continue
-        x,y,z=d; u=t-t0; al=ease(u/.15)*ease((t1-t)/.12); rows=[[]]
+        x,y,z=d; x-=95*(a=='org'); y=min(y,1640) if a!='sol' else min(y,1530); x=min(x,900) if a=='sol' else x; u=t-t0; al=ease(u/.15)*ease((t1-t)/.12); rows=[[]]
         for txt,c in parts:
             for q,seg in enumerate(txt.split('|')):
                 if q: rows.append([])
@@ -111,8 +111,8 @@ def titles(im,t):
             for q,(nm,c0) in enumerate(((('REPÚBLICA','DOMINICANA'),52.7),(('ECUADOR',),53.66),(('VENEZUELA',),54.6))):
                 bl,br,tl,tr=f[q]; w=abs(br[0]-bl[0]); cx=(bl[0]+br[0])/2; y=max(bl[1],br[1]); k=w/330; 
                 if w<60 or not(-300<cx<W+300): continue
-                k=min(k,1.9); al=ease((t-c0)/.2)*a if t<55.3 else a; yy=y+44*k
-                for r in nm: put(im,line([(r,WHT)],84,11),cx,yy,.50*k*pop(max(0,t-c0) if t<55 else 1),al); yy+=48*k
+                k=min(k,1.9); hw=(142 if q==0 else 104)*k+26; lx=cx+float(np.clip(hw-cx,0,90))-float(np.clip(cx-(W-hw),0,90)); al=ease((t-c0)/.2)*a if t<55.3 else a; yy=y+44*k
+                for r in nm: put(im,line([(r,WHT)],84,11),lx,yy,.50*k*pop(max(0,t-c0) if t<55 else 1),al); yy+=48*k
                 yy=y+(44+48*2+8)*k; b=int(27*k); ov=im.copy(); p=(int(cx-b),int(yy-b)),(int(cx+b),int(yy+b))
                 cv2.rectangle(ov,*p,(0,0,0),int(12*k)+2,cv2.LINE_AA); cv2.rectangle(ov,*p,WHT,int(5*k)+1,cv2.LINE_AA); im[:]=im*(1-al)+ov*al
     if t>=57.0:
@@ -132,7 +132,7 @@ def fb(s):
     o=0
     for k in range(5): o=o+cv2.resize(rg.random((4*2**k+3,3*2**k+3)).astype(np.float32),(W*2,H),interpolation=cv2.INTER_CUBIC)*.55**k
     return (o-o.min())/(o.max()-o.min())
-FOG=fb(0); LF=[]
+FOG=cv2.GaussianBlur(fb(0),(0,0),28); LF=[]
 A_=cv2.imread('gen/leaf_dark.png',-1).astype(np.float32)
 for k in range(6):
     q=A_[(k//4)*512:(k//4+1)*512,(k%4)*256:(k%4+1)*256].copy(); q[...,3]=cv2.GaussianBlur(q[...,3],(0,0),2); q=cv2.resize(q,(1000,1900)); q=cv2.copyMakeBorder(q,120,120,120,120,cv2.BORDER_CONSTANT); M=cv2.getRotationMatrix2D((620,1070),[-70,-110,-55,-95,-125,-80][k],1.05); M[:,2]+=[530-0,80]; q=cv2.warpAffine(q,M,(2300,2300)); q[...,:3]=q[...,2::-1]*.55; q[...,3:]*=1; q[...,3]=cv2.GaussianBlur(q[...,3],(0,0),16); LF.append(q)
@@ -140,7 +140,7 @@ def trans(kind,a,b,p):
     s=ease(p)
     if kind=='zoom': return zoomb(a,1+1.5*p**2,.35*p)*(1-s)+zoomb(b,1.30-.30*ease(p),.22*(1-p))*s
     if kind=='fog':
-        x=int(W*.6*p); f=FOG[:,x:x+W]; al=np.clip(np.sin(np.pi*p)*1.5*(.45+.9*f),0,.96)[...,None]; o=a*(1-s)+b*s; return o*(1-al)+np.array([214,206,184],np.float32)*(.82+.25*f[...,None])*al
+        x=int(W*.6*p); f=FOG[:,x:x+W]; al=np.clip(np.sin(np.pi*p)*1.15*(.42+.6*f),0,.80); al=(1-(1-al)*(1-.93*np.exp(-((p-.5)/.17)**2)))[...,None]; s=ease((p-.38)/.24); o=a*(1-s)+b*s; return o*(1-al)+np.array([214,206,184],np.float32)*(.82+.25*f[...,None])*al
     if kind=='leaf':
         s=ease((p-.3)/.4); o=a*(1-s)+b*s
         for k,q in enumerate(LF): put(o,q,-1150+(p*1.0)*3300+(k-2.5)*170*(1 if k%2 else -1)*.8,H*(.02+.19*k),1)

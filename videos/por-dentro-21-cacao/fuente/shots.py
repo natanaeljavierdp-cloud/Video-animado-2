@@ -68,7 +68,7 @@ class C(Shot): # tres banderas a contraluz
         for i in range(8): x=g.uniform(-9,9); cacaotree(W,(x,g.uniform(7,14),hf(x,9)),i,3.2)
         m=W.me('gr',*join([xf(leaf(g.uniform(.3,.7),.03,g.uniform(.3,1.1),0,False,4,2),(g.normal()*.35,g.normal()*.35,0),(g.uniform(0,.5),0,g.random()*6.3)) for i in range(60)]),W.mat('palm','leaf'))
         for i in range(230): x,y=g.uniform(-8,8),g.uniform(-9,6); W.ob(m,'bg',(x,y,hf(x,y)),(0,0,g.random()*6),g.uniform(.7,1.5))
-        s.F=flags3(W); fgleaves(W,[((-3.6,-7.6,3.2),(0,0,0),1.),((1.9,-11.,2.2),(0,0,2),1.2),((-2.3,-13.3,2.9),(0,.3,3),1.)]); s.L=(.12,.9,.30)
+        s.F=flags3(W); fgleaves(W,[((-4.6,-7.4,1.55),(0,0,0),.7),((1.9,-11.,2.2),(0,0,2),1.2),((-2.3,-13.3,2.9),(0,.3,3),1.)]); s.L=(.12,.9,.30)
     def up(s,t):
         W=s.W; u=t-8.72; c=path([(-.3,(-5.4,-7.2,2.6)),(.8,(-3.3,-10.5,3.0)),(1.7,(.8,-14.2,3.2)),(3.1,(3.8,-17.2,3.6))],u); g=path([(-.3,(-3.0,0,4.4)),(.8,(-.9,0,4.4)),(1.7,(.1,0,4.3)),(3.1,(0,0,4.3))],u); W.look(c,g,30,0,t)
         for f in s.F: f.upd(t,1,1.25)
