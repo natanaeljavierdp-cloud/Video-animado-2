@@ -1,0 +1,25 @@
+LICENCIAS — "¿Quién hace el mejor café?"
+
+MÚSICA (ya grabada, uso comercial permitido, instrumental)
+Nombre:   Del Rio Bravo
+Autor:    Kevin MacLeod (incompetech.com)
+Enlace:   https://incompetech.filmmusic.io/song/5706-del-rio-bravo/
+Licencia: Creative Commons Atribución 4.0 (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+
+OBLIGATORIO: esta licencia permite el uso comercial, pero pide dar crédito.
+Copia esta línea en la descripción de la publicación:
+
+  Música: "Del Rio Bravo" de Kevin MacLeod (incompetech.com). Licencia CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  (Se recortó, se mezcló con la voz y se le añadió percusión y marimba.)
+
+PERCUSIÓN Y MARIMBA AÑADIDAS (introducción y toques por país)
+Programadas para este video con el banco de sonidos FluidR3 GM, de Frank Wen (licencia MIT).
+
+EFECTOS DE SONIDO
+Creados por síntesis para este video (pájaros, viento, agua, tela, granos, tostadora, crujido, golpe). Sin derechos de terceros.
+
+TEXTURAS 3D
+ambientCG (https://ambientcg.com), dominio público CC0: Concrete031, Concrete036, Concrete044D, Fabric036, Ground037, Ground067, LeafSet022, Metal021, Metal022, Metal025, Metal053B, Metal063, Planks037A
+
+LETRA
+Montserrat Black, licencia SIL Open Font License 1.1.
