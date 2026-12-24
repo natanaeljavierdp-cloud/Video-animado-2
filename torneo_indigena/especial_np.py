@@ -70,7 +70,7 @@ def textos(s,im,t,n,a,b):
         if t>50.5: d=t-50.5; pon(im,etiqueta('Ejemplo',46,(255,255,255),(30,16,8,215),st=0,pad=26),540,292,aparece(d,.2),min(1,d*8)); pon(im,etiqueta('LA VOTACIÓN AÚN NO EMPIEZA',28,(255,232,170),st=5),540,356,1.,min(1,max(d-.15,0)*6))
     if n=='final':
         d=t-59.10; e=float(1-sm(t,G.T_LOGO-.05,G.T_LOGO+.2))
-        if d>0: q=oro(('¿QUÉ PUEBLO','GANA?'),'anton',212,.94,stroke=12,extr=11); pon(im,brillo(q,((d-.3)%2.2)/.8),540,385,(1+.9*(1-min(d/.15,1))**2)*(1+.004*d),min(1,d*12)*e)
+        if d>0: q=oro(('¿QUÉ PUEBLO','GANA?'),'anton',180,.94,stroke=12,extr=11); pon(im,brillo(q,((d-.3)%2.2)/.8),540,360,(1+.9*(1-min(d/.15,1))**2)*(1+.004*d),min(1,d*12)*e)
         d=t-G.T_LOGO
         if d>0:
             im*=F(1-sm(d,.0,.5)); 
