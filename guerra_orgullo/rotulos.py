@@ -106,7 +106,7 @@ def dibuja(im,t,st):
                 d=t-a-dl
                 if d>0: pon(im,brillo(q,(d-.5)/.9),540,y,(1.3-.3*G.outc(d/.42))+.018*d,min(1,d*5)*e)
     if t>G.TQ+.05:
-        for q,y,dl in zip(pregunta(),(1440,1555,1670),(0,.22,.40)):
+        for q,y,dl in zip(pregunta(),(1440,1555,1670),(0,0,0)):
             d=t-G.TQ-.05-dl
             if d>0: pon(im,brillo(q,((d-1.2)%2.4)/.8),540,y,.7+.3*G.back(d/.28) if d<.28 else 1.,min(1,d*6))
     return im

@@ -51,7 +51,7 @@ def isla_st(c,t):
     """posicion y giro de la isla, o None"""
     t0=(TN7-1.05) if c=='do' else (TN8-1.05); sg=1 if c=='do' else -1
     if t<t0-.05: return None
-    k=outc((t-t0)/1.5); r=29.5-(29.5-15.6)*k; adv=sm5(t,T9+.45,T9+2.75); r=r+(3.0-r)*adv; z=2.6+.12*sin(t*1.7)
+    k=outc((t-t0)/1.5); r=29.5-(29.5-15.6)*k; adv=sm5(t,T9+.05,T9+1.95); r=r+(3.0-r)*adv; z=2.6+.12*sin(t*1.7)
     # giro: 0 = mirando al centro; al final gira hacia la camara del duelo
     face=degrees(atan2(-UX[1]*sg,-UX[0]*sg)); tgt=degrees(atan2(UN[1],UN[0])); fin=tgt-(-sg)*16*1.0
     d=(fin-face+180)%360-180; a=face+d*adv
