@@ -9,11 +9,11 @@ class Especial(Escena):
     def duelo_monta(s):
         s.limpia(); LU.mats2(); K.foto_mat('duelo_s','Ground037','#3a3430'); f=lambda X,Y:.05*(K.ruido(X,Y,7,2)-.5)+3.*sm(np.hypot(X,Y),14,60)*K.ruido(X,Y,30,4)
         K.terreno('duelo',f,lambda X,Y,H,sl,S,i:K.mez(S('Ground037',2.4,1,.9,'#5a5048'),S('Rock035',3,1,.9,'#58524c'),sm(K.ruido(X,Y,5,3),.4,.62)),24,130,500,(2048,1024,512),(120,100,80))
-        s.a=GR.Guerrero('vikingo').pose(-9,(-.88,0),90,mira=0.); s.b=GR.Guerrero('samurai').pose(-9,(.88,0),-90,mira=0.); s.act='duelo'
+        s.a=GR.Guerrero('vikingo').pose(-9,(-.70,.05),74,mira=0.); s.b=GR.Guerrero('samurai').pose(-9,(.66,0),-72,mira=0.); s.act='duelo'
     def duelo(s,t,fn):
         if s.act!='duelo': s.duelo_monta()
         s.a.update(t); s.b.update(t+1.3); p,tg,fv,ro=G.CAM['duelo'](t); M=mirada(p,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2)
-        fl=1+.10*sin(t*11)+.06*sin(t*19.3); luces(M,(.55,.75,.42),(1.9*fl,.95*fl,.36*fl),(.030,.034,.046),(.05,.065,.10),((-.62,.70,.40),(.42,.66,1.25),(.3,.4,.7),.0),(.03,.018,.01)); im,z=shot(fn+'.exr'); np.savez(fn+'.npz',cam=M,fov=fv,t=t); return im,z
+        fl=1+.10*sin(t*11)+.06*sin(t*19.3); luces(M,(.55,.75,.42),(2.1*fl,1.0*fl,.36*fl),(.012,.014,.022),(.02,.028,.05),((-.62,.70,.40),(.42,.66,1.25),(.3,.4,.7),.0),(.03,.018,.01)); im,z=shot(fn+'.exr'); np.savez(fn+'.npz',cam=M,fov=fv,t=t); return im,z
     # ---- plaza
     def plaza(s,n):
         s.limpia(); LU.mats2(); L=s.L=LU.plaza(n=='final'); s.anim=[]; s.gs=[]; s.ej=[]; s.act=n
@@ -36,7 +36,7 @@ class Especial(Escena):
         M=mirada(pos,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); luces(M,d,amb['sc'],amb['amb'],amb['cielo'],rim=(G.dirs(amb['relaz'],22),amb['rel'],(.05,.05,.05),.25),gnd=amb['suelo']); im,z=shot(fn+'.exr'); np.savez(fn+'.npz',cam=M,fov=fv,sM=q['M'],sR=q['R'],sz=q['z'].astype(np.float16),t=t,lo=np.array([-5.8,-.7,0]),hi=np.array([5.8,.7,2.6]) if n=='fila' else np.array([3.4,3.,3.6]),pos=np.array([0,0,0.])); return im,z
     # ---- America: esfera con relieve
     def america_monta(s):
-        s.limpia(); s.act='america'; H=alturas(); n=1500; la=np.linspace(37,-58,n); lo=np.linspace(-125,-30,n); LO,LA=np.meshgrid(lo,la); h=cv2.resize(H,(n,n),interpolation=cv2.INTER_AREA); r=100+h*.95; a,b=np.radians(LA),np.radians(LO+77); V=np.stack([r*np.cos(a)*np.sin(b),-r*np.cos(a)*np.cos(b),r*np.sin(a)],-1).reshape(-1,3); ix=np.arange(n*n).reshape(n,n); f=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4); defmat('tierra','#808080'); mkobj('america',V,f,np.zeros((n*n,2)),np.zeros(len(f),int),np.ones(len(f),bool),['tierra'])
+        s.limpia(); s.act='america'; H=alturas(); n=1500; la=np.linspace(37,-58,n); lo=np.linspace(-125,-30,n); LO,LA=np.meshgrid(lo,la); h=cv2.resize(H,(n,n),interpolation=cv2.INTER_AREA); r=100+h*.50; a,b=np.radians(LA),np.radians(LO+77); V=np.stack([r*np.cos(a)*np.sin(b),-r*np.cos(a)*np.cos(b),r*np.sin(a)],-1).reshape(-1,3); ix=np.arange(n*n).reshape(n,n); f=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4); defmat('tierra','#808080'); mkobj('america',V,f,np.zeros((n*n,2)),np.zeros(len(f),int),np.ones(len(f),bool),['tierra'])
     def america(s,t,fn):
         if s.act!='america': s.america_monta()
         from america import camara as ca; M,fv=ca(t); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); o.data.clip_end=4000; o.data.clip_start=.05; luces(M); im,z=shot(fn+'.exr'); np.savez(fn+'.npz',cam=M,fov=fv,t=t); return im,z

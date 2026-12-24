@@ -9,7 +9,7 @@ def rect(X,Y,cx,cy,w,d,rot=0,b=.3):
     a=radians(rot); x=(X-cx)*cos(a)+(Y-cy)*sin(a); y=-(X-cx)*sin(a)+(Y-cy)*cos(a); return sm(np.minimum(w/2-np.abs(x),d/2-np.abs(y)),-b,b)
 def monte(X,Y,cx,cy,r,h,p=1.,rug=.25,seed=0,cr=.0):
     """montana con crestas y barrancos que bajan desde la cima"""
-    dx,dy=X-cx,Y-cy; wx=(K.suave(X,Y,r*.8,seed+5)-.5)*r*.30; wy=(K.suave(X,Y,r*.8,seed+8)-.5)*r*.30; dx,dy=dx+wx,dy+wy; d=np.hypot(dx,dy)/r; a=np.arctan2(dy,dx); q=np.clip(1-d,0,1)**p; m=np.clip(q*3,0,1)*np.clip(d*5,0,1)
+    dx,dy=X-cx,Y-cy; wx=(K.suave(X,Y,r*.8,seed+5)-.5)*r*min(.30,rug*.7); wy=(K.suave(X,Y,r*.8,seed+8)-.5)*r*min(.30,rug*.7); dx,dy=dx+wx,dy+wy; d=np.hypot(dx,dy)/r; a=np.arctan2(dy,dx); q=np.clip(1-d,0,1)**p; m=np.clip(q*3,0,1)*np.clip(d*5,0,1)
     g=np.abs(2*K.suave(np.cos(a)*r*.9,np.sin(a)*r*.9,r*.62,seed+2)-1); g=np.clip(g*2.2,0,1); o=h*q*(1+rug*.9*(K.suave(X,Y,r*.55,seed+1)-.5)*2*m)-h*(.05+.16*rug)*(1-g)*m*np.clip(1.2-d,0,1); return np.where(d<cr,np.minimum(o,h*(1-cr)**p-(cr-d)*h*.35),o) if cr else o
 class Lugar:
     def __init__(s,n): s.n=n; s.o=[]; s.m=MB(); s.v=Veg(); s.fuego=[];s.humo=[];s.vapor=[];s.anim=[];s.aves=[];s.spray=[]
@@ -184,7 +184,7 @@ def mapuche():
 def caribe():
     L=Lugar('caribe'); xs=lambda y:-3.6-.13*y+.0011*y*y+1.3*np.sin(y*.17)*sm(y,5,25)-np.where(y<0,-.006*y*y,0); wl=GU.AMB['caribe']['agua']['z']
     def h(X,Y):
-        d=X-xs(Y); rg=1.7*(ruido(X,Y,5,3)-.42)*sm(d,-12,-1)*sm(-d,-3.6,.5); z=np.where(d>0,0*d,.42*d); z=-9*(1-np.exp(np.minimum(z,0)/9))+rg*1.; z=np.where(d>0,np.minimum(0,-1.5+.55*d)*(1-sm(d,2.4,3.8)),z-1.5*sm(-d,-.01,.5)+0); z=np.where((d>0)&(d<3.8),np.maximum(z,-1.5+.42*d),z); r=np.hypot(X,Y); z=z+.10*(ruido(X,Y,6,1)-.5)*sm(r,3,8)*sm(d,3,6)+sm(d,26,120)*16*ruido(X,Y,70,2); return z+monte(X,Y,95,430,330,245,1.05,.30,3,.05)*sm(d,10,80)+monte(X,Y,300,330,260,150,1.,.35,7)*sm(d,20,90)
+        d=X-xs(Y); rg=1.7*(ruido(X,Y,5,3)-.42)*sm(d,-12,-1)*sm(-d,-3.6,.5); z=np.where(d>0,0*d,.42*d); z=-9*(1-np.exp(np.minimum(z,0)/9))+rg*1.; z=np.where(d>0,np.minimum(0,-1.5+.55*d)*(1-sm(d,2.4,3.8)),z-1.5*sm(-d,-.01,.5)+0); z=np.where((d>0)&(d<3.8),np.maximum(z,np.minimum(0,-1.5+.42*d)),z); r=np.hypot(X,Y); z=z+.10*(ruido(X,Y,6,1)-.5)*sm(r,3,8)*sm(d,3,6)+sm(d,26,120)*16*ruido(X,Y,70,2); return z+monte(X,Y,95,430,330,245,1.05,.30,3,.05)*sm(d,10,80)+monte(X,Y,300,330,260,150,1.,.35,7)*sm(d,20,90)
     pla=lambda X,Y:sm(X-xs(Y),-1.5,.6)*sm(4.6-(X-xs(Y)),0,1.6)*sm(Y,12,18)*sm(46-Y,0,8)
     L.h=h; casas=[(8.4,20,72,16,5.4),(17.5,38,40,12,5),(22,17,85,11,5)]
     def paint(X,Y,H,sl,S,i):
@@ -214,7 +214,7 @@ def muisca():
     hierba(L,ok,(-18,18,-6,46),1500,7,'ichu',.36,.42); hierba(L,ok,(-16,16,-5,30),1200,9,'pasto',.20,.38); hierba(L,lambda x,y:np.abs(rl(x,y)-39.5)<1.6,(-40,50,38,60),260,8,'ichu',1.,.7); sotobosque(L,lambda x,y:ok(x,y)&(np.abs(x)>9),(-40,40,4,80),150,6,.8,dmin=1.6); bosque(L,lambda x,y:(np.abs(x)>38)&(rl(x,y)>52),(-240,260,0,420),520,5,(6,9),3.6,1,dmin=6,palmas=0,mats=('rama_b','rama_d'))
     M=[T(x,y,L.z(x,y))@R('z',r.uniform(0,360))@S(r.uniform(.7,.95)) for x in np.arange(18,27,1.) for y in np.arange(6,18,1.)]; L.planta(maiz(1,1.8),M); L.pon(fogata(.45),4.2,13.2); L.fuego.append((4.2,13.2,L.z(4.2,13.2)+.1,.85)); L.humo.append((4.2,13.2,1.,.6)); [L.pon(olla(.24,'#a86a44','#e8d8b8'),x,y) for x,y in ((6.2,18.8),(5.8,19.3))]; rocas(L,[(-1.9,3.9),(3.4,4.6),(-3.4,9.9),(6,9)],.18,.5,'roca_m',3); L.aves=[(5,70,22,5)]; return L.fin()
 def mats2():
-    K.mats(); foto_mat('monton','Ground068','#7a5636'); foto_mat('estela','Rock035','#a39d8c'); foto_mat('olla_b','PaintedPlaster017','#8a4a2c'); defmat('oro_l','#d29a30',rough=.25); foto_mat('corteza_fr','ThatchedRoof001A','#6a5a40')
+    K.mats(); foto_mat('monton','Ground068','#7a5636'); foto_mat('estela','Plaster001','#a39d8c'); foto_mat('olla_b','PaintedPlaster017','#8a4a2c'); defmat('oro_l','#d29a30',rough=.25); foto_mat('corteza_fr','ThatchedRoof001A','#6a5a40')
     im=cv2.imread(GEN+'hoja.png',-1).astype(np.float32); im[...,:3]=np.clip(im[...,:3].mean(2,keepdims=True)*np.array([.86,1.06,1.0])*1.75,0,255); cv2.imwrite(GEN+'hoja_fr.png',im.astype(np.uint8)); defmat('hoja_fr',None,GEN+'hoja_fr.png',.7)
     for n,c in (('flor_a','#e8c020'),('flor_b','#d8d4ec')):
         s=Sello(512,512); F=hojas('Foliage001'); r=rs(3); [s.pega(F[r.randint(len(F))],(256+r.uniform(-60,60),508),r.uniform(-35,35),r.uniform(200,420),.7,1.,(1,1.2,.7)) for _ in range(14)]
@@ -224,12 +224,12 @@ def mats2():
 def plaza(gradas=False):
     L=Lugar('fila'); R_=25.
     def h(X,Y):
-        r=np.hypot(X,Y-6); nub=-26+15*(K.suave(X,Y,75,2)-.5)*2+7*(K.suave(X,Y,24,6)-.5)*2; o=np.where(r<R_,0.,np.where(r<R_+1.2,-.35,np.where(r<R_+2.4,-.7,np.maximum(nub,-.7-(r-R_-2.4)*1.1)))); 
-        for a in ((-420,900,300,190,3),(60,1250,520,300,5),(480,980,330,200,8),(-900,1500,600,310,12),(980,1600,560,280,14)): o=np.maximum(o,-60+monte(X,Y,*a[:3],a[3],1.05,.32,a[4]))
+        r=np.hypot(X,Y-6); nub=-27+13*(K.suave(X,Y,140,2)-.5)*2+3.*(K.suave(X,Y,48,6)-.5)*2; o=np.where(r<R_,0.,np.where(r<R_+1.2,-.35,np.where(r<R_+2.4,-.7,np.maximum(nub,-.7-(r-R_-2.4)*1.1)))); 
+        for a in ((-420,900,300,190,3),(60,1250,520,300,5),(480,980,330,200,8),(-900,1500,600,310,12),(980,1600,560,280,14)): o=np.maximum(o,-60+monte(X,Y,*a[:3],a[3],1.35,.30,a[4]))
         return o
     L.h=h
     def paint(X,Y,H,sl,S,i):
-        r=np.hypot(X,Y-6); a=np.arctan2(Y-6,X); im=mez(S('PavingStones138',2.6,.8,1.,'#b09a7c'),S('PavingStones128',3.,.8,1.,'#a48c6c'),sm(ruido(X,Y,9,3),.4,.6)); 
+        r=np.hypot(X,Y-6); a=np.arctan2(Y-6,X); im=mez(S('PavingStones138',2.6,.8,1.,'#b09a7c'),S('PavingStones138',2.6,.8,1.,'#94785a'),sm(ruido(X,Y,9,3),.3,.7)); 
         for q,w in ((8.,.16),(8.6,.07),(15.,.2),(24.2,.35)): im=mez(im,S('PaintedPlaster017',2,.9,1,'#7a3c26'),(np.abs(r-q)<w)*.85)
         z=(np.abs(((a/(2*pi)*48)%1)-.5)*2*1.2>(np.abs(r-11.6)/.75))&(np.abs(r-11.6)<1.2); im=mez(im,S('PaintedPlaster017',2,.9,1,'#8a4a2c'),z*.55)
         roca=mez(S('Rock035',26,.9,.9,'#7a6a5c'),S('Rock035',60,.8,.9,'#5f554e'),sm(ruido(X,Y,60,2),.4,.6)); roca=mez(roca,S('Snow006',60,.5,1.,'#fbf3ec'),sm(H+60*(ruido(X,Y,70,4)-.5),95,140)); nube=S('Snow006',90,.12,1.,'#fdf0e6'); k=sm(H,-9,2)*(r>60); far=mez(nube,roca,k); far=np.where((r<R_+30)[...,None]&(H>-14)[...,None]&(r>R_)[...,None],S('Rock035',5,.9,1,'#80684e'),far); return np.where((r<R_+2.4)[...,None],im,far)

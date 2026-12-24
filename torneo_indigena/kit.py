@@ -48,7 +48,7 @@ class Lienzo:
         if tinte: r=r/md*hexc(tinte)
         return r*(.80+.40*ruido(s.X,s.Y,m*30,5)[...,None])
 def mez(a,b,w): return a*(1-w[...,None])+b*w[...,None]
-MONV='m2'
+MONV='m3'
 def _pinta(tn,L,r,cen,h,paint,i):
     """pinta por franjas en 4 hilos"""
     from multiprocessing.pool import ThreadPool

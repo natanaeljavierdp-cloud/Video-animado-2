@@ -105,7 +105,7 @@ def etiqueta(tx,s=33,fill=(255,255,255),bg=None,st=6,pad=16):
 @lru_cache(64)
 def chapa(n,plural=None):
     """placa del contador: numero grande + GUERRERO(S)"""
-    a=oro((str(n),),'anton',104,stroke=7,extr=6); t=oro(('GUERRERO' if n==1 else 'GUERREROS',),'anton',62,stroke=6,extr=5); H=max(a.shape[0],t.shape[0]); W=a.shape[1]+t.shape[1]-170; o=np.zeros((H,W,4),F); y=int((H-a.shape[0])/2); o[y:y+a.shape[0],:a.shape[1]]=a; y=int((H-t.shape[0])/2)+4; b=np.zeros_like(o); b[y:y+t.shape[0],W-t.shape[1]:]=t; return over(o,b)
+    a=oro((str(n),),'anton',104,stroke=7,extr=6); t=oro(('GUERRERO' if n==1 else 'GUERREROS',),'anton',62,stroke=6,extr=5); H=max(a.shape[0],t.shape[0]); W=a.shape[1]+t.shape[1]-100; o=np.zeros((H,W,4),F); y=int((H-a.shape[0])/2); o[y:y+a.shape[0],:a.shape[1]]=a; y=int((H-t.shape[0])/2)+4; b=np.zeros_like(o); b[y:y+t.shape[0],W-t.shape[1]:]=t; return over(o,b)
 def aparece(d,a=.16): return .6+.4*G.back(d/a) if d<a else 1.
 def pueblo(im,n,t):
     t0,a,b=G.T0[n],G.TN[n]-.05,G.FIN[n]; e=min(1,(b-t)*12)

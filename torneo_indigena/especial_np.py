@@ -16,11 +16,12 @@ def proy(s,P):
 def cont(im,s,i,t,al=1.):
     n=1+sum(1 for k in range(24) if t>=t_ej(i,k)+.05); x,y,z=proy(s,[G.XF[i],0,2.42+(0. if t<47 else .12)]); 
     if z<1 or not -200<x<1280: return
-    sc=float(np.clip(3.9/z,.30,1.)); u=max([0]+[1-(t-t_ej(i,k)-.05)/.12 for k in range(24) if 0<=t-t_ej(i,k)-.05<.12]); big=float(sm(z,7,11)); ch=chapa(n)
-    if big<1: pon(im,ch,x,y,sc*.62*(1+.12*u),al*(1-big))
-    if big>0: pon(im,oro((str(n),),'anton',120,stroke=8,extr=6),x,y-34,.66*(1+.18*u),al*big); pon(im,etiqueta('GUERRERO' if n==1 else 'GUERREROS',44,(255,232,150),st=7),x,y+12,.42,al*big)
-    q=nombre(G.ORD[i]); xx,yy,_=proy(s,[G.XF[i],-.35,-.12 if big<.5 else -.02]); 
-    if 1: pon(im,q,xx,yy+(26 if big<.5 else 22),(sc*.40 if big<1 else 0)+big*min(.20,118/q.shape[1]*1.) if big in(0.,1.) else sc*.40*(1-big)+big*min(.20,118/q.shape[1]),al)
+    sc=float(np.clip(3.9/z,.30,1.)); u=max([0]+[1-(t-t_ej(i,k)-.05)/.12 for k in range(24) if 0<=t-t_ej(i,k)-.05<.12]); big=float(sm(z,7,11)); ch=chapa(n); esp=abs(proy(s,[G.XF[min(i+1,7)],0,1.2])[0]-proy(s,[G.XF[min(i+1,7)-1],0,1.2])[0])*.93
+    if big<1: pon(im,ch,x,y,sc*.80*(1+.12*u),al*(1-big))
+    if big>0: pon(im,oro((str(n),),'anton',120,stroke=8,extr=6),x,y-34,.66*(1+.18*u),al*big); pon(im,etiqueta('GUERRERO' if n==1 else 'GUERREROS',44,(255,232,150),st=7),x,y+12,min(.42,esp/etiqueta('GUERREROS',44,(255,232,150),st=7).shape[1]*(1 if n>1 else 1.15)),al*big)
+    q=nombre(G.ORD[i])
+    if big<.5: pon(im,q,x,y-88*sc,sc*.46,al*(1-2*big))
+    else: xx,yy,_=proy(s,[G.XF[i],-.35,-.02]); pon(im,q,xx,yy+22,min(.150,esp/q.shape[1]),al*(2*big-1))
 @lru_cache(16)
 def carta(n,on=0):
     w,h=212,300; o=np.zeros((h,w,4),F); im=Image.new('RGBA',(w*2,h*2)); d=ImageDraw.Draw(im); c=COLR[n]; rgb=tuple(int(c[i:i+2],16) for i in (1,3,5)); d.rounded_rectangle((6,6,w*2-6,h*2-6),34,fill=tuple(int(v*.38) for v in rgb)+(255,),outline=(236,186,72,255),width=9); im=premul(im.resize((w,h),Image.LANCZOS)); g=np.linspace(1.5,.55,h)[:,None,None]; im[...,:3]=np.minimum(im[...,:3]*g.astype(F),im[...,3:]); p=cv2.imread(f'/tmp/w/ret/{n}.png',-1).astype(F)/255; p=p[...,[2,1,0,3]].copy(); p[...,:3]*=p[...,3:]; k=(w-16)/p.shape[1]; p=cv2.resize(p,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); hh=min(p.shape[0],h-62); y=8; im[y+4:y+4+hh-4,8:8+p.shape[1]]=over(im[y+4:y+4+hh-4,8:8+p.shape[1]],p[:hh-4]); b=Image.new('RGBA',(w,h)); d=ImageDraw.Draw(b); d.rounded_rectangle((5,h-58,w-5,h-5),14,fill=(28,14,6,235)); im=over(im,premul(b)); f=nombre(n); k=min(180/f.shape[1],62/f.shape[0]*1.5); pon3(im,f,w/2,h-31,k); return im
