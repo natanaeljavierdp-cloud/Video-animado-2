@@ -101,7 +101,7 @@ def lanza(L=2.05,kind='obs',c='macl',deco=None):
         h=.24; P=[(0,-.0),(.034,.05),(.042,.09),(.026,.17),(0,h),(-.026,.17),(-.042,.09),(-.034,.05)]
         for sg in (1,-1): v=np.r_[[[0,.012*sg,.09+L]],[[x,0,y+L] for x,y in P]]; i=np.arange(8); f=np.c_[np.zeros(8,int),1+i,1+(i+1)%8,np.full(8,-1)]; m.add(v,f if sg>0 else f[:,[0,2,1,3]],'obs',smooth=False)
         m.tube(np.c_[0*z[:2],0*z[:2],[L-.05,L+.03]],.02,'#c9b184',10)
-    elif kind=='palo': m.tube(np.c_[[0,0],[0,0],[L,L+.22]],[.0155,.002],'hueso',10); m.tube(np.c_[[0,0],[0,0],[L-.05,L+.02]],.02,'#9a7a4a',10)
+    elif kind=='palo': m.tube(np.c_[[0,0],[0,0],[L,L+.22]],[.0155,.002],'#4a2f1c',10); m.tube(np.c_[[0,0],[0,0],[L-.05,L+.02]],.02,'#9a7a4a',10)
     if deco:
         for i in range(14): a=i/14*2*pi; pluma(m,(cos(a)*.016,sin(a)*.016,L-.07),(cos(a)*.35,sin(a)*.35,-1),(cos(a),sin(a),.3),.17,.035,deco[i%len(deco)],-.1)
     return m
@@ -118,7 +118,7 @@ def arco(L=1.55,c='maco'):
 def flechas(n=4,L=1.15):
     m=MB()
     for i in range(n):
-        x,y=.012*cos(i*2.4),.012*sin(i*2.4); e=.02*np.array([cos(i*2),sin(i*2)]); m.tube([(x,y,0),(x+e[0],y+e[1],L)],.0048,'#c8a868',6); m.tube([(x+e[0],y+e[1],L),(x+e[0],y+e[1],L+.10)],[.007,.001],'hueso',6)
+        x,y=.012*cos(i*2.4),.012*sin(i*2.4); e=.02*np.array([cos(i*2),sin(i*2)]); m.tube([(x,y,0),(x+e[0],y+e[1],L)],.0048,'#c8a868',6); m.tube([(x+e[0],y+e[1],L),(x+e[0],y+e[1],L+.10)],[.007,.001],'#4a2f1c',6)
         for k in range(3): a=k*2.09; pluma(m,(x,y,.17),(0,0,-1),(sin(a),cos(a),0),.13,.03,('pl_roja','pl_neg')[i%2],0)
     return m
 for n_,a_ in dict(pl_roja='#c22a1c',pl_neg='#241c1a',pl_verde='#157a4c',pl_quet='#0f8a6a',pl_azul='#1f5fb0',pl_blanca='#efe8d8',pl_cafe='#6a4526',pl_ama='#e0a51e').items(): pluma_tex(n_,a_,'#e8dcc0' if n_ not in('pl_blanca',) else '#b8a888',tip={'pl_blanca':'#3a2a20','pl_cafe':'#efe4cc'}.get(n_))
