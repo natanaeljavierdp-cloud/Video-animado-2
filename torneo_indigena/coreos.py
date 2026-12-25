@@ -137,7 +137,7 @@ def arma(g,n,t0,org=(0,0),z=0.,sem=0,co=None):
     for i,a in enumerate(g.armas):
         if n=='guarani': continue
         if i==0: a.fn=asta(co)
-        elif n in('azteca','maya','inca','muisca'): a.fn=rodela()
+        elif n in('azteca','maya','inca','muisca'): a.fn=rodela(.155 if n=='maya' else .125)
     if n=='caribe':   # arco cruzado a la espalda, sujeto con cordon
         def esp(per,t): Rs,X=per.Rb['spine_03'],per.X['spine_03']; H=per.B.head['spine_03']; d=nz(Rs@np.array([-.62,.10,.78])); c=X+Rs@(np.array([0,.205,1.26])-H); m=GR.eje(c,d,Rs@np.array([0,1.,0])); m[:3,3]-=d*.85; return m
         g.armas[1].fn=esp

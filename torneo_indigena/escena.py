@@ -1,5 +1,5 @@
 """Monta cada tierra con su guerrero y sus vecinos, mapas de sombra y render por fotograma"""
-from rend import *; import guion as G, guerreros as GR, lugares as LU, kit as K
+from rend import *; import guion as G, guerreros as GR, lugares as LU, kit as K, coreos as CO
 from geo import *; from mathutils import Matrix
 import numpy as np, sys, json, time, cv2
 from geo_np import mirada
@@ -39,7 +39,7 @@ class Sombra:
     def __init__(s,d,c,R_,n=3072,name='s'):
         s.d=nz(d); s.c=np.asarray(c,float); s.R=R_; s.n=n; s.H=max(R_*3,240); s.M=look(s.c+s.d*s.H,s.d); s.name=name
     def render(s,fn):
-        sc=bpy.context.scene; r=sc.render; old=(r.resolution_x,r.resolution_y,sc.display.render_aa); o=sc.camera; mw=o.matrix_world.copy(); o.data.type='ORTHO'; o.data.ortho_scale=2*s.R; o.matrix_world=Matrix(s.M.tolist()); r.resolution_x=r.resolution_y=s.n; sc.display.render_aa='OFF'; _,z=shot('/dev/shm/som.exr'); o.data.type='PERSP'; o.matrix_world=mw; r.resolution_x,r.resolution_y,sc.display.render_aa=old; np.savez(fn,z=np.minimum(z,s.H*3).astype(np.float32),M=s.M,R=s.R)
+        sc=bpy.context.scene; r=sc.render; old=(r.resolution_x,r.resolution_y,sc.display.render_aa); o=sc.camera; mw=o.matrix_world.copy(); o.data.type='ORTHO'; o.data.ortho_scale=2*s.R; o.matrix_world=Matrix(s.M.tolist()); r.resolution_x=r.resolution_y=s.n; sc.display.render_aa='OFF'; _,z=shot(f'/dev/shm/som{os.getpid()}.exr'); o.data.type='PERSP'; o.matrix_world=mw; r.resolution_x,r.resolution_y,sc.display.render_aa=old; np.savez(fn,z=np.minimum(z,s.H*3).astype(np.float32),M=s.M,R=s.R)
 def sombra_figura(V,d,c,R_=2.6,n=420):
     """sombra propia del guerrero, por salpicado de vertices"""
     M=look(np.asarray(c,float)+nz(d)*20,d); q=(V-M[:3,3])@M[:3,:3]; x=((q[:,0]/R_*.5+.5)*n).astype(int); y=((.5-q[:,1]/R_*.5)*n).astype(int); k=(x>=0)&(y>=0)&(x<n)&(y<n); z=np.full((n,n),99.,np.float32); np.minimum.at(z,(y[k],x[k]),-q[k,2]); z=cv2.erode(z,np.ones((5,5))); return M,R_,z
@@ -57,6 +57,11 @@ def verts(objs,arm=()):
         if o in arm: m=np.array(o.matrix_world); o_.append(densa(o)@m[:3,:3].T+m[:3,3]); continue
         a=np.zeros(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',a); m=np.array(o.matrix_world); o_.append(a.reshape(-1,3)@m[:3,:3].T+m[:3,3])
     return np.concatenate(o_)
+OBT=.5   # obturador: medio fotograma
+def campo(V0,V1,c0,M1,fv,w=270,h=480):
+    """velocidad en pantalla del guerrero (pixeles por obturador), por salpicado"""
+    def pr(V,M,f): q=(V-M[:3,3])@M[:3,:3]; z=np.maximum(-q[:,2],.05); k=h/2/np.tan(np.radians(f)/2); return w/2+q[:,0]/z*k,h/2-q[:,1]/z*k,z
+    x0,y0,_=pr(V0,mirada(*c0),c0[2]); x1,y1,z=pr(V1,M1,fv); i,j=x1.astype(int),y1.astype(int); k=(i>=0)&(j>=0)&(i<w)&(j<h); o=np.zeros((h,w,3),np.float32); r=np.argsort(-z[k]); i,j=i[k][r],j[k][r]; o[j,i,0]=((x1-x0)[k][r])*4; o[j,i,1]=((y1-y0)[k][r])*4; o[j,i,2]=1; return o.astype(np.float16)
 class Escena:
     def __init__(s,res=(1080,1920),aa='8',out='/tmp/w/esc/'): s.res,s.aa,s.out=res,aa,out; os.makedirs(out,exist_ok=True); s.act=None
     def limpia(s):
@@ -70,7 +75,7 @@ class Escena:
             o=a['mb'].obj(f'{n}_an{i}'); p=list(a['p']); 
             if a['tipo']=='llama': p[2]=L.z(p[0],p[1])
             s.anim.append((o,a,np.array(p,float),i*1.7))
-        s.g=GR.Guerrero(n).pose(G.TN[n]+.62,mira=0.); s.vec=[]
+        s.g=CO.arma(GR.Guerrero(n),n,G.T0[n]); s.vec=[]
         if gente: s.vecinos(n)
         s.act=n; amb=G.AMB[n]; d=G.dirs(*amb['sol'])
         for o in s.g.objs()+[v[0].obj for v in s.vec]: o.hide_render=True
@@ -110,9 +115,10 @@ class Escena:
     def cuadro(s,t,fn):
         n,a,b=G.esc(t)
         if n!=s.act: s.pueblo(n)
+        arm=[o.obj for o in s.g.armas]; dd=OBT/24; s.g.update(t-dd); s.g.p.pose; V0=verts(s.g.objs(),arm)
         s.g.update(t); [f.update(p,t) for f,p in s.vec]; s.anima(t); amb=G.AMB[n]; pos,tg,fv,ro=G.CAM[n](t); M=mirada(pos,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2)
-        d=G.dirs(*amb['sol']); luces(M,d,amb['sc'],amb['amb'],amb['cielo'],rim=(G.dirs(amb['relaz'],22),amb['rel'],(.05,.05,.05),.25),gnd=amb['suelo']); im,z=shot(fn+'.exr'); V=verts(s.g.objs(),[a.obj for a in s.g.armas]); c=s.g.p.pose['pos']; Ms,Rs,zs=sombra_figura(V,d,c+np.array([0,0,1.]))
-        lo,hi=V.min(0),V.max(0); np.savez(fn+'.npz',cam=M,fov=fv,sM=Ms,sR=Rs,sz=zs.astype(np.float16),t=t,lo=lo,hi=hi,pos=c); return im,z
+        d=G.dirs(*amb['sol']); luces(M,d,amb['sc'],amb['amb'],amb['cielo'],rim=(G.dirs(amb['relaz'],22),amb['rel'],(.05,.05,.05),.25),gnd=amb['suelo']); im,z=shot(fn+'.exr'); V=verts(s.g.objs(),arm); c=s.g.p.pose['pos']; mv=campo(V0,V,G.CAM[n](t-dd),M,fv); per=s.g.p; H=per.B.head; ch=lambda b,q:per.X[b]+per.Rb[b]@(np.asarray(q,float)-H[b]); oro=np.array([ch('spine_03',(0,-.17,1.275)),ch('head',(0,-.17,H['head'][2]+.16)),ch('lowerarm_r',H['hand_r'])]); Ms,Rs,zs=sombra_figura(V,d,c+np.array([0,0,1.]))
+        lo,hi=V.min(0),V.max(0); np.savez(fn+'.npz',cam=M,fov=fv,sM=Ms,sR=Rs,sz=zs.astype(np.float16),t=t,lo=lo,hi=hi,pos=c,mv=mv,oro=oro); return im,z
 VEC=dict(
  taino=dict(quietos=[(-6.6,12.2,-40),(-4.4,18.8,60),(-9,32,30),(-13,36,-60),(-12,28,140),(3.6,14.2,-100),(-25,38,20),(-22,45,-30),(1.2,20.4,80)],andan=[(-3.2,17,150),(-8.4,22,-20)]),
  azteca=dict(quietos=[(-3.8,22,20),(-3.2,23,-50),(3.6,30,-20),(-6,56,0),(4,62,30),(9,58,-40),(-13,66,10),(14,70,0),(-2,80,0),(3,88,20),(-14,9,60),(14,16,-60),(-22,20,90),(-1.5,50,30),(1.8,47,-20),(-8,72,0),(7,78,0)],andan=[(2.6,19,2),(-2.2,33,178)]),

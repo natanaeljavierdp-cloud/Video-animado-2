@@ -118,7 +118,7 @@ class Comp:
         p=me['pos']; d0=float(-((p+[0,0,1.]-s.C)@s.R)[2]); kd=float(sm(d0,12,4.5))
         if kd>0:
             coc=np.clip((Ze-d0-1.6)/26,0,1)*kd; hb=cv2.resize(out,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA); far=cv2.resize((Ze>d0+1.2).astype(F),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA); b1=cv2.GaussianBlur(hb*far[...,None],(0,0),2.2)/(cv2.GaussianBlur(far,(0,0),2.2)[...,None]+1e-3); b1=cv2.resize(b1,(W_,H_)); k=np.clip(coc*1.5,0,.80)[...,None]*(1-s.cuerpo[...,None]); out=out*(1-k)+b1*k
-        s.particulas(out,t,fr,kd,n)
+        s.polvo(out,t,n); s.particulas(out,t,fr,kd,n)
         # rayos de sol y resplandor
         sx,sy,sz=s.pj(s.C+s.sol*1000); sm_=cv2.resize(out,(270,480),interpolation=cv2.INTER_AREA); hi_=np.clip(sm_-.72,0,1.6)
         if sz>0 and a['god']>0:
@@ -126,7 +126,7 @@ class Comp:
             for k in range(6): z=1+.035*1.75**k; Mx=np.array([[z,0,x*(1-z)],[0,z,y*(1-z)]],F); r=(r+cv2.warpAffine(r,Mx,(270,480),borderMode=cv2.BORDER_CONSTANT)*.94)/1.9
             out+=cv2.resize(r,(W_,H_))*V(1.,.88,.68)*F(a['god']*.55)*(1-.82*s.cuerpo[...,None])
         b=cv2.GaussianBlur(hi_,(0,0),2.2)*.30+cv2.GaussianBlur(hi_,(0,0),8)*.25+cv2.GaussianBlur(hi_,(0,0),24)*.25; out+=cv2.resize(b,(W_,H_))*V(1.05,.97,.86)*(1-.55*s.cuerpo[...,None])
-        out=s.mblur(out,t,n,X,Y,Q,Zc); return s.final(out,a['exp'],a['sat'],fr)
+        s.oro_(out,t,n,me); out=s.mblur(out,t,n,X,Y,Q,Zc,me); return s.final(out,a['exp'],a['sat'],fr)
     def final(s,out,exp_=1.,sat=1.06,fr=0,vig=True):
         out=out*F(exp_); g=out@V(.25,.65,.10); out=np.clip(g[...,None]+(out-g[...,None])*F(sat),0,None); out=out*(.86+.14*np.clip(out/.30,0,1)); th=F(.60); out=np.where(out>th,th+(1-th)*(1-np.exp(-(out-th)/(1-th)*.85)),out); out=out*s.vig if vig else out
         o=np.where(out<=.0031308,out*12.92,1.055*np.maximum(out,1e-6)**F(1/2.4)-.055); o=o+(o-cv2.GaussianBlur(o,(0,0),1.1))*.22; o+=s.gr[fr%4][...,None]*(1.1-.6*o); return np.clip(o,0,1).astype(F)
@@ -170,10 +170,61 @@ class Comp:
                 if w<2: continue
                 P=np.array([[-w,-w*.55*fl],[-w*.45,-w*.30*max(fl,-.2)-w*.1],[0,0],[w*.45,-w*.30*max(fl,-.2)-w*.1],[w,-w*.55*fl]])+[X,Y]; cv2.polylines(L,[np.round(P*16).astype(np.int32)],False,255,max(1,int(w*.16)),cv2.LINE_AA,4); hay=True
         if hay: k=(L.astype(F)/255*.8)[...,None]; out*=(1-k*.85)
-    def mblur(s,out,t,n,X,Y,Q,Z):
+    def mblur(s,out,t,n,X,Y,Q,Z,me=None):
         if n not in G.CAM: return out
-        d=.38/24; p=G.CAM[n](t-d); m=mirada(*p); tf=tan(radians(p[2])/2); R=m[:3,:3].astype(F); dx,dy,dz=X-F(m[0,3]),Y-F(m[1,3]),Q-F(m[2,3]); q=[dx*R[0,i]+dy*R[1,i]+dz*R[2,i] for i in range(3)]; zz=np.maximum(-q[2],.05); x=W_/2+q[0]/zz/F(tf)*H_/2-.5; y=H_/2-q[1]/zz/F(tf)*H_/2-.5; vx,vy=np.clip(x-s.px,-240,240).astype(F),np.clip(y-s.py,-240,240).astype(F); mg=float(np.percentile(np.hypot(vx,vy)[::8,::8],98))
-        if mg<2: return out
-        vx=cv2.blur(vx,(9,9)); vy=cv2.blur(vy,(9,9)); k_=int(np.clip(mg/2.6,6,30)); a=np.zeros_like(out)
+        d=(.5 if me is not None and 'mv' in me else .38)/24; p=G.CAM[n](t-d); m=mirada(*p); tf=tan(radians(p[2])/2); R=m[:3,:3].astype(F); dx,dy,dz=X-F(m[0,3]),Y-F(m[1,3]),Q-F(m[2,3]); q=[dx*R[0,i]+dy*R[1,i]+dz*R[2,i] for i in range(3)]; zz=np.maximum(-q[2],.05); x=W_/2+q[0]/zz/F(tf)*H_/2-.5; y=H_/2-q[1]/zz/F(tf)*H_/2-.5; vx,vy=(s.px-x).astype(F),(s.py-y).astype(F); lm=F(110 if n in G.T0 else 240); hy_=np.maximum(np.hypot(vx,vy)/lm,1); vx,vy=vx/hy_,vy/hy_
+        if me is not None and 'mv' in me:   # el arma y el cuerpo llevan su propia velocidad
+            mv=me['mv'].astype(F); w=mv[...,2]; k5=np.ones((3,3),np.uint8); g=np.hypot(mv[...,0],mv[...,1])*w; b=mv.copy()
+            for _ in range(9):   # manda la velocidad mayor alrededor
+                sh=[np.roll(np.roll(b,i,0),j,1) for i in (-1,0,1) for j in (-1,0,1)]; gg=np.stack([np.hypot(a[...,0],a[...,1])*a[...,2] for a in sh]); a=np.argmax(gg,0); nb=np.take_along_axis(np.stack(sh),a[None,...,None],0)[0]; 
+                mg_=np.hypot(nb[...,0],nb[...,1])*.5>_*4; up=(b[...,2]==0)&mg_; b[up]=nb[up]
+            own=cv2.resize(cv2.GaussianBlur((b[...,2]>0).astype(F),(0,0),.8),(W_,H_)); den=cv2.GaussianBlur(b[...,2],(0,0),1.)+1e-3; bx=cv2.resize(cv2.GaussianBlur(b[...,0]*b[...,2],(0,0),1.)/den,(W_,H_)); by=cv2.resize(cv2.GaussianBlur(b[...,1]*b[...,2],(0,0),1.)/den,(W_,H_)); own=np.clip(own*1.4,0,1); vx=vx*(1-own)+np.clip(bx,-200,200)*own; vy=vy*(1-own)+np.clip(by,-200,200)*own
+        g=np.hypot(vx,vy); mg=float(np.percentile(g[::8,::8],96)); gx=float(g[::4,::4].max())
+        if gx<2: return out
+        vx=cv2.blur(vx,(9,9)); vy=cv2.blur(vy,(9,9)); k_=int(np.clip(mg/3.,6,30)); a=np.zeros_like(out)
         for i in range(k_): k=F(i/(k_-1)-.5); a+=cv2.remap(out,s.px+vx*k,s.py+vy*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-        return a/k_
+        a/=k_
+        if gx>k_*3.4:   # mas muestras donde va lo mas rapido
+            yy,xx=np.where(g[::4,::4]>k_*2.6); y0,y1,x0,x1=max(yy.min()*4-8,0),min(yy.max()*4+12,H_),max(xx.min()*4-8,0),min(xx.max()*4+12,W_); sl=np.s_[y0:y1,x0:x1]; m_=int(min(gx/2.4,72)); b=np.zeros((y1-y0,x1-x0,3),F); px,py,ux,uy=s.px[sl],s.py[sl],vx[sl],vy[sl]
+            for i in range(m_): k=F(i/(m_-1)-.5); b+=cv2.remap(out,px+ux*k,py+uy*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+            w=np.clip((g[sl]-k_*2.6)/(k_*.8),0,1)[...,None]; a[sl]=a[sl]*(1-w)+b/m_*w
+        return a
+    # ---- polvo, arena, hojas, agua y bruma que levantan los pasos y el golpe final
+    TIP=dict(taino=((.78,.68,.50),'arena'),azteca=((.60,.54,.46),'polvo'),maya=((.46,.40,.30),'hojas'),inca=((.62,.58,.52),'polvo'),guarani=((.58,.36,.22),'hojas'),mapuche=((.52,.46,.36),'polvo'),caribe=((.84,.88,.90),'agua'),muisca=((.80,.84,.86),'bruma'))
+    def polvo(s,out,t,n):
+        if n not in G.COMB: return
+        cb=G.COMB[n]; col,tip=s.TIP[n]; col=V(*col)*(.55+.30*s.A['sc'][1]); v=t-G.T0[n]; pf=lambda q,k:float(np.interp(q,cb['t'],[p[k] for p in cb['p']])); E=[[a,x,y,.30+.35*min(L,1.2)] for a,x,y,z,L in cb['pasos'] if z==0]+[[a,pf(a,0),pf(a,1)-.05,.8*k] for a,k in cb['golpes']]+[[cb['HV'],pf(cb['HV'],0),pf(cb['HV'],1)-(.25 if n=='taino' else .1),dict(taino=1.9,caribe=1.3,inca=1.5,mapuche=1.3,muisca=1.2).get(n,1.0)*(0 if n=='guarani' else 1)]]
+        if n=='taino': E.append([cb['HV']-.01,.42,-.95,1.7])
+        if n=='mapuche': E.append([cb['HV'],-.36,-.52,1.0])
+        if n=='guarani': E+=[[.12+.13*i,-1.15+.27*i,-.05,.55] for i in range(5)]
+        for j,(a,x,y,k) in enumerate(E):
+            d=v-a
+            if d<0 or d>1.5 or k<=0: continue
+            rg=np.random.RandomState(j*7+len(n)); m=int(7+9*k)
+            for i in range(m):   # nubecillas rasantes
+                an=rg.uniform(0,2*pi); sp=rg.uniform(.35,1.)*k; r=.10+sp*.62*(1-exp(-d*3.4)); z=.04+.26*k*rg.uniform(.3,1)*(1-exp(-d*2.6)); X,Y,D=s.pj([x+cos(an)*r,y+sin(an)*r*.8,z]); 
+                if D<1: continue
+                w=(.20+.60*k*(1-exp(-d*2.8)))*rg.uniform(.7,1.2)/D/s.tf*H_/2; op=(.42 if tip in('arena','polvo') else .30)*min(1,d*30)*max(0,1-d/1.4)**1.7; s.spr(out,s.PU if i%2 else s.PU[::-1,::-1],X,Y,w*1.25,w,D-.12,op,.62,.35,col=col.astype(F))
+            if tip=='bruma': continue
+            for i in range(int(dict(arena=46,polvo=20,hojas=16,agua=44)[tip]*k)):   # granos, gotas u hojas
+                an=rg.uniform(0,2*pi); u=rg.uniform(.4,1.5)*k**.6; w0=rg.uniform(.9,2.7)*k**.6; gv=9.8 if tip!='hojas' else 2.6; z=.03+w0*d-gv*d*d/2; dr=u*d if tip!='hojas' else u*(1-exp(-d*2))*.7
+                if z<0: continue
+                P=np.array([x+cos(an)*dr,y+sin(an)*dr*.7,z]); X,Y,D=s.pj(P)
+                if D<1 or not(4<X<W_-5 and 4<Y<H_-5) or s.Z[int(Y),int(X)]<D-.15 or (s.cuerpo[int(Y),int(X)]>.2 and z>.55): continue
+                X2,Y2,_=s.pj(P-np.array([cos(an)*u,sin(an)*u*.7,w0-gv*d])*.016); px=H_/2/D/s.tf
+                if tip=='hojas': L=.030*px*rg.uniform(.6,1.2); th=d*rg.uniform(3,9)+i; q=np.array([[cos(th)*L,sin(th)*L],[-sin(th)*L*.35*cos(d*7+i),cos(th)*L*.35*cos(d*7+i)]]); pts=np.array([q[0],q[1],-q[0],-q[1]])+[X,Y]; c=[(.16,.24,.05),(.34,.28,.08),(.40,.20,.06)][i%3]; cv2.fillPoly(out,[np.round(pts*16).astype(np.int32)],tuple(float(a_) for a_ in c),cv2.LINE_AA,4); continue
+                th=max(1,int(px*(.007 if tip!='agua' else .009)*rg.uniform(.6,1.3))); c=col*(.9 if tip!='agua' else 1.1); cv2.line(out,(int(X*16),int(Y*16)),(int(X2*16),int(Y2*16)),tuple(float(a_) for a_ in c),th,cv2.LINE_AA,4)
+        if n=='caribe':   # el mar golpea las rocas detras con el aterrizaje
+            for a in (cb['golpes'][0][0]-.05,cb['HV']+.02):
+                d=v-a
+                if 0<d<1.3:
+                    rg=np.random.RandomState(int(a*10)); 
+                    for i in range(26): b=rg.uniform(-1,1); X,Y,D=s.pj([-4.6+b*1.3,2.6+rg.uniform(-1.6,3),-1.2+rg.uniform(2.6,5.2)*d-4.9*d*d*.8]); w=rg.uniform(.7,1.5)*(1+d)/max(D,1)/s.tf*H_/2; s.spr(out,s.PU,X,Y,w,w*1.2,D,.55*(1-d/1.3),.5,.6,col=V(.88,.92,.95)*.95)
+    def oro_(s,out,t,n,me):
+        """destellos en el oro"""
+        if n!='muisca' or 'oro' not in me: return
+        v=t-G.T0[n]; hv=G.COMB[n]['HV']
+        for j,P in enumerate(me['oro']):
+            X,Y,D=s.pj(P+(s.C-P)/np.linalg.norm(s.C-P)*.10); a=max(0,sin(v*5.2+j*2.2))**10*.55+sum(exp(-((v-q)/.09)**2) for q in (.84+j*.05,hv+.10+j*.16,hv+.85+j*.10)); 
+            if a<.03 or D<1 or not(0<=X<W_ and 0<=Y<H_) or s.Z[int(Y),int(X)]<D-.22: continue
+            r=int(110*a**.5*(1. if j<2 else .6)); x0,y0=int(X),int(Y); y,x=np.mgrid[-r:r+1,-r:r+1].astype(F); u,w=np.abs(x)/r,np.abs(y)/r; g=np.exp(-(u*2.6)**1.)*np.exp(-(w*38)**1.2)+np.exp(-(w*2.6))*np.exp(-(u*38)**1.2)+np.exp(-(u*u+w*w)*60)*1.2+.16*np.exp(-(u*u+w*w)*7); g*=np.clip((1-np.maximum(u,w))*4,0,1); q=(g*a)[...,None]*V(1.,.80,.42)*1.5; ya,yb,xa,xb=max(y0-r,0),min(y0+r+1,H_),max(x0-r,0),min(x0+r+1,W_); out[ya:yb,xa:xb]+=q[ya-y0+r:yb-y0+r,xa-x0+r:xb-x0+r]

@@ -2,7 +2,7 @@
 from comp import *
 import rotulos as Q, america as A, especial_np as X
 hexl=lambda h:(np.array([int(h[i:i+2],16)/255 for i in (1,3,5)],F)**2.2)
-CARP='/tmp/w/fr/'
+CARP=os.environ.get('CARP','/tmp/w/fr/')
 def fnm(i): return f'{CARP}{i:05d}'
 class Todo(Comp):
     def __init__(s): super().__init__(); s.geoA=None; s.shard=None

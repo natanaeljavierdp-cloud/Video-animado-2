@@ -69,21 +69,21 @@ for i,c in enumerate(ORD):
     e=FIN[c]-t
     for p in CHD[k][:3]: B.n(st,t,p+12,e,44)
 # 4. la fila y los ejercitos
-golpe(42.5,120); pulso(42.5,50.5,.62)
+golpe(45.5,120); pulso(45.5,53.5,.62)
 for i,c in enumerate(('Dm','Bb','F','C')):
-    for p in CHD[c]: B.n(st,42.5+i*2,p+12,2.,56+4*i); B.n(ch,42.5+i*2,p+12 if p<55 else p,2.,38+5*i)
-for i,t in enumerate(np.arange(49.75,50.5,.0625)): B.n(dr,t,38,.06,34+6*i)
-golpe(50.5,124); pulso(50.5,54.5,1.)
-for i,(c,d) in enumerate((('Dm',1.),('F',1.),('Bb',1.),('C',1.))): tutti(50.5+i,c,d,96+4*i)
-for t,p,d in MEL: B.n(hn,50.5+t,p,d,108)
+    for p in CHD[c]: B.n(st,45.5+i*2,p+12,2.,56+4*i); B.n(ch,45.5+i*2,p+12 if p<55 else p,2.,38+5*i)
+for i,t in enumerate(np.arange(52.75,53.5,.0625)): B.n(dr,t,38,.06,34+6*i)
+golpe(53.5,124); pulso(53.5,57.5,1.)
+for i,(c,d) in enumerate((('Dm',1.),('F',1.),('Bb',1.),('C',1.))): tutti(53.5+i,c,d,96+4*i)
+for t,p,d in MEL: B.n(hn,53.5+t,p,d,108)
 # 5. cuadro: cuatro golpes para los cuatro lugares
-golpe(54.625,112); pulso(54.75,57.6,.8)
-for i in range(4): B.n(tk,55.62+i*.17,38,.6,112); B.n(tm,55.62+i*.17,38+[0,3,7,12][i],.5,108); B.n(hn,55.62+i*.17,[62,65,69,74][i],2.-i*.17,96)
-for p in CHD['Bb']: B.n(st,56.25,p+12,1.2,78); B.n(ch,56.25,p+12,1.2,64)
+golpe(57.625,112); pulso(57.75,60.6,.8)
+for i in range(4): B.n(tk,58.62+i*.17,38,.6,112); B.n(tm,58.62+i*.17,38+[0,3,7,12][i],.5,108); B.n(hn,58.62+i*.17,[62,65,69,74][i],2.-i*.17,96)
+for p in CHD['Bb']: B.n(st,59.25,p+12,1.2,78); B.n(ch,59.25,p+12,1.2,64)
 # 6. pregunta final: un solo tambor lento
-for t in (58.0,59.25,60.5,61.75,63.0): B.n(tk,t,33,1.2,122); B.n(tk,t,38,1.2,102); B.n(tm,t,26,1.2,96)
-golpe(63.9,120); 
-for p in CHD['D']: B.n(st,63.9,p+12,1.7,84); B.n(br,63.9,p,1.5,88); B.n(ch,63.9,p+12,1.7,80)
+for t in (61.0,62.25,63.5,64.75,66.0): B.n(tk,t,33,1.2,122); B.n(tk,t,38,1.2,102); B.n(tm,t,26,1.2,96)
+golpe(66.9,120); 
+for p in CHD['D']: B.n(st,66.9,p+12,1.7,84); B.n(br,66.9,p,1.5,88); B.n(ch,66.9,p+12,1.7,80)
 # ---------------- toques de cada tierra (sintesis propia: caracola, flautas, maracas, madera, kultrun)
 N=int(DUR*SR); K=np.zeros((N,2)); rg=np.random.RandomState(8)
 def put(a,t,g=1.,pan=0.):
@@ -122,15 +122,15 @@ a,b=A('mapuche'); ritmo(GN['mapuche'],b,'9..79.7.',lambda v:parche(82,v,.6)*1.15
 a,b=A('caribe'); ritmo(GN['caribe'],b,'9.79.79.9.79.799',maraca); ritmo(GN['caribe'],b,'9..8..9.8.9..8..',lambda v:parche(98,v)); ritmo(GN['caribe'],b,'9.....7.',lambda v:madera(45,v)*.8); put(caracola(48,1.0),T0['caribe']+.02,.9); put(caracola(55,1.4),GN['caribe']+1.35,.6); melo(a+.4,b,quena,'74:1 77:1 74:2 72:2 69:4 r:2 72:1 74:1 77:2 74:4',.5,.2)
 a,b=A('muisca'); ritmo(GN['muisca'],b,'9.....7.',lambda v:parche(70,v,.7)); ritmo(GN['muisca'],b,'6...5.6.',lambda v:cascabel(v)*1.2); ritmo(GN['muisca'],b,'..6...6.',maraca); melo(a,b,ocarina,'74:4 72:1 69:1 72:2 74:4 77:4 74:4',.85,-.1,h=(-12,)); put(caracola(50,.9),T0['muisca']+.02,.55)
 # caracolas que abren el torneo y los ejercitos
-put(caracola(50,1.6),10.95,.8); put(caracola(57,1.4),11.0,.5); put(caracola(50,1.4),50.5,.6); ritmo(50.5,54.4,'9.7.9.79',lambda v:madera(48,v)*.6); ritmo(42.5,50.4,'7...6.6.',maraca)
+put(caracola(50,1.6),10.95,.8); put(caracola(57,1.4),11.0,.5); put(caracola(50,1.4),53.5,.6); ritmo(53.5,57.4,'9.7.9.79',lambda v:madera(48,v)*.6); ritmo(45.5,53.4,'7...6.6.',maraca)
 if __name__=='__main__':
     b=B.render('base',.55); rms=lambda x,a,b_: np.sqrt((x[int(a*SR):int(b_*SR)]**2).mean())
     def smp(n,t,g,buf,rate=1.):
         a,sr=sf.read(f'/tmp/w/sfx/sample/{n}.mp3',always_2d=True); a=a if a.shape[1]==2 else np.repeat(a,2,1); L=int(len(a)*SR/sr/rate); a=np.stack([np.interp(np.linspace(0,len(a)-1,L),np.arange(len(a)),a[:,k]) for k in(0,1)],1); i=int(t*SR); m=min(len(a),len(buf)-i); buf[i:i+m]+=a[:m]*g/np.abs(a).max()
     s=np.zeros_like(b)
-    for t in (7.8,11.,50.5,63.9): smp('cinematic-boom-01',t,.8,s)
+    for t in (7.8,11.,53.5,66.9): smp('cinematic-boom-01',t,.8,s)
     for c in ORD: smp('war-drum-01',GN[c],.55,s)
-    for t in (58.0,59.25,60.5,61.75,63.0): smp('war-drum-01',t,.85,s,.8)
+    for t in (61.0,62.25,63.5,64.75,66.0): smp('war-drum-01',t,.85,s,.8)
     m=b+s*.55+K*(rms(b,20,40)/rms(K,20,40)*.95)
     n=int(2.2*SR); t=np.arange(n)/SR; ir=rg.normal(size=(n,2))*np.exp(-t*3.3)[:,None]; ir[:int(.012*SR)]=0; ir=sosfilt(butter(2,[180,5200],'band',fs=SR,output='sos'),ir,axis=0); ir/=np.sqrt((ir**2).sum(0)); w=np.stack([fftconvolve(m[:,k],ir[:,k])[:len(m)] for k in(0,1)],1); m=m+w*.22   # sala solo para la musica
     m/=np.abs(m).max()/.8; sf.write(D+'musica.wav',m.astype(np.float32),SR); print('musica',len(m)/SR,[round(20*log10(rms(m,x,x+1)+1e-9),1) for x in (1,5,8,12,19,23,26,30,33,35,38,41,44,51,56,60,64)])

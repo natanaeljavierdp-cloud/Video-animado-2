@@ -9,7 +9,7 @@ NOM=dict(taino=['TAÍNOS'],azteca=['AZTECAS'],maya=['MAYAS'],inca=['INCAS'],guar
 COLR=dict(taino='#18a0a8',azteca='#1c8a5a',maya='#b03a24',inca='#c02a20',guarani='#c0602a',mapuche='#2a4a90',caribe='#d0402a',muisca='#c08a20')
 # bandera: (archivo, etiqueta, palabra de W en que suena)
 BD=dict(taino=[('cu','CUBA'),('pr','PUERTO RICO'),('do','REP. DOMINICANA')],azteca=[('mx','MÉXICO')],maya=[('gt','GUATEMALA'),('hn','HONDURAS'),('bz','BELICE'),('sv','EL SALVADOR')],inca=[('pe','PERÚ'),('bo','BOLIVIA'),('ec','ECUADOR')],guarani=[('py','PARAGUAY'),('br','BRASIL')],mapuche=[('cl','CHILE'),('ar','ARGENTINA')],caribe=[('ve','VENEZUELA')],muisca=[('co','COLOMBIA')])
-TB=dict(cu=19.44,pr=20.02,do=20.88,mx=23.60,gt=25.60,hn=26.40,bz=27.06,sv=27.54,pe=29.58,bo=30.20,ec=30.74,py=32.78,br=33.46,cl=35.32,ar=35.82,ve=37.86,co=41.30)
+TB=dict(cu=19.44,pr=20.02,do=20.88,mx=23.60,gt=25.60,hn=26.40,bz=27.06,sv=27.54,pe=29.58,bo=30.20,ec=30.74,py=32.78,br=33.46,cl=35.32,ar=35.82,ve=37.86,co=41.30); TB={k:G.nt(v) for k,v in TB.items()}; T_ANT=G.nt(38.52)
 # '|' separa bloques; *amarillo*; {..} = nombre que va en grande
 GUION="""¿Por qué siempre|ponen a pelear|*vikingos*|contra *samuráis...*
 si algunos|de los guerreros|más *duros*|de la historia|vivieron *aquí,*|en *América?*
@@ -108,18 +108,18 @@ def chapa(n,plural=None):
     a=oro((str(n),),'anton',104,stroke=7,extr=6); t=oro(('GUERRERO' if n==1 else 'GUERREROS',),'anton',62,stroke=6,extr=5); H=max(a.shape[0],t.shape[0]); W=a.shape[1]+t.shape[1]-100; o=np.zeros((H,W,4),F); y=int((H-a.shape[0])/2); o[y:y+a.shape[0],:a.shape[1]]=a; y=int((H-t.shape[0])/2)+4; b=np.zeros_like(o); b[y:y+t.shape[0],W-t.shape[1]:]=t; return over(o,b)
 def aparece(d,a=.16): return .6+.4*G.back(d/a) if d<a else 1.
 def pueblo(im,n,t):
-    t0,a,b=G.T0[n],G.TN[n]-.05,G.FIN[n]; e=min(1,(b-t)*12)
+    t0,a,b=G.T0[n],G.TH[n]-.02,G.FIN[n]; e=min(1,(b-t)*12)
     if t>=a: d=t-a; s=1+1.0*(1-min(d/.13,1))**2 if d<.13 else 1+.035*sin((d-.13)*30)*exp(-(d-.13)*11)+.006*d; pon(im,brillo(nombre(n),(d-.15)/.55),540,262,s,min(1,d*14)*e)
     B=BD[n]; m=len(B); w={1:300,2:270,3:250,4:206}[m]; gap=w*(1.20 if m==3 else 1.08); x0=540-gap*(m-1)/2
     for i,(c,tx) in enumerate(B):
         d=t-TB[c]+.03
         if d<0: continue
         s=aparece(d,.2); fr=int(t*24+i*13)%48; q=bandera(c,fr); y=450; pon(im,q,x0+i*gap,y,s*w/q.shape[1]*1.22,min(1,d*10)*e); 
-        if n=='caribe' and t>38.52: continue
+        if n=='caribe' and t>T_ANT: continue
         l=etiqueta(tx,30 if m<3 else 27 if m==3 else 25,st=5); pon(im,l,x0+i*gap,y+w*.40+22,min(s,1.),min(1,d*8)*e)
-    if n=='caribe' and t>38.52: d=t-38.52; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,594,aparece(d,.2),min(1,d*8)*e)
+    if n=='caribe' and t>T_ANT: d=t-T_ANT; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,594,aparece(d,.2),min(1,d*8)*e)
     d=t-a-.42
-    if d>0: pon(im,chapa(1),540,1594+(1-min(d/.25,1))**2*60,aparece(d,.22)*.92,min(1,d*7)*e)
+    if d>0: pon(im,chapa(1),540,1700+(1-min(d/.25,1))**2*60,aparece(d,.22)*.92,min(1,d*7)*e)
 def subtitulos(im,t,Y=1440):
     for k,(ws,a,b,h) in enumerate(SUB):
         if a-.02<=t<b and not h:

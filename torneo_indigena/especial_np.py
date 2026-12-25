@@ -3,7 +3,7 @@ from rotulos import *
 from math import *
 import guion as G, cv2
 from guion import sm
-def t_ej(i,k): return 50.62+(k/24)**.8*2.6+.05*((i*5)%8)/8
+def t_ej(i,k): return 53.62+(k/24)**.8*2.6+.05*((i*5)%8)/8
 def titulo(im,t):
     d=t-11.0
     if d<0 or t>17.35: return
@@ -14,7 +14,7 @@ def titulo(im,t):
 def proy(s,P):
     x,y,z=s.pj(np.array(P)); return float(x),float(y),float(z)
 def cont(im,s,i,t,al=1.):
-    n=1+sum(1 for k in range(24) if t>=t_ej(i,k)+.05); x,y,z=proy(s,[G.XF[i],0,2.42+(0. if t<47 else .12)]); 
+    n=1+sum(1 for k in range(24) if t>=t_ej(i,k)+.05); x,y,z=proy(s,[G.XF[i],0,2.42+(0. if t<50 else .12)]); 
     if z<1 or not -200<x<1280: return
     sc=float(np.clip(3.9/z,.30,1.)); u=max([0]+[1-(t-t_ej(i,k)-.05)/.12 for k in range(24) if 0<=t-t_ej(i,k)-.05<.12]); big=float(sm(z,7,11)); ch=chapa(n); esp=abs(proy(s,[G.XF[min(i+1,7)],0,1.2])[0]-proy(s,[G.XF[min(i+1,7)-1],0,1.2])[0])*.93
     if big<1: pon(im,ch,x,y,sc*.80*(1+.12*u),al*(1-big))
@@ -56,7 +56,7 @@ def cuadro(im,t):
     for i,x in enumerate(X4):
         e=d-.15-i*.04
         if e>0: pon(im,plaza_vacia(0),x,590,aparece(e,.22),min(1,e*9))
-        e=t-(55.62+i*.17)
+        e=t-(58.62+i*.17)
         if e>0: pon(im,plaza_vacia(1),x,590,(aparece(e,.2))*(1+.02*sin(t*5+i)),min(1,e*10))
     e=d-.1
     if e>0: pon(im,oro(('LOS 4 MÁS FUERTES',),'anton',104,stroke=8,extr=7),540,330,aparece(e,.2),min(1,e*8))
@@ -67,13 +67,13 @@ def textos(s,im,t,n,a,b):
     if n=='fila':
         al=min(1,(t-a-.12)*6) if t>a+.12 else 0
         for i in range(8): cont(im,s,i,t,al)
-        if t>50.5: d=t-50.5; pon(im,etiqueta('Ejemplo',46,(255,255,255),(30,16,8,215),st=0,pad=26),540,292,aparece(d,.2),min(1,d*8)); pon(im,etiqueta('LA VOTACIÓN AÚN NO EMPIEZA',28,(255,232,170),st=5),540,356,1.,min(1,max(d-.15,0)*6))
+        if t>53.5: d=t-53.5; pon(im,etiqueta('Ejemplo',46,(255,255,255),(30,16,8,215),st=0,pad=26),540,292,aparece(d,.2),min(1,d*8)); pon(im,etiqueta('LA VOTACIÓN AÚN NO EMPIEZA',28,(255,232,170),st=5),540,356,1.,min(1,max(d-.15,0)*6))
     if n=='final':
-        d=t-59.10; e=float(1-sm(t,G.T_LOGO-.05,G.T_LOGO+.2))
+        d=t-62.1; e=float(1-sm(t,G.T_LOGO-.05,G.T_LOGO+.2))
         if d>0: q=oro(('¿QUÉ PUEBLO','GANA?'),'anton',180,.94,stroke=12,extr=11); pon(im,brillo(q,((d-.3)%2.2)/.8),540,360,(1+.9*(1-min(d/.15,1))**2)*(1+.004*d),min(1,d*12)*e)
         d=t-G.T_LOGO
         if d>0:
             im*=F(1-sm(d,.0,.5)); 
             if d>.42:
                 e=d-.42; g=np.exp(-(((np.mgrid[:1920:4,:1080:4][1]-540)/520.)**2+((np.mgrid[:1920:4,:1080:4][0]-900)/420.)**2)).astype(F); im+=cv2.resize(g,(1080,1920))[...,None]*np.array([.34,.15,.03],F)*min(1,e*2); q=oro(('FRENTES','DP'),'anton',300,.94,stroke=14,extr=14); pon(im,brillo(q,(e-.25)/.8),540,900,(1+.7*(1-min(e/.18,1))**2)*(1+.012*e),min(1,e*8)); im*=F(1-sm(t,G.TF-.3,G.TF-.02))
-    subtitulos(im,t,1440 if n!='cuadro' else 1610)
+    subtitulos(im,t,1610 if n=='cuadro' else 1535 if n in G.T0 else 1440)

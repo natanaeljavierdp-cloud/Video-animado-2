@@ -63,14 +63,14 @@ if __name__=='__main__':
         for c,_ in Q.BD[n]: d=.32; t=np.arange(int(d*SR))/SR; put(X,noise(d,300,2600)*(np.exp(-t*8)*(.4+.6*np.abs(np.sin(t*2*pi*10))))[:,None],Q.TB[c]-.02,.42,.1)
     # fila, ejercitos y contadores
     viento(T_FILA,T_CUADRO,.45); cama('distant-bonfire-fire-crackling-01',T_FILA,TF,.40); viento(T_FINAL,TF,.35); put(X,silbo(.8,200,1900),T_FILA-.25,.5); put(X,sl,T_FILA+.05,.4)
-    ms=ld('marching-footsteps-01'); put(X,ms[:int(3.6*SR)],50.55,.45,0,.1,.6); put(X,bo,50.55,.6); cu=ld('score-count-up-01'); put(X,cu[:int(2.6*SR)],50.62,.22,0,.02,.4)
-    for i in range(48): t=50.62+(i/48)**.8*2.6; u=np.arange(int(.05*SR))/SR; put(X,np.repeat((np.sin(2*pi*(700+14*i)*u)*np.exp(-u*90))[:,None],2,1),t,.10,(-1)**i*.5)
+    ms=ld('marching-footsteps-01'); put(X,ms[:int(3.6*SR)],53.55,.45,0,.1,.6); put(X,bo,53.55,.6); cu=ld('score-count-up-01'); put(X,cu[:int(2.6*SR)],53.62,.22,0,.02,.4)
+    for i in range(48): t=53.62+(i/48)**.8*2.6; u=np.arange(int(.05*SR))/SR; put(X,np.repeat((np.sin(2*pi*(700+14*i)*u)*np.exp(-u*90))[:,None],2,1),t,.10,(-1)**i*.5)
     put(X,wh,T_CUADRO-.15,.35); put(X,sl,T_CUADRO+.05,.4)
     for i in range(8): put(X,silbo(.18,500,4000),T_CUADRO+.02+i*.05,.20,(-1)**i*.4)
-    for i in range(4): put(X,ld('short-video-impact-01'),55.62+i*.17,.34,[-.5,-.2,.2,.5][i]); put(X,ld('owner-2026-09-22-short-magic-sparkle')[:int(.9*SR)],55.64+i*.17,.18)
-    put(X,wh,T_FINAL-.12,.35); put(X,sl,59.10,.5); put(X,bo,59.10,.4); put(X,ld('logo-reveal-01'),T_LOGO+.40,.55); put(X,bo,T_LOGO+.42,.6)
+    for i in range(4): put(X,ld('short-video-impact-01'),58.62+i*.17,.34,[-.5,-.2,.2,.5][i]); put(X,ld('owner-2026-09-22-short-magic-sparkle')[:int(.9*SR)],58.64+i*.17,.18)
+    put(X,wh,T_FINAL-.12,.35); put(X,sl,62.1,.5); put(X,bo,62.1,.4); put(X,ld('logo-reveal-01'),T_LOGO+.40,.55); put(X,bo,T_LOGO+.42,.6)
     env=lambda f: np.interp(T,np.arange(0,DUR,.02),[f(x) for x in np.arange(0,DUR,.02)]); beds=lambda m,v:m*10**((v-pl.Meter(SR).integrated_loudness(m))/20); es=lambda x:np.repeat(x[:,None],2,1); M=pl.Meter(SR)
-    v,sr=sf.read('/tmp/w/voz.wav'); assert sr==SR; v=v if v.ndim==1 else v[:,0]; v=np.r_[v,np.zeros(N)][:N]; g=-14-M.integrated_loudness(es(v[:int(63.6*SR)])); v=v*10**(g/20); print('ganancia voz %.2f dB pico %.2f'%(g,20*np.log10(np.abs(v).max())))
+    v,sr=sf.read('/tmp/w/voz.wav'); assert sr==SR; v=v if v.ndim==1 else v[:,0]; v=np.r_[v,np.zeros(N)][:N]; g=-14-M.integrated_loudness(es(v[:int(66.6*SR)])); v=v*10**(g/20); print('ganancia voz %.2f dB pico %.2f'%(g,20*np.log10(np.abs(v).max())))
     mu,_=sf.read(D+'musica.wav'); mu=mu[:N]; fx=X*.85+A*1.15
     e=np.sqrt(uniform_filter1d(v**2,int(.03*SR))); s=np.clip(e/.036,0,1); s=maximum_filter1d(s,int(.12*SR)); s=uniform_filter1d(s,int(.16*SR)); dm,df=10**(-5.5*s/20),10**(-6*s/20)   # la voz abre hueco
     dip=lambda m,k:m-sosfilt(butter(1,[900,3800],'band',fs=SR,output='sos'),m,axis=0)*(k*s)[:,None]
