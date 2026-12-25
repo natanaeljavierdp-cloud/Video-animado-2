@@ -72,6 +72,7 @@ class Human:
                 rs=dr[f];k='skin' if (rs=='skin').any() else rs[0]
                 zc=V[f,2].mean()/height
                 if k=='legs' and zc>outfit.get('hem',.49):k='top'
+                if k=='top' and outfit.get('noshoe') and zc<outfit['hem'] and abs(V[f,0].mean())<.12*height:k='legs'
                 if k in('shoes','legs') and outfit.get('noshoe') and zc<.2:
                     if zc<outfit.get('shoecut',.095):continue
                     k='legs'

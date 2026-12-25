@@ -1,4 +1,4 @@
-import sys,os,subprocess,math,json;sys.path.insert(0,'src')
+import sys,os,time,subprocess,math,json;sys.path.insert(0,'src')
 import numpy as np,cv2
 from maplib import *
 from scipy.interpolate import PchipInterpolator
@@ -126,7 +126,9 @@ class Sc:
 SC={}
 def src(sg,t):
     if sg[3]=='m':return mapf(sg[0],t)
+    if sg[0]=='s_rd' and t>=47.2:sg=('s_rdB',)
     if sg[0] not in SC:
+        while not os.path.exists(f'out/{sg[0]}.rng') and sys.argv[1]=='render':time.sleep(3)
         if not os.path.exists(f'out/{sg[0]}.rng'):return np.full((H,W,3),.25,np.float32)
         SC[sg[0]]=Sc(sg[0])
     return SC[sg[0]].get(t)

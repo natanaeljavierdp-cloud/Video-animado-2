@@ -77,7 +77,7 @@ def build():
         for i in range(n):a=j*(n+1)+i;f.append((a,a+1,a+n+2,a+n+1))
     obj('hill',v,f,mat((.10,.24,.14)),True)
     # Vieja Belen
-    out=dict(top=mat((.93,.90,.82)),legs=mat((.27,.155,.095)),skin=mat((.27,.155,.095)),shoes=mat((.09,.04,.025)),skirt=mat((.24,.20,.50)),eye=mat((.8,.78,.74)),iris=mat((.05,.025,.015)),hem=.55,smooth=40)
+    out=dict(top=mat((.93,.90,.82)),legs=mat((.27,.155,.095)),skin=mat((.27,.155,.095)),shoes=mat((.30,.12,.05)),skirt=mat((.24,.20,.50)),eye=mat((.8,.78,.74)),iris=mat((.05,.025,.015)),hem=.55,smooth=40)
     B=Human([('african-female-old',1.)],out,1.56,'belen',puff=.010);D['b']=B
     hp=B.head[B.ix['head']];hd=[]
     top=B.V[:,2].max();fy=B.V[B.V[:,2]>top-.18][:,1];cy=(fy.min()+fy.max())/2+.02
@@ -98,7 +98,11 @@ def build():
     # canas visibles junto a la frente
     D['hd']=join(hd,'hd')
     # chal
-    sh=B.head[B.ix['neck01']];D['shawl']=blob([((-.075,sh[1]+.0,sh[2]+.012),(.075,sh[1]+.0,sh[2]+.012),.062,.062),((-.045,sh[1]-.045,sh[2]-.0),(.045,sh[1]-.045,sh[2]-.0),.045,.045),((-.17,sh[1]+.02,sh[2]-.045),(.17,sh[1]+.02,sh[2]-.045),.092,.092),((-.14,sh[1]+.05,sh[2]-.05),(0,sh[1]+.10,sh[2]-.27),.075,.05),((.14,sh[1]+.05,sh[2]-.05),(0,sh[1]+.10,sh[2]-.27),.075,.05),((-.14,sh[1]-.04,sh[2]-.06),(-.03,sh[1]-.14,sh[2]-.23),.06,.045),((.14,sh[1]-.04,sh[2]-.06),(.03,sh[1]-.14,sh[2]-.23),.06,.045)],mat((.88,.58,.16)),.011,4)
+    sh=B.head[B.ix['neck01']];D['shawl']=shawl(sh,abs(B.head[B.ix['upperarm01.L']][0]))
+    for q in 'LR':
+        fv=B.full[(B.full[:,2]<.05)&(np.sign(B.full[:,0])==(1 if q=='L' else -1))&(np.abs(B.full[:,0])<.3)];sb=np.array([v for v in B.V if v[2]<.05 and v[0]*(1 if q=='L' else -1)>0])
+        a=np.cov((sb[:,:2]-sb[:,:2].mean(0)).T);w,e=np.linalg.eigh(a);d=e[:,1]*(1 if e[1,1]<0 else -1);c_=sb[:,:2].mean(0);h=(sb[:,:2]-c_)@d;f0,f1=h.min(),h.max();g=lambda k,z:(c_[0]+d[0]*(f0+(f1-f0)*k),c_[1]+d[1]*(f0+(f1-f0)*k),z)
+        D['sh'+q]=blob([(g(.13,.034),g(.42,.034),.036,.037),(g(.42,.034),g(.78,.032),.037,.046),(g(.78,.032),g(.90,.027),.046,.036)],mat((.34,.13,.06)),.007,4)
     # saco al hombro: el extremo llega a la mano
     from scipy.optimize import minimize
     def ev(A):
@@ -116,6 +120,26 @@ def build():
     PP=walkpose(0,0);PP.update(BND);yw=math.pi+.32;B.pose(PP,(DX+.22,DY-.62,.35),yw);lo=B.v[:,2].min();B.pose(PP,(DX+.22,DY-.62,.35-(lo-.35)),yw)
     q=(B.at('wrist.L')+B.at('wrist.R'))/2+rz(yw)@np.array([0,-.10,-.14]);print('gift',q);D['gsf']=(q[0],min(q[1],DY-.16),.35)
     D['g2']=gift((.2,.2,.16),(.08,.30,.45),(.95,.92,.85),loc=(DX-.36,Y-.38,z0),rot=.4)
+def shawl(sh,sx):
+    """manton tejido: superficie que cae del cuello a los brazos, con pliegues, franja y flecos"""
+    N1,N2=26,120;v=[];f=[];U=np.linspace(0,1,N1+1)
+    R0=np.array([.060,.066]);
+    def P(u,th):
+        cx,sy=math.cos(th),math.sin(th);fr=max(0,-sy);bk=max(0,sy);L=.235+.10*fr**2+.12*bk**2+.02*abs(cx)
+        k=smooth(0,.42,u);rx_=.062+(sx-.012)*k+.045*max(0,u-.42);ry_=.066+(.128-.066)*smooth(0,.36,u)+.030*max(0,u-.36)
+        drop=.078*k**1.15+max(0,u-.36)/.64*L
+        fold=(.013*math.sin(th*11+1.3*math.sin(th*2))+.006*math.sin(th*23+2))*smooth(.30,1,u)
+        n=2.08;q=(abs(cx)**n+abs(sy)**n)**(-1/n)
+        return ((rx_+fold)*q*cx,sh[1]+.006+(ry_+fold)*q*sy+.016*bk*k,sh[2]+.030-drop+.012*bk*(1-k))
+    for u in U:
+        for j in range(N2):v.append(P(u,2*math.pi*j/N2))
+    fa=[];fb=[]
+    for i in range(N1):
+        for j in range(N2):(fb if i in(20,21,23) else fa).append((i*N2+j,(i+1)*N2+j,(i+1)*N2+(j+1)%N2,i*N2+(j+1)%N2))
+    o=[obj('ch',v,fa,mat((.86,.52,.13)),True),obj('chb',v,fb,mat((.95,.90,.78)),True)]
+    for j in range(0,N2):
+        q=2*math.pi*(j+.5)/N2;p=Vector(P(1.,q));o.append(tube([p,p+Vector((.004*math.cos(q),.004*math.sin(q),-.022)),p+Vector((.002*math.cos(q)+.003*math.sin(j*3.),.002*math.sin(q),-.045))],.0032,mat((.93,.66,.25)),4))
+    return join(o,'shawl')
 Y0=DY-.42
 BND=dict(spine05=rx(.62),spine03=rx(.36),spine01=rx(.22),neck01=rx(.0),head=rx(.0))
 for _q,_s in(('L',1),('R',-1)):BND.update({'upperleg01.'+_q:rx(-1.05),'lowerleg01.'+_q:rx(1.55),'foot.'+_q:rx(-.5),'upperarm01.'+_q:rx(-.95)@ry(_s*.68),'lowerarm01.'+_q:rx(-.35)})
@@ -157,7 +181,7 @@ def update(t):
     if t>50.75:x,y,zf,yaw=DX+.22,DY-.62,z0,math.pi-.32*-1
     B.pose(PP,(x,y,zf),yaw)
     lo=B.v[:,2].min();B.pose(PP,(x,y,zf-(lo-zf)+.0),yaw)
-    attach(D['hd'],B,'head');attach(D['shawl'],B,'spine01');attach(D['sack'],B,'spine01')
+    attach(D['hd'],B,'head');attach(D['shawl'],B,'spine01');attach(D['sack'],B,'spine01');attach(D['shL'],B,'foot.L');attach(D['shR'],B,'foot.R')
     if t>50.75:
         gw=(B.at('wrist.L')+B.at('wrist.R'))/2+rz(yaw)@np.array([0,-.10,-.14])
         if t<=51.75:D['gs']=gw
@@ -168,7 +192,7 @@ def update(t):
     G.hide_render=t<50.75
     gs=Vector(D['gsf'])
     vis=t>47.9
-    for o in(B.o,D['hd'],D['shawl'],D['sack']):o.hide_render=not vis
+    for o in(B.o,D['hd'],D['shawl'],D['sack'],D['shL'],D['shR']):o.hide_render=not vis
     D['g2'].hide_render=True
     for c in D['g2'].children:c.hide_render=True
     for c in G.children:c.hide_render=G.hide_render
