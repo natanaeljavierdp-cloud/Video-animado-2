@@ -60,7 +60,10 @@ class Todo(Comp):
             rg=np.random.RandomState(5); c=np.array([560.,900.]); P=[]
             for r,n in ((60,7),(170,11),(330,15),(560,19),(860,22),(1200,22)):
                 a=np.arange(n)/n*2*pi+rg.uniform(0,1); P+=[c+np.array([cos(x),sin(x)])*r*rg.uniform(.82,1.18) for x in a]
-            P=np.array(P); sub=cv2.Subdiv2D((-2600,-2600,6400,7200)); [sub.insert((float(x),float(y))) for x,y in P]; fc,ce=sub.getVoronoiFacetList([]); s.shard=[(f.astype(F),np.array(q),rg.normal(size=6)) for f,q in zip(fc,ce)]; s.cc=c
+            P=np.array(P); sub=cv2.Subdiv2D((-2600,-2600,6400,7200)); [sub.insert((float(x),float(y))) for x,y in P]; fc,ce=sub.getVoronoiFacetList([]); cj=np.array([[-30,-30],[1110,-30],[1110,1950],[-30,1950]],F); s.shard=[]; s.cc=c
+            for f,q in zip(fc,ce):
+                g=rg.normal(size=6); ar,p=cv2.intersectConvexConvex(f.astype(F),cj)
+                if ar>50 and p is not None: p=p.reshape(-1,2); s.shard.append((p,p.mean(0),g))   # nunca trozos mayores que la pantalla
         L=[]
         for f,q,g in s.shard:
             r=np.hypot(*(q-s.cc)); t0=r/5200.; e=d-t0; L.append((e,f,q,g,r))
