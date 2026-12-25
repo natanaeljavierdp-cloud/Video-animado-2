@@ -3,7 +3,7 @@ import numpy as np, struct, subprocess, soundfile as sf, os
 from scipy.signal import fftconvolve, butter, sosfilt
 from math import *
 from guion import *
-D='/tmp/w/aud/'; os.makedirs(D,exist_ok=True); SR=48000; SF2='/usr/share/sounds/sf2/FluidR3_GM.sf2'; DUR=68
+D='/tmp/w/aud/'; os.makedirs(D,exist_ok=True); SR=48000; SF2='/usr/share/sounds/sf2/FluidR3_GM.sf2'; DUR=71
 class Mid:
     CH=[0,1,2,3,4,5,6,7,8,10,11,12,13,14,15]
     def __init__(s): s.e={0:[]}; s.pr={}; s.nc=0
@@ -63,7 +63,7 @@ for i,t in enumerate(np.arange(16.75,18.,.125)): B.n(tm,t,38,.12,34+7*i)
 # 3. los ocho: golpe en cada nombre y pulso comun
 pulso(18.,T_FILA,.74); GN={}
 for i,c in enumerate(ORD):
-    t=q(TN[c],.125); GN[c]=t; golpe(t,114+i); k=['Dm','F','Gm','Dm','C','Dm','Bb','Dm'][i]
+    t=q(TH[c],.0625); GN[c]=t; golpe(t,114+i); k=['Dm','F','Gm','Dm','C','Dm','Bb','Dm'][i]
     for p in CHD[k][:3]: B.n(br,t,p,.7,92+2*i); B.n(ch,t,p+12,1.1,74+2*i)
     for j in range(4): B.n(dr,t-.25+j*.0625,38,.05,34+12*j)
     e=FIN[c]-t
@@ -113,14 +113,14 @@ def melo(a,b,ins,s,g=1.,pan=0.,st_=.125,h=()):
         if p!='r': [put(ins(int(p)+j,min(d*.94,b-t)),t,g*(.55 if j else 1),pan) for j in (0,)+tuple(h)]
         t+=d
 A=lambda c:(GN[c]+.12,FIN[c]-.05)
-a,b=A('taino'); ritmo(GN['taino'],b,'9.669.6.9.669.66',maraca); ritmo(GN['taino'],b,'9..6..8...9.6...',lambda v:madera(50,v)*.8); ritmo(GN['taino'],b,'...7..6....7..7.',lambda v:madera(57,v)*.7); put(caracola(50,1.3),T0['taino']+.02,.9); put(caracola(57,.9),GN['taino']+1.25,.5); melo(a+.5,b,ocarina,'74:3 77:1 79:4 77:2 74:2 72:2 74:6 r:2 77:2 74:2 72:4',.6,.2)
-a,b=A('azteca'); ritmo(GN['azteca'],b,'9..7.98.',lambda v:parche(72,v,.7)); ritmo(GN['azteca'],b,'9.7.8.79',lambda v:madera(55,v)*.75); ritmo(GN['azteca'],b,'.7.7.7.7',lambda v:madera(59,v)*.6); ritmo(GN['azteca'],b,'8.5.8.5.',cascabel); put(caracola(45,1.1),T0['azteca']+.02,.9); put(caracola(52,.9),GN['azteca']+.95,.75)
-a,b=A('maya'); ritmo(GN['maya'],b,'9.6.7.9.6.7.',lambda v:madera(48,v)*.8); ritmo(GN['maya'],b,'..7..5',lambda v:madera(55,v)*.7); ritmo(GN['maya'],b,'6.8.',maraca); ritmo(GN['maya'],b,'9.....7.',lambda v:parche(88,v)); melo(a,b,ocarina,'69:3 72:1 74:4 76:2 74:2 72:2 69:4 r:2 74:2 76:2 79:4 76:2 74:4',.75,-.2,h=(-5,)); put(caracola(47,.8),T0['maya']+.02,.6)
-a,b=A('inca'); ritmo(GN['inca'],b,'9...7.7.',lambda v:parche(66,v,.8)); ritmo(GN['inca'],b,'7.77',lambda v:cascabel(v)*.7); melo(a,b,zampona,'74:2 77:1 79:1 81:3 79:1 77:2 79:1 77:1 74:4 72:2 74:2 77:2 74:4',.9,.25,h=(-12,)); melo(a+.5,b,quena,'81:3 84:1 86:4 84:2 81:2 79:4 81:4',.45,-.25)
-a,b=A('guarani'); ritmo(GN['guarani'],b,'9.779.77',maraca); ritmo(GN['guarani'],b,'9...8...',lambda v:parche(58,v,.45)); ritmo(GN['guarani'],b,'9...7.7.',lambda v:madera(43,v)*.6); melo(a,b,quena,'76:2 74:1 76:1 79:4 76:2 74:2 71:4 74:4',.7,.15)
-a,b=A('mapuche'); ritmo(GN['mapuche'],b,'9..79.7.',lambda v:parche(82,v,.6)*1.15); ritmo(GN['mapuche'],b,'8..88.8.',cascabel); melo(GN['mapuche'],b,caracola,'50:6 57:2 50:4 r:2 57:2 50:4',.65,-.15); melo(a+.25,b,ocarina,'81:1 r:1 81:1 r:1 84:2 81:2 r:2 81:1 r:1 84:3',.4,.3)
-a,b=A('caribe'); ritmo(GN['caribe'],b,'9.79.79.9.79.799',maraca); ritmo(GN['caribe'],b,'9..8..9.8.9..8..',lambda v:parche(98,v)); ritmo(GN['caribe'],b,'9.....7.',lambda v:madera(45,v)*.8); put(caracola(48,1.0),T0['caribe']+.02,.9); put(caracola(55,1.4),GN['caribe']+1.35,.6); melo(a+.4,b,quena,'74:1 77:1 74:2 72:2 69:4 r:2 72:1 74:1 77:2 74:4',.5,.2)
-a,b=A('muisca'); ritmo(GN['muisca'],b,'9.....7.',lambda v:parche(70,v,.7)); ritmo(GN['muisca'],b,'6...5.6.',lambda v:cascabel(v)*1.2); ritmo(GN['muisca'],b,'..6...6.',maraca); melo(a,b,ocarina,'74:4 72:1 69:1 72:2 74:4 77:4 74:4',.85,-.1,h=(-12,)); put(caracola(50,.9),T0['muisca']+.02,.55)
+a,b=A('taino'); ritmo(T0['taino']+.3,b,'9.669.6.9.669.66',maraca); ritmo(T0['taino']+.3,b,'9..6..8...9.6...',lambda v:madera(50,v)*.8); ritmo(T0['taino']+.3,b,'...7..6....7..7.',lambda v:madera(57,v)*.7); put(caracola(50,1.3),T0['taino']+.02,.9); put(caracola(57,1.2),GN['taino']+.02,.6); melo(a+.5,b,ocarina,'74:3 77:1 79:4 77:2 74:2 72:2 74:6 r:2 77:2 74:2 72:4',.6,.2)
+a,b=A('azteca'); ritmo(T0['azteca']+.3,b,'9..7.98.',lambda v:parche(72,v,.7)); ritmo(T0['azteca']+.3,b,'9.7.8.79',lambda v:madera(55,v)*.75); ritmo(T0['azteca']+.3,b,'.7.7.7.7',lambda v:madera(59,v)*.6); ritmo(T0['azteca']+.3,b,'8.5.8.5.',cascabel); put(caracola(45,1.1),T0['azteca']+.02,.9); put(caracola(52,.8),GN['azteca']+.02,.75)
+a,b=A('maya'); ritmo(T0['maya']+.3,b,'9.6.7.9.6.7.',lambda v:madera(48,v)*.8); ritmo(T0['maya']+.3,b,'..7..5',lambda v:madera(55,v)*.7); ritmo(T0['maya']+.3,b,'6.8.',maraca); ritmo(T0['maya']+.3,b,'9.....7.',lambda v:parche(88,v)); melo(a,b,ocarina,'69:3 72:1 74:4 76:2 74:2 72:2 69:4 r:2 74:2 76:2 79:4 76:2 74:4',.75,-.2,h=(-5,)); put(caracola(47,.8),T0['maya']+.02,.6)
+a,b=A('inca'); ritmo(T0['inca']+.3,b,'9...7.7.',lambda v:parche(66,v,.8)); ritmo(T0['inca']+.3,b,'7.77',lambda v:cascabel(v)*.7); melo(a,b,zampona,'74:2 77:1 79:1 81:3 79:1 77:2 79:1 77:1 74:4 72:2 74:2 77:2 74:4',.9,.25,h=(-12,)); melo(a+.5,b,quena,'81:3 84:1 86:4 84:2 81:2 79:4 81:4',.45,-.25)
+a,b=A('guarani'); ritmo(T0['guarani']+.3,b,'9.779.77',maraca); ritmo(T0['guarani']+.3,b,'9...8...',lambda v:parche(58,v,.45)); ritmo(T0['guarani']+.3,b,'9...7.7.',lambda v:madera(43,v)*.6); melo(a,b,quena,'76:2 74:1 76:1 79:4 76:2 74:2 71:4 74:4',.7,.15)
+a,b=A('mapuche'); ritmo(T0['mapuche']+.3,b,'9..79.7.',lambda v:parche(82,v,.6)*1.15); ritmo(T0['mapuche']+.3,b,'8..88.8.',cascabel); melo(GN['mapuche'],b,caracola,'50:6 57:2 50:4 r:2 57:2 50:4',.65,-.15); melo(a+.25,b,ocarina,'81:1 r:1 81:1 r:1 84:2 81:2 r:2 81:1 r:1 84:3',.4,.3)
+a,b=A('caribe'); ritmo(T0['caribe']+.3,b,'9.79.79.9.79.799',maraca); ritmo(T0['caribe']+.3,b,'9..8..9.8.9..8..',lambda v:parche(98,v)); ritmo(T0['caribe']+.3,b,'9.....7.',lambda v:madera(45,v)*.8); put(caracola(48,1.0),T0['caribe']+.02,.9); put(caracola(55,1.3),GN['caribe']+.02,.6); melo(a+.4,b,quena,'74:1 77:1 74:2 72:2 69:4 r:2 72:1 74:1 77:2 74:4',.5,.2)
+a,b=A('muisca'); ritmo(T0['muisca']+.3,b,'9.....7.',lambda v:parche(70,v,.7)); ritmo(T0['muisca']+.3,b,'6...5.6.',lambda v:cascabel(v)*1.2); ritmo(T0['muisca']+.3,b,'..6...6.',maraca); melo(a,b,ocarina,'74:4 72:1 69:1 72:2 74:4 77:4 74:4',.85,-.1,h=(-12,)); put(caracola(50,.9),T0['muisca']+.02,.55)
 # caracolas que abren el torneo y los ejercitos
 put(caracola(50,1.6),10.95,.8); put(caracola(57,1.4),11.0,.5); put(caracola(50,1.4),53.5,.6); ritmo(53.5,57.4,'9.7.9.79',lambda v:madera(48,v)*.6); ritmo(45.5,53.4,'7...6.6.',maraca)
 if __name__=='__main__':
