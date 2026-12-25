@@ -114,8 +114,10 @@ def pueblo(im,n,t):
     for i,(c,tx) in enumerate(B):
         d=t-TB[c]+.03
         if d<0: continue
-        s=aparece(d,.2); fr=int(t*24+i*13)%48; q=bandera(c,fr); y=450; pon(im,q,x0+i*gap,y,s*w/q.shape[1]*1.22,min(1,d*10)*e); l=etiqueta(tx,30 if m<3 else 27 if m==3 else 25,st=5); pon(im,l,x0+i*gap,y+w*.40+22,min(s,1.),min(1,d*8)*e)
-    if n=='caribe' and t>38.52: d=t-38.52; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,640,aparece(d,.2),min(1,d*8)*e)
+        s=aparece(d,.2); fr=int(t*24+i*13)%48; q=bandera(c,fr); y=450; pon(im,q,x0+i*gap,y,s*w/q.shape[1]*1.22,min(1,d*10)*e); 
+        if n=='caribe' and t>38.52: continue
+        l=etiqueta(tx,30 if m<3 else 27 if m==3 else 25,st=5); pon(im,l,x0+i*gap,y+w*.40+22,min(s,1.),min(1,d*8)*e)
+    if n=='caribe' and t>38.52: d=t-38.52; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,594,aparece(d,.2),min(1,d*8)*e)
     d=t-a-.42
     if d>0: pon(im,chapa(1),540,1594+(1-min(d/.25,1))**2*60,aparece(d,.22)*.92,min(1,d*7)*e)
 def subtitulos(im,t,Y=1440):
