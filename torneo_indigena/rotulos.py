@@ -110,14 +110,14 @@ def aparece(d,a=.16): return .6+.4*G.back(d/a) if d<a else 1.
 def pueblo(im,n,t):
     t0,a,b=G.T0[n],G.TH[n]-.02,G.FIN[n]; e=min(1,(b-t)*12)
     if t>=a: d=t-a; s=1+1.0*(1-min(d/.13,1))**2 if d<.13 else 1+.035*sin((d-.13)*30)*exp(-(d-.13)*11)+.006*d; pon(im,brillo(nombre(n),(d-.15)/.55),540,262,s,min(1,d*14)*e)
-    B=BD[n]; m=len(B); w={1:300,2:270,3:250,4:206}[m]; gap=w*(1.20 if m==3 else 1.08); x0=540-gap*(m-1)/2
+    B=BD[n]; m=len(B); w={1:300,2:270,3:250,4:206}[m]; gap=w*(1.20 if m==3 else 1.08); x0=540-gap*(m-1)/2; yb=float(-262*(1-G.sm(t,a-.13,a+.02)))   # las banderas esperan arriba y bajan cuando cae el nombre: no tapan el movimiento
     for i,(c,tx) in enumerate(B):
         d=t-TB[c]+.03
         if d<0: continue
-        s=aparece(d,.2); fr=int(t*24+i*13)%48; q=bandera(c,fr); y=450; pon(im,q,x0+i*gap,y,s*w/q.shape[1]*1.22,min(1,d*10)*e); 
+        s=aparece(d,.2); fr=int(t*24+i*13)%48; q=bandera(c,fr); y=450+yb; pon(im,q,x0+i*gap,y,s*w/q.shape[1]*1.22,min(1,d*10)*e); 
         if n=='caribe' and t>T_ANT: continue
         l=etiqueta(tx,30 if m<3 else 27 if m==3 else 25,st=5); pon(im,l,x0+i*gap,y+w*.40+22,min(s,1.),min(1,d*8)*e)
-    if n=='caribe' and t>T_ANT: d=t-T_ANT; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,594,aparece(d,.2),min(1,d*8)*e)
+    if n=='caribe' and t>T_ANT: d=t-T_ANT; pon(im,etiqueta('Venezuela y Antillas Menores',40,(255,226,120),st=7),540,594+yb,aparece(d,.2),min(1,d*8)*e)
     d=t-a-.42
     if d>0: pon(im,chapa(1),540,1700+(1-min(d/.25,1))**2*60,aparece(d,.22)*.92,min(1,d*7)*e)
 def subtitulos(im,t,Y=1440):

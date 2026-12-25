@@ -178,7 +178,7 @@ class Comp:
             for _ in range(9):   # manda la velocidad mayor alrededor
                 sh=[np.roll(np.roll(b,i,0),j,1) for i in (-1,0,1) for j in (-1,0,1)]; gg=np.stack([np.hypot(a[...,0],a[...,1])*a[...,2] for a in sh]); a=np.argmax(gg,0); nb=np.take_along_axis(np.stack(sh),a[None,...,None],0)[0]; 
                 mg_=np.hypot(nb[...,0],nb[...,1])*.5>_*4; up=(b[...,2]==0)&mg_; b[up]=nb[up]
-            own=cv2.resize(cv2.GaussianBlur((b[...,2]>0).astype(F),(0,0),.8),(W_,H_)); den=cv2.GaussianBlur(b[...,2],(0,0),1.)+1e-3; bx=cv2.resize(cv2.GaussianBlur(b[...,0]*b[...,2],(0,0),1.)/den,(W_,H_)); by=cv2.resize(cv2.GaussianBlur(b[...,1]*b[...,2],(0,0),1.)/den,(W_,H_)); own=np.clip(own*1.4,0,1); vx=vx*(1-own)+np.clip(bx,-200,200)*own; vy=vy*(1-own)+np.clip(by,-200,200)*own
+            own=cv2.resize(cv2.GaussianBlur((b[...,2]>0).astype(F),(0,0),.8),(W_,H_)); den=cv2.GaussianBlur(b[...,2],(0,0),1.)+1e-3; bx=cv2.resize(cv2.GaussianBlur(b[...,0]*b[...,2],(0,0),1.)/den,(W_,H_)); by=cv2.resize(cv2.GaussianBlur(b[...,1]*b[...,2],(0,0),1.)/den,(W_,H_)); own=np.clip(own*1.4,0,1); hb=np.maximum(np.hypot(bx,by)/30,1); own=cv2.GaussianBlur(own,(0,0),7); vx=vx*(1-own)+bx/hb*own; vy=vy*(1-own)+by/hb*own
         g=np.hypot(vx,vy); mg=float(np.percentile(g[::8,::8],96)); gx=float(g[::4,::4].max())
         if gx<2: return out
         vx=cv2.blur(vx,(9,9)); vy=cv2.blur(vy,(9,9)); k_=int(np.clip(mg/3.,6,30)); a=np.zeros_like(out)
