@@ -1,0 +1,25 @@
+CAPITAL CURIOSO — ¿Quién trae los regalos en Latinoamérica? (Especial de Navidad)
+CRÉDITOS Y LICENCIAS
+
+MÚSICA
+Nombre: "Parranda Curiosa"
+Autor: pieza original compuesta por programación para este video (cuatro, guitarra, bajo, maracas, congas, güiro, flauta, campanitas y cascabeles).
+Enlace: no aplica; no se tomó de ninguna página. La partitura MIDI y la mezcla se generaron en este proyecto.
+Licencia: uso libre, también comercial, por Capital Curioso. No es versión ni adaptación de ningún villancico conocido. Sin voces.
+Sonidos de instrumentos: FluidR3 GM SoundFont, de Frank Wen — licencia MIT — https://packages.debian.org/sid/fluid-soundfont-gm
+
+EFECTOS DE SONIDO
+Whoosh, cascabeles, campanas, patines, piñata, pasos de camello, golpes graves y demás: sintetizados para este video. Sin sonidos de terceros.
+
+VOZ
+ElevenLabs, voz "Jaider - Narration Spanish" (una sola toma, sin filtros; solo se ajustó el volumen).
+
+IMÁGENES Y MODELOS
+Mapa satelital: NASA Blue Marble y Black Marble (NASA EOSDIS GIBS) — dominio público — https://earthdata.nasa.gov/gibs
+Fronteras: Natural Earth — dominio público — https://www.naturalearthdata.com
+Texturas: ambientCG — CC0 — https://ambientcg.com
+Personas (malla base): MakeHuman — CC0 — http://www.makehumancommunity.org
+Banderas y video de cierre: archivos de Capital Curioso (Google Drive).
+Tipografía: Poppins — SIL Open Font License — https://fonts.google.com/specimen/Poppins
+Emoji: Noto Color Emoji — SIL Open Font License — https://github.com/googlefonts/noto-emoji
+Escenarios 3D: modelados para este video en Blender.
