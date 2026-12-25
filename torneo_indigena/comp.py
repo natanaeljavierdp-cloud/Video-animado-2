@@ -99,7 +99,7 @@ class Comp:
         M=me['cam']; s.C=M[:3,3]; s.R=M[:3,:3]; s.tf=tan(radians(float(me['fov']))/2); al=im[...,3]; rgb=im[...,:3]/np.maximum(al,1e-3)[...,None]*(al>.02)[...,None]; bg=1-al; Z=np.where(al<.02,1e9,Z); s.Z=Z; R=s.R.astype(F); tf=F(s.tf); rx,ry=s.rx*tf,s.ry*tf
         dx,dy,dz=[(R[i,0]*rx+R[i,1]*ry-R[i,2]) for i in range(3)]; ln=np.sqrt(dx*dx+dy*dy+dz*dz); Zc=np.minimum(Z,6000); X,Y,Q=F(s.C[0])+dx*Zc,F(s.C[1])+dy*Zc,F(s.C[2])+dz*Zc
         lo,hi=me['lo']-.04,me['hi']+.04
-        if n in('fila','final'): lo,hi=np.array([-7.,-1.4,0]),np.array([7.,1.1 if n=='fila' else 3.5,5.8])   # las armas en alto tambien cuentan como cuerpo
+        if n in('fila','final'): lo,hi=np.array([-7.,-3.3,0]),np.array([7.,1.1 if n=='fila' else 3.5,5.8])   # las armas en alto tambien cuentan como cuerpo
         s.cuerpo=((X>lo[0])&(X<hi[0])&(Y>lo[1])&(Y<hi[1])&(Q>me['pos'][2]+.10)&(Q<hi[2])).astype(F); s.cuerpo=cv2.GaussianBlur(s.cuerpo,(0,0),1.)
         nx,ny,nq=s.normales(X,Y,Q,Zc); nl=nx*s.sol[0]+ny*s.sol[1]+nq*s.sol[2]
         nl[:,0]=nl[:,1]; nl[:,-1]=nl[:,-2]; nl[0]=nl[1]; nl[-1]=nl[-2]; sh=s.sombra(X,Y,Q,me); sh=cv2.GaussianBlur(sh,(0,0),1.1)*np.clip(nl*4+.35,0,1)*(1-.65*s.cuerpo); rgb=rgb*(1-sh[...,None]*(1-V(*a['sombra'])))
