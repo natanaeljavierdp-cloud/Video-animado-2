@@ -232,6 +232,11 @@ class Person:
             el=np.clip((tgt_[2]-(X['spine_03']+Rb['spine_03']@(H[ua]-H['spine_03']))[2])/.6,0,1)
             Rb[cl]=Rb['spine_03']@eul(0,-sg*20*el,0); X[cl]=chest(H[cl]); X[ua]=X[cl]+Rb[cl]@(H[ua]-H[cl])
             pole=Rb['spine_03']@np.asarray(p.get('pole_'+q,(sg*.5,.6,-.6)),float)
+            gp=p['grip'](s,q,chest,Rb['spine_03'],X) if p.get('grip') is not None else None   # combate: (palma, eje del arma) en mundo
+            if gp is not None:
+                Pt,da=gp; k0=nz(H['middle_01_'+q]-H[ha]); a0=H['index_01_'+q]-H['pinky_01_'+q]; a0=nz(a0-k0*(a0@k0)); pn0=nz(np.cross(H['index_01_'+q]-H[ha],H['pinky_01_'+q]-H[ha]))*(1 if q=='l' else -1); of=(H['middle_01_'+q]*.55+H['index_01_'+q]*.45-H[ha])*.93+pn0*.030; B0=np.stack([k0,a0,np.cross(k0,a0)],1); tgt_=Pt-nz(Pt-X[ua])*.08
+                for _ in range(5):
+                    E_,Hn=ik(X[ua],tgt_,s.L['a1'+q],s.L['a2'+q],pole); f_=nz(Hn-E_); a_=nz(da-f_*(da@f_)*.55); k_=f_-a_*(a_@f_); k_=nz(k_); Rh=np.stack([k_,a_,np.cross(k_,a_)],1)@B0.T; tgt_=tgt_*.3+(Pt-Rh@of)*.7
             E_,Hn=ik(X[ua],tgt_,s.L['a1'+q],s.L['a2'+q],pole)
             back=np.array([0,1.,0.]); d1r=H[la]-H[ua]; d2r=H[ha]-H[la]; nr=np.cross(d1r,back)
             d1=E_-X[ua]; d2=Hn-E_; n=np.cross(d1,d2); n=n if np.linalg.norm(n)>1e-5 else np.cross(pole,d1)*-1
@@ -246,6 +251,10 @@ class Person:
             if p.get('hdir_'+q) is not None:
                 cur=nz(hr@(H['middle_01_'+q]-H[ha])); want=nz(p['hdir_'+q]); ax=np.cross(cur,want); an=np.arccos(np.clip(cur@want,-1,1)); an=min(an,1.35)
                 if an>1e-3: hr=rotax(ax,an)@hr
+            if gp is not None:   # hombro: giro repartido para no estrangular la piel
+                b0=Rb[cl]@d1r; ax=np.cross(b0,d1); sn=np.linalg.norm(ax); Sw=(rotax(ax,np.arctan2(sn,b0@d1)) if sn>1e-6 else np.eye(3))@Rb[cl]; Rq=Rb[ua]@Sw.T; an=np.arctan2(np.array([Rq[2,1]-Rq[1,2],Rq[0,2]-Rq[2,0],Rq[1,0]-Rq[0,1]])@nz(d1)/2,(np.trace(Rq)-1)/2); Rb[ua]=rotax(d1,np.clip(an,-2.2,2.2)*.45)@Sw; s.ro_=getattr(s,'ro_',{}); s.ro_[q]=an
+            if gp is not None:   # el giro de la muneca se reparte con el antebrazo
+                v=Rb[la]@a0; v=v-d2*(v@d2)/(d2@d2); w=Rh@a0; w=w-d2*(w@d2)/(d2@d2); an=np.arctan2(np.cross(v,w)@nz(d2),v@w); Rb[la]=rotax(d2,an*.5)@Rb[la]; hr=Rh; s.tw_=getattr(s,'tw_',{}); s.tw_[q]=an
             Rb[ha]=hr; X[ha]=Hn
             pn=np.cross(H['index_01_'+q]-H[ha],H['pinky_01_'+q]-H[ha])*sg   # normal de palma
             cu=p.get('curl_'+q,30)
@@ -260,10 +269,12 @@ class Person:
             Rf=(R('z',fy)@R('x',fp))[:3,:3]; 
             ank=ft+Rf@(H[fo]*[0,1,1]-[0,H[ba][1],0])+[0,0,0]   # ft = apoyo de la punta
             fwd=(R('z',fy*.5+p.get('yaw',0)*.5 if abs(fy-p.get('yaw',0))<180 else fy)[:3,:3])@np.array([sg*.18,-1,0])
+            if p.get('legR') is not None: fwd=p['legR']@np.array([sg*.18,-1,0])
+            if p.get('Rf_'+q) is not None: Rf=p['Rf_'+q]; ank=p['ank_'+q]
             K,An=ik(X[th],ank,s.L['l1'+q],s.L['l2'+q],fwd)
             d1r=H[ca]-H[th]; d2r=H[fo]-H[ca]; fr=np.array([0,-1.,0]); nr=np.cross(d1r,fr); n=np.cross(K-X[th],fwd)
             Rb[th]=frame(K-X[th],n)@frame(d1r,nr).T; Rb[ca]=frame(An-K,n)@frame(d2r,nr).T; X[ca]=K; X[fo]=An
-            Rb[fo]=Rf; X[ba]=An+Rf@(H[ba]-H[fo]); Rb[ba]=(R('z',fy)@R('x',fp*.25))[:3,:3]
+            Rb[fo]=Rf; X[ba]=An+Rf@(H[ba]-H[fo]); Rb[ba]=Rf if p.get('Rf_'+q) is not None else (R('z',fy)@R('x',fp*.12))[:3,:3]
         Rb['Root']=Y; X['Root']=root+Y@H['Root']
         M=np.zeros((len(BN),3,4),np.float32)
         for b,i in BI.items(): M[i,:,:3]=Rb[b]; M[i,:,3]=X[b]-Rb[b]@H[b]
@@ -296,13 +307,19 @@ class Skirt:
     def update(s,fn,t,p):
         a,h=s.a,s.h; nt,nh=s.nt,s.nh; per=s.p; B=per.B
         X=per.X['pelvis']; Rp=per.Rb['pelvis']; wc=X+Rp@(np.array([0,0,s.z0])-B.head['pelvis'])
+        if p.get('grip') is not None and s.len<.2: Rp=per.Rb['spine_01']; wc=per.X['spine_01']+Rp@(np.array([0,0,s.z0])-B.head['spine_01'])   # el cinturon va con la cintura
         dt=.04; q0=fn(t-dt); w=radians(p.get('yaw',0)-q0.get('yaw',0))/dt; vel=(np.asarray(p['pos'],float)-np.asarray(q0['pos'],float))/dt
         # retraso por altura
         lagt=[fn(t-s.lag*x) for x in (0,.35,.7,1.)]
-        yaw=np.interp(h,[0,.35,.7,1],[q.get('yaw',0) for q in lagt]); px=np.interp(h,[0,.35,.7,1],[q['pos'][0] for q in lagt]); py=np.interp(h,[0,.35,.7,1],[q['pos'][1] for q in lagt])
+        yaw=np.interp(h,[0,.35,.7,1],[q.get('yaw',0) for q in lagt]); ps_=np.asarray(p['pos'],float)
+        if p.get('grip') is not None:
+            for q in lagt: 
+                e=np.asarray(q['pos'],float)-ps_; q['pos']=ps_+e*min(1,.13/(np.linalg.norm(e)+1e-6)); q['yaw']=p['yaw']+np.clip(q['yaw']-p['yaw'],-38,38)
+            yaw=np.interp(h,[0,.35,.7,1],[q.get('yaw',0) for q in lagt])
+        px=np.interp(h,[0,.35,.7,1],[q['pos'][0] for q in lagt]); py=np.interp(h,[0,.35,.7,1],[q['pos'][1] for q in lagt])
         ps=np.asarray(p['pos'],float)
         fl=np.clip(abs(w)/9,0,1)*.30+np.clip(np.linalg.norm(vel)*.05,0,.06)
-        rb=s.r+fl; hh=h**(.72 if s.bell>=1 else 1.0)
+        fl*=min(1,(s.len/.45)**2); rb=s.r+fl; hh=h**(.72 if s.bell>=1 else 1.0)
         ca,sa=np.sin(a),-np.cos(a)
         hk=.16/s.len; ex=s.rx+(s.hx-s.rx)*sm(h,-.2*hk,hk); ey=np.where(sa[:,None]<0,abs(s.ry0),abs(s.ry1))+(s.hy-np.where(sa[:,None]<0,abs(s.ry0),abs(s.ry1)))*sm(h,-.2*hk,hk)[None]
         ph=t*1.6; A=a[:,None]
@@ -315,14 +332,20 @@ class Skirt:
         cy,sy=np.cos(np.radians(yaw)),np.sin(np.radians(yaw))
         loc=np.stack([x*cy-y*sy+px-ps[0],x*sy+y*cy+py-ps[1],zz],-1)
         # cintura sigue la pelvis; abajo cuelga vertical
-        Y=R('z',p.get('yaw',0))[:3,:3]; rel=Rp@Y.T; k=(1-sm(h,0,.5))[None,:,None]
+        Y=R('z',p.get('yaw',0))[:3,:3]; rel=Rp@Y.T; k=(1-sm(h,0,.5))[None,:,None]; ro=float(np.clip(p.get('roll',0),0,1)); k=k*(1-ro)+ro if s.len>.2 else k*0+1
         v=wc+loc@rel.T*k+loc*(1-k)
+        if ro>.01 and s.len>.2:   # al rodar la falda envuelve los muslos
+            dl=[Rp.T@nz(per.X['calf_'+q]-per.X['thigh_'+q]) for q in 'lr']; dm=nz(dl[0]+dl[1]); th=np.arctan2(-dm[1],-dm[2]); an=th*sm(h,.02,.42); ds=-zz.mean(0); cy_=np.r_[0,np.cumsum(-np.sin((an[1:]+an[:-1])/2)*np.diff(ds))]; cz_=np.r_[0,np.cumsum(-np.cos((an[1:]+an[:-1])/2)*np.diff(ds))]; yy_=y*.80; L_=np.stack([np.broadcast_to(x,(nt,nh)),cy_[None]+yy_*np.cos(an)[None],cz_[None]-yy_*np.sin(an)[None]],-1); v2=wc+L_@Rp.T; v=v*(1-ro)+v2*ro
         # rodillas empujan la tela
         for q in 'lr':
             for J in (per.X['calf_'+q],per.X['calf_'+q]*.5+per.X['thigh_'+q]*.5,per.X['calf_'+q]*.5+per.X['foot_'+q]*.5):
-                d=v[...,:2]-J[:2]; dz=(v[...,2]-J[2])/.22; g=np.exp(-dz*dz); out=nz(v[...,:2]-wc[:2]); 
-                pr=((J[:2]-wc[:2])*out).sum(-1)+.095; cur=((v[...,:2]-wc[:2])*out).sum(-1); lat=np.exp(-((d-out*(d*out).sum(-1,keepdims=True))**2).sum(-1)/.02)
+                d=v[...,:2]-J[:2]; dz=(v[...,2]-J[2])/.22; g=np.exp(-dz*dz)*(sm(h,-.02,.13)[None] if s.len>.2 else 0); out=nz(v[...,:2]-wc[:2]); 
+                pr=((J[:2]-wc[:2])*out).sum(-1)+(.112 if p.get('grip') is not None else .095); cur=((v[...,:2]-wc[:2])*out).sum(-1); lat=np.exp(-((d-out*(d*out).sum(-1,keepdims=True))**2).sum(-1)/.02)
                 v[...,:2]+=out*(np.maximum(pr-cur,0)*g*lat)[...,None]
+        if p.get('grip') is not None:   # la tela nunca atraviesa los muslos ni las piernas
+            for q in 'lr':
+                for A_,B_,r0,r1 in ((per.X['thigh_'+q],per.X['calf_'+q],.112,.088),(per.X['calf_'+q],per.X['foot_'+q],.085,.065)):
+                    ab=B_-A_; u_=np.clip(((v-A_)@ab)/(ab@ab),0,1)[...,None]; d=v-A_-ab*u_; n_=np.linalg.norm(d,axis=-1,keepdims=True)+1e-6; rr_=r0+(r1-r0)*u_; v=v+d/n_*np.maximum(rr_-n_,0)*(h>.06)[None,:,None]*(s.len>.2)
         if s.hold:
             for q,(ang,hh_) in s.hold.items():
                 if p.get('hold_'+q,1)<=0: continue
