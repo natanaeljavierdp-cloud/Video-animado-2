@@ -107,14 +107,16 @@ if __name__=='__main__':
         k=int(p*SR); print('silencio en',p,round(20*np.log10(np.abs(v[k-480:k+480]).max()+1e-9),1),'dB'); ls+=[v[a0:k],np.zeros(int(d*SR))]; a0=k
     v=np.concatenate(ls+[v[a0:],np.zeros(N)])[:N]; g=-14-M.integrated_loudness(es(v[:int(66.6*SR)])); v=v*10**(g/20); print('ganancia voz %.2f dB pico %.2f'%(g,20*np.log10(np.abs(v).max())))
     mu,_=sf.read(D+'musica.wav'); mu=mu[:N]; fx=X*.85+A*1.15
-    e=np.sqrt(np.maximum(uniform_filter1d(v**2,int(.03*SR)),0)); s=np.clip(e/.036,0,1); s=maximum_filter1d(s,int(.12*SR)); s=uniform_filter1d(s,int(.16*SR)); dm,df=10**(-5.5*s/20),10**(-6*s/20)   # la voz abre hueco
+    e=np.sqrt(np.maximum(uniform_filter1d(v**2,int(.03*SR)),0)); s=np.clip(e/.036,0,1); s=maximum_filter1d(s,int(.12*SR)); s=uniform_filter1d(s,int(.16*SR)); dm,df=10**(-9*s/20),10**(-10*s/20)   # la voz abre hueco
     dip=lambda m,k:m-sosfilt(butter(1,[900,3800],'band',fs=SR,output='sos'),m,axis=0)*(k*s)[:,None]
     def nivel(m,d,k,obj):
-        m=dip(m,k)*d[:,None]; pk=np.maximum(uniform_filter1d(np.sqrt((m**2).mean(1)),int(.3*SR)),1e-5); th=np.percentile(pk,60)*1.5; m=m*np.minimum(1,(th/pk)**.45)[:,None]; return beds(m,obj)
-    mu=nivel(mu,dm,.35,-23.); fx=nivel(fx,df,.45,-26.); fade=env(lambda t:1-sm(t,TF-1.3,TF-.02)); bed=(mu+fx)*fade[:,None]
+        pk=np.maximum(uniform_filter1d(np.sqrt((m**2).mean(1)),int(.3*SR)),1e-5); th=np.percentile(pk,60)*1.5; m=m*np.minimum(1,(th/pk)**.45)[:,None]; m=beds(m,obj); return dip(m,k)*d[:,None]   # nivel fijado sin voz; la voz lo baja aun mas
+    mu=nivel(mu,dm,.35,-32.); fx=nivel(fx,df,.45,-34.); fade=env(lambda t:1-sm(t,TF-1.3,TF-.02)); bed=(mu+fx)*fade[:,None]
     ve=maximum_filter1d(np.sqrt(np.maximum(uniform_filter1d(v**2,int(.12*SR)),0)),int(.45*SR)); be=np.sqrt(np.maximum(uniform_filter1d((bed**2).mean(1),int(.12*SR)),0))+1e-6; cap=np.where(ve>.03,np.minimum(1,ve*10**(-7/20)/be),1.); cap=uniform_filter1d(-maximum_filter1d(-cap,int(.10*SR)),int(.10*SR)); bed*=cap[:,None]
     tot=np.abs(v[:,None]+bed).max(1); lim=.85; need=np.where(tot>lim,np.clip((lim-np.abs(v))/np.maximum(np.abs(bed).max(1),1e-6),0,1),1.); need=-maximum_filter1d(-need,int(.006*SR)); need=uniform_filter1d(need,int(.006*SR)); bed*=need[:,None]
     mix=v[:,None]+bed; print('LUFS voz %.1f musica %.1f efectos %.1f mezcla %.1f pico %.2f'%(M.integrated_loudness(es(v)),M.integrated_loudness(mu),M.integrated_loudness(fx),M.integrated_loudness(mix),20*np.log10(np.abs(mix).max())))
     r=lambda x:np.sqrt(np.maximum(uniform_filter1d((x if x.ndim==1 else x.mean(1))**2,int(.25*SR)),0))[::SR//4]; a,b=r(v),r(bed); k=a>.03; q=20*np.log10(a[k]/np.maximum(b[k],1e-6)); print('voz sobre fondo dB: min %.1f p5 %.1f mediana %.1f'%(q.min(),np.percentile(q,5),np.median(q)))
     sf.write(D+'mezcla.wav',mix.astype(np.float32),SR,subtype='FLOAT')
+    hb=e>.036; db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
+    for n,x in (('musica',mu),('efectos',fx)): print(n,'respecto a la voz: con voz %.1f dB, en pausas %.1f dB'%(db(x[hb])-db(v[hb]),db(x[s<.02])-db(v[hb])))
     for n,x in (('mu',mu),('fx',fx)): print(n,[round(float(20*np.log10(np.sqrt((x[int(p*SR):int((p+.8)*SR)]**2).mean())+1e-6)),1) for p in (0.5,5,7.8,9,12,16,19,23,26,30,33,35,38,41,44,51,55.6,59,64)])
