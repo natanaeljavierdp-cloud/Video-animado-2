@@ -98,7 +98,9 @@ class Comp:
         f=OpenEXR.File(fn+'.exr'); im=f.parts[0].channels['ViewLayer.Combined'].pixels.astype(F); Z=f.parts[1].channels['ViewLayer.Depth.Z'].pixels.astype(F); me=dict(np.load(fn+'.npz')); n,_,_=G.esc(t); s.ambiente(n); a=s.A
         M=me['cam']; s.C=M[:3,3]; s.R=M[:3,:3]; s.tf=tan(radians(float(me['fov']))/2); al=im[...,3]; rgb=im[...,:3]/np.maximum(al,1e-3)[...,None]*(al>.02)[...,None]; bg=1-al; Z=np.where(al<.02,1e9,Z); s.Z=Z; R=s.R.astype(F); tf=F(s.tf); rx,ry=s.rx*tf,s.ry*tf
         dx,dy,dz=[(R[i,0]*rx+R[i,1]*ry-R[i,2]) for i in range(3)]; ln=np.sqrt(dx*dx+dy*dy+dz*dz); Zc=np.minimum(Z,6000); X,Y,Q=F(s.C[0])+dx*Zc,F(s.C[1])+dy*Zc,F(s.C[2])+dz*Zc
-        lo,hi=me['lo']-.04,me['hi']+.04; s.cuerpo=((X>lo[0])&(X<hi[0])&(Y>lo[1])&(Y<hi[1])&(Q>me['pos'][2]+.10)&(Q<hi[2])).astype(F); s.cuerpo=cv2.GaussianBlur(s.cuerpo,(0,0),1.)
+        lo,hi=me['lo']-.04,me['hi']+.04
+        if n in('fila','final'): lo,hi=np.array([-7.,-1.4,0]),np.array([7.,1.1 if n=='fila' else 3.5,5.8])   # las armas en alto tambien cuentan como cuerpo
+        s.cuerpo=((X>lo[0])&(X<hi[0])&(Y>lo[1])&(Y<hi[1])&(Q>me['pos'][2]+.10)&(Q<hi[2])).astype(F); s.cuerpo=cv2.GaussianBlur(s.cuerpo,(0,0),1.)
         nx,ny,nq=s.normales(X,Y,Q,Zc); nl=nx*s.sol[0]+ny*s.sol[1]+nq*s.sol[2]
         nl[:,0]=nl[:,1]; nl[:,-1]=nl[:,-2]; nl[0]=nl[1]; nl[-1]=nl[-2]; sh=s.sombra(X,Y,Q,me); sh=cv2.GaussianBlur(sh,(0,0),1.1)*np.clip(nl*4+.35,0,1)*(1-.65*s.cuerpo); rgb=rgb*(1-sh[...,None]*(1-V(*a['sombra'])))
         ao=np.clip(1-(Q-(-.0))/.5,0,1)*0
@@ -124,8 +126,8 @@ class Comp:
         if sz>0 and a['god']>0:
             x,y=float(np.clip(sx/4,-300,570)),float(np.clip(sy/4,-400,800)); r=np.clip(sm_-.55,0,1.2)*cv2.resize((np.minimum(Zc,s.dw if s.dw is not None else 1e9)>60).astype(F),(270,480),interpolation=cv2.INTER_AREA)[...,None]; wg=np.exp(-((np.mgrid[:480,:270][1]-x)**2+(np.mgrid[:480,:270][0]-y)**2)/170**2).astype(F)[...,None]; r=r*(.35+wg)
             for k in range(6): z=1+.035*1.75**k; Mx=np.array([[z,0,x*(1-z)],[0,z,y*(1-z)]],F); r=(r+cv2.warpAffine(r,Mx,(270,480),borderMode=cv2.BORDER_CONSTANT)*.94)/1.9
-            out+=cv2.resize(r,(W_,H_))*V(1.,.88,.68)*F(a['god']*.55)*(1-.82*s.cuerpo[...,None])
-        b=cv2.GaussianBlur(hi_,(0,0),2.2)*.30+cv2.GaussianBlur(hi_,(0,0),8)*.25+cv2.GaussianBlur(hi_,(0,0),24)*.25; out+=cv2.resize(b,(W_,H_))*V(1.05,.97,.86)*(1-.55*s.cuerpo[...,None])
+            out+=cv2.resize(r,(W_,H_))*V(1.,.88,.68)*F(a['god']*.55)*(1-(.97 if n in('fila','final') else .82)*s.cuerpo[...,None])
+        b=cv2.GaussianBlur(hi_,(0,0),2.2)*.30+cv2.GaussianBlur(hi_,(0,0),8)*.25+cv2.GaussianBlur(hi_,(0,0),24)*.25; out+=cv2.resize(b,(W_,H_))*V(1.05,.97,.86)*(1-(.88 if n in('fila','final') else .55)*s.cuerpo[...,None])
         s.oro_(out,t,n,me); out=s.mblur(out,t,n,X,Y,Q,Zc,me); return s.final(out,a['exp'],a['sat'],fr)
     def final(s,out,exp_=1.,sat=1.06,fr=0,vig=True):
         out=out*F(exp_); g=out@V(.25,.65,.10); out=np.clip(g[...,None]+(out-g[...,None])*F(sat),0,None); out=out*(.86+.14*np.clip(out/.30,0,1)); th=F(.60); out=np.where(out>th,th+(1-th)*(1-np.exp(-(out-th)/(1-th)*.85)),out); out=out*s.vig if vig else out
