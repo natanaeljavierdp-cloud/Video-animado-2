@@ -1,5 +1,6 @@
 """Duelo, America, plaza con los ocho y retratos del cuadro"""
 from escena import *
+import guardias as GD
 NEJ=24   # guerreros de ejemplo que aparecen detras de cada uno
 def pos_ej(i,k):
     """lugar del guerrero k en la columna i"""
@@ -19,21 +20,21 @@ class Especial(Escena):
         s.limpia(); LU.mats2(); L=s.L=LU.plaza(n=='final'); s.anim=[]; s.gs=[]; s.ej=[]; s.act=n
         for i,q in enumerate(G.ORD):
             g=GR.Guerrero(q); x,y,z=(G.XF[i],0.,0.) if n=='fila' else G.FILAF([0,5,6,3,4,1,2,7].index(i)); 
-            def ex(o,t,z=z):
-                for k in ('pos','foot_l','foot_r','hand_l','hand_r'):
-                    if o.get(k) is not None: o[k]=np.asarray(o[k],float)+[0,0,z]
-            g.pose(-9,(x,y),-x*2.2 if n=='final' else 0,mira=0.,extra=ex if z else None); s.gs.append(g)
+            t0=G.T_FILA if n=='fila' else G.T_FINAL; co=GD.guardia(q,t0,x,y,G.CAM[n],12.6 if n=='fila' else 8.4,None if n=='fila' else G.T_ALZA,0. if n=='fila' else -x*2.2); CO.arma(g,q,t0,(x,y),z,i,co); s.gs.append(g)
             if n=='fila':
-                g.update(3.); o=aligera(hornea(g.objs(),'ej_'+q),.16); o.hide_render=True; A=T(-x,-y,0)
+                g.update(t0+3.); o=aligera(hornea(g.objs(),'ej_'+q),.16); o.hide_render=True; A=T(-x,-y,0)
                 for k in range(NEJ): X,Y=pos_ej(i,k); c=copia(o,T(X,Y,0)@A); c.hide_render=True; s.ej.append((c,t_ej(i,k),T(X,Y,0),A))
         amb=G.AMB[n]; d=G.dirs(*amb['sol']); [setattr(o,'hide_render',True) for g in s.gs for o in g.objs()]; Sombra(d,(0,10,0),34,3072).render(s.out+n+'_s0.npz'); Sombra(d,(0,110,0),190,3072).render(s.out+n+'_s1.npz'); [setattr(o,'hide_render',False) for g in s.gs for o in g.objs()]
         json.dump(dict(fuego=L.fuego,humo=L.humo,aves=L.aves,spray=[]),open(s.out+n+'.json','w'),default=float)
     def grupo(s,t,fn,n):
         if s.act!=n: s.plaza(n)
-        for i,g in enumerate(s.gs): g.update(t+i*.9)
-        for c,te,A,B in s.ej: k=G.back((t-te)/.28,1.2) if t>te else 0; c.hide_render=k<=.02; c.matrix_world=Matrix((A@S(max(k,.02))@B).tolist())
+        ob=[o for g in s.gs for o in g.objs()]; arm=[a.obj for g in s.gs for a in g.armas]; ra=n=='final' and -.45<t-G.T_ALZA<.6; dd=OBT/24
+        if ra: [g.update(t-dd) for g in s.gs]; V0=verts(ob,arm)
+        [g.update(t) for g in s.gs]
+        for j,(c,te,A,B) in enumerate(s.ej):   # se mecen y respiran, cada uno a su ritmo
+            k=G.back((t-te)/.28,1.2) if t>te else 0; c.hide_render=k<=.02; w=2*pi/(1.5+.13*(j%7)); m=np.eye(4); m[0,2]=.016*sin(t*w*.5+j*2.4); m[1,2]=.020*sin(t*w+j*1.7); m[2,2]=1+.008*sin(t*w*1.2+j); c.matrix_world=Matrix((A@m@S(max(k,.02))@B).tolist())
         amb=G.AMB[n]; pos,tg,fv,ro=G.CAM[n](t); d=G.dirs(*amb['sol']); Sm=Sombra(d,(0,5.5 if n=='fila' else 1,0),13.5 if n=='fila' else 7,2048); Sm.render(fn+'_s.npz'); q=np.load(fn+'_s.npz'); os.remove(fn+'_s.npz')
-        M=mirada(pos,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); luces(M,d,amb['sc'],amb['amb'],amb['cielo'],rim=(G.dirs(amb['relaz'],22),amb['rel'],(.05,.05,.05),.25),gnd=amb['suelo']); im,z=shot(fn+'.exr'); np.savez(fn+'.npz',cam=M,fov=fv,sM=q['M'],sR=q['R'],sz=q['z'].astype(np.float16),t=t,lo=np.array([-5.8,-.7,0]),hi=np.array([5.8,.7,2.6]) if n=='fila' else np.array([3.4,3.,3.6]),pos=np.array([0,0,0.])); return im,z
+        M=mirada(pos,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); luces(M,d,amb['sc'],amb['amb'],amb['cielo'],rim=(G.dirs(amb['relaz'],22),amb['rel'],(.05,.05,.05),.25),gnd=amb['suelo']); im,z=shot(fn+'.exr'); ex=dict(mv=campo(V0,verts(ob,arm),G.CAM[n](t-dd),M,fv)) if ra else {}; np.savez(fn+'.npz',**ex,cam=M,fov=fv,sM=q['M'],sR=q['R'],sz=q['z'].astype(np.float16),t=t,lo=np.array([-5.8,-.7,0]),hi=np.array([5.8,.7,2.6]) if n=='fila' else np.array([3.4,3.,3.6]),pos=np.array([0,0,0.])); return im,z
     # ---- America: esfera con relieve
     def america_monta(s):
         s.limpia(); s.act='america'; H=alturas(); n=1500; la=np.linspace(37,-58,n); lo=np.linspace(-125,-30,n); LO,LA=np.meshgrid(lo,la); h=cv2.resize(H,(n,n),interpolation=cv2.INTER_AREA); r=100+h*.50; a,b=np.radians(LA),np.radians(LO+77); V=np.stack([r*np.cos(a)*np.sin(b),-r*np.cos(a)*np.cos(b),r*np.sin(a)],-1).reshape(-1,3); ix=np.arange(n*n).reshape(n,n); f=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4); defmat('tierra','#808080'); mkobj('america',V,f,np.zeros((n*n,2)),np.zeros(len(f),int),np.ones(len(f),bool),['tierra'])
