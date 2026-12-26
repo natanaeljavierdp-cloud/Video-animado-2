@@ -39,7 +39,7 @@ class Escena:
         """el cordon dorado del muro no cruza el hueco de los portones"""
         d=s.O.o.data; n=len(d.vertices); V=np.zeros(n*3,np.float32); d.vertices.foreach_get('co',V); V=V.reshape(-1,3); r=np.hypot(V[:,0],V[:,1]); a=np.degrees(np.arctan2(V[:,1],V[:,0])); k=np.zeros(n,bool)
         for g in (11.25,191.25): k|=np.abs((a-g+180)%360-180)<8.7
-        k&=(r>25.2)&(r<25.6)&((np.abs(V[:,2]-3.0)<.16)|(np.abs(V[:,2]-.25)<.11)); V[k,2]-=3.6; d.vertices.foreach_set('co',V.ravel()); d.update()
+        k&=(r>25.2)&(r<25.6)&((np.abs(V[:,2]-3.0)<.16)|(np.abs(V[:,2]-.25)<.11)); k|=(np.hypot(V[:,0],V[:,1])>26.4)&(np.hypot(V[:,0],V[:,1])<26.7)&(np.abs(V[:,2]-3.0)<.02)&((np.abs((a-11.25+180)%360-180)<8.7)|(np.abs((a-191.25+180)%360-180)<8.7)); V[k,2]-=3.6; d.vertices.foreach_set('co',V.ravel()); d.update()
     # ---- ojos caricatura del publico: solo se ven cuando la grada entera mira a un lado
     def ojos(s):
         O=s.O; n=len(O.Q); a=np.linspace(0,2*pi,9)[:-1]; V=[]; F=[]; MI=[]

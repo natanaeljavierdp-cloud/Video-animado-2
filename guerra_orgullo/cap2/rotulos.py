@@ -119,7 +119,7 @@ def dibuja(im,t,st):
     for c,a,b in (('do',G.TD,G.T5b),('ve',G.TV_,G.T12-.02),('mx',G.TM_,G.T13-.02)):
         if a<=t<b: golpe(im,nombre(c),(268 if c=='do' else 300),t-a+.02,min(1,(b-t)*12),2.1)
     if G.TPER-.02<=t<G.T8: golpe(im,letrero('PERDIERON',222,True),300,t-G.TPER+.05,min(1,(G.T8-t)*12),2.3)
-    a=w(166)-.04; b=G.T13b+.12
+    a=w(166)+.01; b=G.T13b+.12
     if a<=t<b:
         e=min(1,(b-t)*8)
         for l,s,y,t0 in (('CIERRA EL LUNES',150,250,a),('12 DEL MEDIODÍA',150,1465,w(171)-.04),('HORA DEL ESTE',118,1625,w(174)-.04)): golpe(im,letrero(l,s),y,t-t0,e,1.6)

@@ -198,7 +198,7 @@ def estado(t):
             if d>0: O['unico']=Tm(*(C_+[0,0,.08*sin(t*3)]))@Rm('z',YU+7*sin(d*3))@Sm(max(2.5*back(d/.30)*(1-sm(t,T15-.16,T15)*.9),.01)); s['spot'].append((C_,2.6,(1.25,1.12,.9),1.12))
             s['mar']=1
         else:
-            v=sm(t,T15,TV+.3); R_=17.4-2.2*v; s['cam']=(p1(3.0-3.0*v,R_,6.9+.2*v),np.array([0,0,5.9+.25*v]),61.5,0); k=outc((t-T15+.35)/1.5); s['cor']=(np.array([0,0,20-(20-6.5)*k+.10*sin(t*1.5)])+UN*1.6,1.18,t*30)
+            v=sm(t,T15,TV+.3); R_=18.9-1.8*v; s['cam']=(p1(3.0-3.0*v,R_,6.9+.2*v),np.array([0,0,5.9+.25*v]),61.5,0); k=outc((t-T15+.35)/1.5); s['cor']=(np.array([0,0,20-(20-6.5)*k+.10*sin(t*1.5)])+UN*1.6,1.18,t*30)
         if T13b<=t<T13c or T14<=t<T15: s['mar']=1
         if s['mar']: s['mar']=(UN*1.2+np.array([0,0,6.75+.05*sin(t*2)]),max(back((t-T13b-.25)/.6),.001),YU)
         if t<T13b+.25: s['mar']=None
