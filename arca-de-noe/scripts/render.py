@@ -223,7 +223,7 @@ def cuadro(t,fi):
     P=np.zeros(23);PR=X.PAR
     LP=np.zeros((1,8));nl=0;VL=[];flick=lambda i:1+.10*math.sin(t*11+i*2.1)+.07*math.sin(t*23.7+i*5)
     if not bib:
-        P[PR['mundo']]=1;P[PR['puerta']]=pl*1.0*(1+.05*math.sin(t*9)+.03*math.sin(t*17));P[PR['niebla']]=.0032*(1-.35*calma);P[PR['humedo']]=1.;P[PR['oss']]=1;P[PR['bump']]=.16
+        P[PR['mundo']]=1;P[PR['puerta']]=pl*1.0*(1+.05*math.sin(t*9)+.03*math.sin(t*17));P[PR['niebla']]=.0032*(1-.35*calma);P[PR['humedo']]=1.;P[PR['oss']]=1;P[PR['bump']]=.16 if n!='05a_cielo' else .035
         d=np.linalg.norm(LAMP-(p+(-R[:,2])*8),axis=1);ii=np.argsort(d)[:10];LP=np.array([(*(LAMP[i]+[0,0,.12]),4.6*flick(i),.5,1.,.50,.19) for i in ii]);nl=len(LP)
         LP=np.vstack([LP,[(-2.40,-8.02,3.47,.50*flick(77),.06,1.,.60,.30)]]);nl+=1
         if n[:2]=='08':
@@ -305,7 +305,7 @@ def cuadro(t,fi):
         if s['pp']=='viga':
             Sp=Ap[...,:3]*np.array([.030,.016,.008],F)*3
         else:X.solidos(Sp,Ap,Zp,R,tx,ty,p,amb,key*np.array([1,1,1,.8,.8,.8]),Bn,nb,LP,0,CAPn,0,Pp,NOI,DOOR);Sp*=Ap[...,3:]*.8
-        q4=np.dstack([Sp,Ap[...,3]]);q4=cv2.resize(cv2.filter2D(cv2.resize(q4,(W//2,H//2),interpolation=cv2.INTER_AREA),-1,disco(10),borderType=cv2.BORDER_REPLICATE),(W,H),interpolation=cv2.INTER_LINEAR);pxm=H/2/ty/d;q4=cv2.warpAffine(q4,np.float32([[1,0,(u-.5)*(.22 if s['pp']=='rocas' else .08)*pxm],[0,1,-.05*(u-.5)*pxm]]),(W,H),borderMode=cv2.BORDER_REPLICATE);C=C*(1-q4[...,3:])+q4[...,:3]
+        q4=np.dstack([Sp,Ap[...,3]]);q4=cv2.resize(cv2.filter2D(cv2.resize(q4,(W//2,H//2),interpolation=cv2.INTER_AREA),-1,disco(10),borderType=cv2.BORDER_REPLICATE),(W,H),interpolation=cv2.INTER_LINEAR);pxm=H/2/ty/d;EP=1.24;q4=cv2.warpAffine(q4,np.float32([[EP,0,W/2*(1-EP)+(u-.5)*(.22 if s['pp']=='rocas' else .08)*pxm],[0,EP,H*(1-EP)+30-.05*(u-.5)*pxm]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);C=C*(1-q4[...,3:])+q4[...,:3]
     if s.get('lente'):C=lente(np.ascontiguousarray(C.astype(F)),ta,s['lente'],s['a']+(.45 if s.get('ola') else 0))
     C=np.ascontiguousarray(C.astype(F));C=np.nan_to_num(C,nan=0,posinf=20)
     exp=1.75 if not bib else 1.55

@@ -38,7 +38,7 @@ for g in GR:
     i+=len(ps)
 assert i==len(WS),(i,len(WS))
 for k,s in enumerate(SUB):
-    sig=SUB[k+1][0] if k+1<len(SUB) else 1e9;s[1]=min(sig,s[1]+.45) if sig-s[1]<.6 else s[1]+.35
+    sig=SUB[k+1][0] if k+1<len(SUB) else 1e9;s[1]=min(sig-.035,s[1]+.45) if sig-s[1]<.6 else s[1]+.35
 SUBY=[(0,57.3,335)]           # altura de la linea base por tramo
 def suby(t):
     for a,b,y in reversed(SUBY):
