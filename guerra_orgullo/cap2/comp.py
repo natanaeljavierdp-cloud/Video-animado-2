@@ -75,7 +75,7 @@ class Comp(comp1.Comp):
             da=np.abs((azs-SOL[0]+180)%360-180); gl=np.clip(q*2.6-.55+.55*np.exp(-(da/7)**2),0,1)*np.exp(-(da/13)**2); c+=gl[:,None]*E3(1.7,1.0,.42)
             sw=Y_-6.2-.5*np.sin(X_*.6+t*.7); fo=np.clip(1-np.abs(sw)/.42,0,1)*np.clip(n1*2.0-.35,0,1)+.8*np.clip(1-np.abs(((Y_+.6*np.sin(X_*.35)+t*.75)%4.2)-2.1)/.16,0,1)*np.clip(n2*3-1.5,0,1)*np.exp(-Z_/26); c=c*(1-.85*np.clip(fo,0,1)[:,None])+np.clip(fo,0,1)[:,None]*E3(1.0,.84,.74)*.92
             hz=np.exp(-Z_/260)[:,None]; o[sea]=c*hz+refl*(1-hz)
-        f=(1-np.exp(-np.maximum(Z-14,0)/120))[...,None]*(~sea)[...,None]; return o*(1-f)+f*E3(.80,.40,.24)
+        f=(1-np.exp(-np.maximum(Z-14,0)/120))[...,None]*(~sea)[...,None]*np.where(fg,F(.04),F(1)); return o*(1-f)+f*E3(.80,.40,.24)
     def luz2(s,rgb,X,Y,Q,Z,t,st,me,fl,em):
         r=np.hypot(X,Y); a=np.degrees(np.arctan2(Y,X))%360; dim=F(st['dim']); E=F(st['E']); T_=F(st['tor']); k=np.rint(a/22.5).astype(np.int32)%16; da=np.radians((a-k*22.5+180)%360-180); k2=np.floor(a/22.5); db=np.radians(a-(k2*22.5+11.25))
         li=np.array([st['lit'][c] for c in G.NAMES],F); ac=np.array([st['act'][c] for c in G.NAMES],F); lit=li[k]; w2=(a/22.5-k2).astype(F); w2=w2*w2*(3-2*w2); k2=k2.astype(np.int32); lit2=li[k2%16]*(1-w2)+li[(k2+1)%16]*w2; act=ac[k2%16]*(1-w2)+ac[(k2+1)%16]*w2; fk=F(1+.10*sin(t*17)+.07*sin(t*29+1)); RT=F(G.RC-.6); RC=F(G.RC); RS=F(G.RS)
