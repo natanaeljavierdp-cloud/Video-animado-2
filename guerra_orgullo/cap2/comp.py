@@ -59,7 +59,7 @@ class Comp(comp1.Comp):
     def cielo(s,az,el):
         u=(az%360/360*s.pw).astype(F); v=np.clip((60-el)/66*s.ph_,0,s.ph_-1).astype(F); return cv2.remap(s.PS,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
     def luzplaya(s,rgb,X,Y,Q,Z,t,me,dx,dy,dz,ln):
-        h=hs(X,Y); a=radians(SOL[0]); sea=(Q>h+.012)&(Q<.40)&(Y>5.6)&~((Y>25)&(X>4)&(Q>.30)); fg=((Q>4.6)&(Y>4.2)&(Y<5.9)&(X>-2.2)&(X<1.6))[...,None]; o=rgb*np.where(fg,E3(1.02,.98,.98),E3(1.10,.94,.80))
+        h=hs(X,Y); a=radians(SOL[0]); sea=(Q>h+.012)&(Q<.40)&(Y>5.6)&~((Y>25)&(X>4)&(Q>.30)); fg=((Q>4.6)&(Y>4.2)&(Y<5.9)&(X>-2.2)&(X<1.6))[...,None]; o=rgb*np.where(fg,E3(.96,1.02,1.02)*np.where((rgb[...,2:]>rgb[...,:1]*1.5),E3(.12,1.0,1.05),E3(1,1,1)),E3(1.10,.94,.80))
         # sombras suaves de contacto
         m=(np.abs(Q-h)<.10)&(Y<9)
         if m.any():
