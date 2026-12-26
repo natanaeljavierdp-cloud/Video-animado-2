@@ -4,7 +4,7 @@ import numpy as np, soundfile as sf, pyloudnorm as pl
 from scipy.signal import butter,sosfilt; from scipy.ndimage import maximum_filter1d,uniform_filter1d
 from math import pi
 from guion import *; import guion as G
-SR=48000; DUR=TF; N=int(round(DUR*SR)); D='/tmp/w2/aud/'; rg=np.random.RandomState(4); X=np.zeros((N,2)); PU=np.zeros((N,2))
+SR=48000; DUR=TF; N=int(round(DUR*SR)); D=os.environ.get('AUD','/tmp/w2/aud/'); rg=np.random.RandomState(4); X=np.zeros((N,2)); PU=np.zeros((N,2))
 _s=open(H_+'/efectos.py').read(); exec(_s[_s.index('def ld('):_s.index('# --- publico')]); exec(_s[_s.index('def trueno('):_s.index('for a,_,g in G.REL')])
 ch=ld('crowd-cheer-43'); ap=ld('crowd-applause-01'); bed=np.zeros((N,2))
 for k,(s,g) in enumerate(((ch,.8),(ap,.35),(ch,.8),(ch,.7),(ch,.6))):
@@ -15,7 +15,7 @@ for k,(s,g) in enumerate(((ch,.8),(ap,.35),(ch,.8),(ch,.7),(ch,.6))):
         t+=(len(a)-f)/SR
 lev=np.sqrt(uniform_filter1d((bed**2).mean(1),int(.4*SR)))+.02; bed=bed/lev[:,None]*.2; hum=noise(DUR,180,900)[:N]*.05
 E=env(lambda t:energia(t)**1.25); E*=1-np.clip(np.minimum((T-TFZ)/.02,(TP-T)/.005),0,1); PU+=(bed+hum)*E[:,None]
-for t,g in ((TP,.8),(TD,.9),(w(132),.6),(TV_,.7),(TM_,.7),(TFR,.55),(T1V,.55)):
+for t,g in ((TPE-.02,1.1),(TD,.9),(w(132),.6),(TV_,.7),(TM_,.7),(TFR,.55),(T1V,.55)):
     for r,p in ((1.,-.2),(.86,.25),(1.15,0)): put(PU,ld('crowd-cheer-43',r),t+.02,g*.8,p,.003,.5)
 put(PU,ld('crowd-ooh-01'),TCENA+.02,.50); put(PU,ld('crowd-groan-01'),TPER+.12,.45); put(PU,ld('crowd-laughter-22')[:int(1.7*SR)],35.55,.30,0,.05,.5); put(PU,ld('crowd-ooh-01'),TNV+.08,.40); put(PU,ld('crowd-laughter-22')[:int(1.2*SR)],w(187)-.35,.26,0,.1,.4)
 r_=ld('crowd-cheer-43'); fin=env(lambda t:sm(t,TV-.05,TV+.25)); PU+=bed*(1.5*fin)[:,None]        # rugido final
@@ -35,10 +35,10 @@ for t in np.r_[np.arange(.7,5.8,.85),np.arange(LANDD+.4,T6b,.9),np.arange(T8+.2,
 # mar de la playa
 sea=noise(DUR,120,2200)[:N]*env(lambda t:(.05+.10*(.5+.5*np.sin((t-T6)*2.1))**2)*sm(t,T6,T6+.2)*(1-sm(t,T7-.15,T7+.1)))[:,None]; X+=sea
 # golpes fuertes
-for t,g in ((TP,1.),(w(22),.55),(w(23)-.02,1.),(TC1,.6),(TD,1.),(LANDD,.7),(TPER,1.),(TV_,.8),(TM_,.8),(TDOCE,.4),(TFR,.8),(T1V,.6),(T_LOGO+.02,.8)): put(X,bo,t,.75*g,0,.001,.4); put(X,sl,t,.45*g,0,.001,.2)
+for t,g in ((TPE,1.),(TC1,.6),(TD,1.),(LANDD,.7),(TPER,1.),(TV_,.8),(TM_,.8),(TDOCE,.4),(TFR,.8),(T1V,.6),(T_LOGO+.02,.8)): put(X,bo,t,.75*g,0,.001,.4); put(X,sl,t,.45*g,0,.001,.2)
 put(X,re_,TD,.5); put(X,tela(.7),LANDD-.12,.5); put(X,silbo(.35),TD-.05,.4); put(X,si,TPER,.5); put(X,sl,TPER+.12,.35)
 for t in (T1b,T1c,T3b,T3c,T4,T6b,T6c,T6d,T8b,T10c,T11,T12,T13b): put(X,wh,t-.12,.22,rg.uniform(-.4,.4))
-put(X,ld('transition-riser-01')[-int(1.2*SR):],TP-1.45,.30,0,.2,.02)
+ri=ld('transition-riser-01'); put(X,ri[-int(1.55*SR):],TPE-min(1.55,len(ri)/SR),.55,0,.25,.02); put(X,silbo(.55),TP-.10,.40)
 # antorchas que se apagan
 for i in range(8): put(X,silbo(.30),TCENA-.05+.05*i,.20,(-1)**i*.6)
 # contador que corre y se clava en 88

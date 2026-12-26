@@ -7,7 +7,7 @@ def _fix(i,a,b=None):
     if i>0: W[i-1][2]=min(W[i-1][2],a)
     W[i][1]=a
     if b: W[i][2]=b
-for i,a in ((20,6.21),(23,7.22),(58,17.18),(93,30.47),(94,30.62),(151,45.69),(163,50.18),(164,51.20)): _fix(i,a)
+for i,a in ((20,6.21),(22,6.87),(23,7.265),(58,17.18),(93,30.47),(94,30.62),(151,45.69),(163,50.18),(164,51.20)): _fix(i,a)
 TV=68.24; T_LOGO=68.32; TF=T_LOGO+1.5+1/24; TF=round(TF*24)/24
 w=lambda i:W[i][1]
 ORD=['do','pr','cl','pe','co','ve','ar','uy','mx','gt','sv','hn','cr','ni','cu','pa']
@@ -29,14 +29,14 @@ def Rm(ax,d):
 def Sm(*s): s=s*3 if len(s)==1 else s; return np.diag([*s,1.])
 def azv(d,r=1.,z=0): return np.array([r*cos(radians(d)),r*sin(radians(d)),z])
 # ---- marcas
-T1b=3.36; T1c=w(14)-.06; TP=w(20); TFZ=5.98; T3=w(24)-.05; T3b=w(33)-.03; T3c=w(37)-.05; TCENA=w(41)
+T1b=3.36; T1c=w(14)-.06; TP=w(20); TFZ=TP; TES=6.222; TUNA=w(22); TPE=w(23); T3=w(24)-.05; T3b=w(33)-.03; T3c=w(37)-.05; TCENA=w(41)
 T4=w(43)-.06; TC0=T4+.15; TC1=14.86; T4b=w(53)+.05; TD=w(58); T5=TD-.16; LANDD=TD+.24; T5b=w(60)-.05
 T6=w(69)-.08; T6b=w(78)-.06; T6c=w(80)-.06; T6d=w(82)-.06; T7=w(84)-.02; TX=30.02; TPER=w(94); T8=w(95)-.03; T8b=w(103)-.06; T8c=w(106)-.05; TCJ=w(112)+.02
 T9=w(114)-.10; T9b=w(120)-.10; TNV=w(127); T10=w(130)-.06; T10b=w(135); T10c=w(138); T11=w(140)-.10; TV_=w(151); T12=w(152)-.06; TM_=w(163); T13=w(164)-.02; TDOCE=w(171)+.08; T13b=w(177)-.35; T13c=w(184)-.05; TFR=w(188)+.05
 T14=w(189)-.08; TUN=w(203)+.02; T1V=w(204)+.06; T15=w(206)-.10; TQ=w(208)
 GA=dict(do=11.25,pr=191.25); UX=azv(11.25); UN=np.array([-UX[1],UX[0],0]); YU=101.25+90    # giro para mirar a la camara del duelo
 UO=-78.                       # rumbo por el que se va la isla
-REL=[(.02,80,1.5),(.30,100,.8),(TP,60,1.0),(LANDD,0,.9),(TPER,-90,.7),(T10b+.1,None,.6),(TV_,None,.6),(TM_,None,.6),(TFR,56,1.7),(TFR+.3,56,1.1),(T15+.1,None,.4)]
+REL=[(.02,80,1.5),(.30,100,.8),(TPE,60,1.0),(LANDD,0,.9),(TPER,-90,.7),(T10b+.1,None,.6),(TV_,None,.6),(TM_,None,.6),(TFR,56,1.7),(TFR+.3,56,1.1),(T15+.1,None,.4)]
 def flash(t):
     f=0
     for a,_,g in REL:
@@ -44,11 +44,11 @@ def flash(t):
         if 0<=d<.6: f+=g*(exp(-d*9)*(1 if int(d*24)!=2 else .25))
     return min(f,1.7)
 # confeti: (tipo, instante, fin, centro, radio)
-CONF=[('oro',TP+.02,T3,None),('do',LANDD-.02,T6,loc('do',(0,-1.5,0))),('ve',TV_,T12+.0,UX*15),('mx',TM_,T13+.0,-UX*15),('oro',TFR,T14,azv(56,24)),('oro',T1V,T15,None)]
+CONF=[('oro',TPE,T3,None),('do',LANDD-.02,T6,loc('do',(0,-1.5,0))),('ve',TV_,T12+.0,UX*15),('mx',TM_,T13+.0,-UX*15),('oro',TFR,T14,azv(56,24)),('oro',T1V,T15,None)]
 def energia(t):
     if t<T1b: return .30
     if t<TP: return .85 if t<T1c else .6
-    if t<T3: return 1.35
+    if t<T3: return .6+.2*sm(t,TP,TPE)+.6*sm(t,TPE-.02,TPE+.07)
     if t<T3c: return .35
     if t<T4: return .3*(1-sm(t,T3c,TCENA))
     if t<T4b: return .15+.6*sm(t,TC0,TC1)*(1-sm(t,TC1,T4b))
@@ -104,8 +104,11 @@ def estado(t):
         elif t<T1c: u=t-T1b; a=51+10*u; s['cam']=(azv(a,8,5.2+.5*u),azv(a+3,28,8.8),52,0); s['mb']=True
         else: u=(ta-T1c)/(TP-T1c); a=-116+34*u; s['cam']=(np.array([0,-1.2,0])+azv(a,5.2-.7*u,.75+.1*u),np.array([0,-.6,1.75]),58,0); s['fz']=t>=TFZ
     elif t<T3:
-        u=t-TP; dos_banderas(); O['maleta']=Tm(0,-1.2,0); s['lit']={c:1. for c in ORD}
-        k=outc(u/1.2); s['cam']=(np.array([1.5*u,-17.5-2.5*k,6.+3.2*k]),sac(np.array([0,14,7.2]),u,.5),66-3*k,0); s['mb']=u<.5
+        u=t-TP; d=t-TPE; dos_banderas(); O['maleta']=Tm(0,-1.2,0)@Rm('z',-14); s['lit']={c:float(d>=0) for c in ORD}; s['dim']=.85+.15*sm(t,TPE-.02,TPE+.06)
+        s['spot'].append((np.array([0,-1.2,.7]),1.7,(1.15,.98,.75),1.1)); s['haz']=[((0,-.6,20),(0,-1.2,0),2.1,.22*(1-.6*sm(u,0,.6)),(1.,.82,.5))]
+        # la orbita sigue girando mientras la camara sale disparada hacia atras
+        a=-116+34*(t-T1c)/(TP-T1c); S=np.array([0,-1.2,0]); A=azv(a,4.5-.7*u/(TP-T1c),.85+.1*u/(TP-T1c)); q=outc(u/1.2); B=np.array([1.5*u,-17.5-2.5*q,6.+3.2*q])-S; k=sm(u,-.02,.56); da,db=np.linalg.norm(A),np.linalg.norm(B); v=mixv(A/da,B/db,k); v/=np.linalg.norm(v)
+        s['cam']=(S+v*exp(log(da)*(1-k)+log(db)*k),sac(mixv((0,-.6,1.75),(0,14,7.2),k),d,.62),58+(66-3*q-58)*k,0); s['mb']=u<.62 or 0<=d<.25
     elif t<T4:
         L=sm(t,TCENA-.02,TCENA+.28); s['tor']=1-L; s['dim']=1-.72*L; s['exp']=1-.12*L
         O['ped1']=Tm(-1.62,0,0); O['ped2']=Tm(1.62,0,0); O['mangu']=Tm(-1.62,-.05,1.62)@Rm('z',5*sin(t*.9))@Rm('x',38)@Sm(1.18); O['mofongo']=Tm(1.62,0,.9)@Rm('z',6*sin(t*.9+1))@Rm('x',10)@Sm(1.34)

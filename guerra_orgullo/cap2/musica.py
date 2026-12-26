@@ -1,6 +1,6 @@
 """Musica original del capitulo 2 (120 ppm): misma base epica del 1, merengue, bomba y plena, joropo y mariachi. Banco de instrumentos libre"""
 import os,sys; H_=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.append(H_); _s=open(H_+'/musica.py').read(); exec(_s[:_s.index('q=lambda')])
-import guion as G; D='/tmp/w2/aud/'; os.makedirs(D,exist_ok=True)
+import guion as G; D=os.environ.get('AUD','/tmp/w2/aud/'); os.makedirs(D,exist_ok=True)
 q=lambda t,g=.25: round(t/g)*g
 B=Mid(); dr=B.ch(0,120,drum=True,kit=48,rev=80); tk=B.ch(116,120,64,rev=90); st=B.ch(48,104,50,rev=80); cb=B.ch(43,110,70,rev=60); br=B.ch(61,104,80,rev=80); hn=B.ch(60,112,44,rev=90); ch=B.ch(52,112,64,rev=110); tr=B.ch(56,92,90,rev=80); tm=B.ch(47,118,60,rev=80); sp=B.ch(45,96,36,rev=60); tre=B.ch(44,100,84,rev=80); fg=B.ch(70,96,58,rev=50); xi=B.ch(13,84,80,rev=50)
 CHD=dict(Dm=(50,57,62,65),Bb=(46,53,58,62),F=(41,53,57,60),C=(48,55,60,64),Gm=(43,55,58,62),A=(45,52,57,61),D=(50,57,62,66),G=(43,55,59,62))
@@ -10,13 +10,15 @@ def red(a,b,v0=30,v1=110,s=.0625):
     T_=np.arange(a,b-.01,s)
     for i,t in enumerate(T_): v=v0+(v1-v0)*i/max(len(T_)-1,1); B.n(dr,t,38,s*.9,v*.8); (i%2==0) and B.n(tm,t,38,.12,v)
 # 0-6: trueno y tension
-golpe(0.,118); pulso(.25,5.9,.62)
+golpe(0.,118); pulso(.25,7.2,.62)
 for t,c in ((0,'Dm'),(1.5,'Bb'),(3.4,'Gm'),(4.5,'A')):
     for p in CHD[c]: B.n(st,t,p+12,1.4,58+t*5); B.n(ch,t,p+12 if p<55 else p,1.4,44+t*5)
 for t,p,d in ((.5,62,.75),(1.5,65,.75),(2.5,62,.75),(3.5,67,.5),(4.0,65,.5),(4.5,64,.5),(5.0,61,.75)): B.n(hn,t,p-12+0,d,84)
-red(4.9,5.95,20,100)
+red(5.3,G.TPE-.03,22,120)          # redoble que une las dos frases y acaba en PELA
 # PELA
-golpe(G.TP,127); tutti(G.TP,'D',.62,122); golpe(G.w(22),118); tutti(G.w(22),'G',.42,110); golpe(G.w(23)-.02,127); tutti(G.w(23)-.02,'D',.75,124)
+for p in CHD['A']: B.n(st,5.9,p+12,1.33,92); B.n(ch,5.9,p+12 if p<55 else p,1.33,78); B.n(tre,5.9,p+12,1.33,84)
+for i,t in enumerate(np.arange(6.0,G.TPE-.05,.125)): B.n(st,t,57+i,.12,84+3*i); B.n(cb,t,33+i//3,.12,80+2*i)
+golpe(G.TPE,127); tutti(G.TPE,'D',.5,126)
 # platos: pizzicato travieso
 for i,t in enumerate(np.arange(8.,11.7,.25)): B.n(sp,t,[50,57,62,57,50,57,63,57][i%8],.18,86); (i%2==0) and B.n(cb,t,[38,45][(i//2)%2],.2,78); (i%4==2) and B.n(tm,t,33,.3,50)
 for t,p in ((8.25,74),(8.5,78),(9.0,81),(9.25,79),(9.75,78),(10.5,69),(10.75,72),(11.25,74),(11.5,70)): B.n(xi,t,p,.15,84)
@@ -90,7 +92,7 @@ if __name__=='__main__':
         a,sr=sf.read(f'/tmp/w/sfx/sample/{n}.mp3',always_2d=True); a=a if a.shape[1]==2 else np.repeat(a,2,1); L=int(len(a)*SR/sr/rate); a=np.stack([np.interp(np.linspace(0,len(a)-1,L),np.arange(len(a)),a[:,k]) for k in(0,1)],1); i=int(t*SR); k=min(len(a),len(buf)-i); buf[i:i+k]+=a[:k]*g/np.abs(a).max()
     for M,n,x0,x1,g in BL: e=M.render(n,.55); r=rms(e,x0+.3,x1); print(n,round(20*np.log10(r),1)); f=np.clip((x1-np.arange(len(e))/SR)/.03+1,0,1)[:,None]; m+=e*f*(R0/r*g)
     s=np.zeros_like(b)
-    for t in (G.TP,G.TD,G.TPER,G.TV_,G.TM_,G.TFR,G.T_LOGO): smp('cinematic-boom-01',t,.8,s)
+    for t in (G.TPE,G.TD,G.TPER,G.TV_,G.TM_,G.TFR,G.T_LOGO): smp('cinematic-boom-01',t,.8,s)
     for t in (64.0,65.25,66.5,67.72): smp('war-drum-01',t,.75,s,.8)
     m+=s*.55
     from scipy.signal import fftconvolve,butter,sosfilt
