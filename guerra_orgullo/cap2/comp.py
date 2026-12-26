@@ -42,14 +42,14 @@ class Comp(comp1.Comp):
             bl=cv2.resize(a/(b[...,None]+1e-3),(W_,H_)); k=(np.clip(coc*2.1,0,1)*np.clip((Zc-d0-3.2)/1.2,0,1))[...,None]*st['dof']; k[bg>.5]=np.minimum(k[bg>.5],.55); out=out*(1-k)+bl*k
         if pl: s.vapor(em,me,t)
         else: s.fx2(out,em,t,st,me)
-        fm=getattr(s,'fm',None) if not pl else None
+        fm=getattr(s,'fm',None)
         if fm is not None: em*=(1-.8*fm)
         out+=em; src=s.rayo2(st,t,pl); small=cv2.resize(out,(270,480),interpolation=cv2.INTER_AREA); hi=np.clip(small-(.80 if not pl else 1.15),0,1.2)
         if src:
             (x,y),g=src; x,y=x/4,y/4; r=hi.copy()
             for k in range(6): z=1+.035*1.75**k; Mx=np.array([[z,0,x*(1-z)],[0,z,y*(1-z)]],F); r=(r+cv2.warpAffine(r,Mx,(270,480),borderMode=cv2.BORDER_REPLICATE)*.92)/1.92
-            r=cv2.resize(r,(W_,H_))*g; out+=r if fm is None else r*(1-.85*fm)
-        b=cv2.GaussianBlur(hi,(0,0),2.2)*.40+cv2.GaussianBlur(hi,(0,0),7)*.30+cv2.GaussianBlur(hi,(0,0),22)*.30; out+=cv2.resize(b,(W_,H_),interpolation=cv2.INTER_LINEAR)*E3(1.05,.95,.85)*(1 if fm is None else 1-.6*fm)
+            r=cv2.resize(r,(W_,H_))*g; out+=r if fm is None else r*(1-(.85 if not pl else .97)*fm)
+        b=cv2.GaussianBlur(hi,(0,0),2.2)*.40+cv2.GaussianBlur(hi,(0,0),7)*.30+cv2.GaussianBlur(hi,(0,0),22)*.30; out+=cv2.resize(b,(W_,H_),interpolation=cv2.INTER_LINEAR)*E3(1.05,.95,.85)*(1 if fm is None else 1-(.6 if not pl else .97)*fm)
         if ('whip' in st or st['mb']) and not hielo: out=s.mblur(out,t,st,X,Y,Q)
         ex=st['exp']*(1+.9*exp(-(tr-G.TFZ)*22) if hielo else 1)
         out=out*ex; g=out@E3(.25,.65,.10); out=g[...,None]+(out-g[...,None])*(1.10 if not hielo else .62); out=np.clip(out,0,None); out=out*(.80+.20*np.clip(out/.35,0,1)); th=.66; out=np.where(out>th,th+(1-th)*(1-np.exp(-(out-th)/(1-th))),out); out*=s.vig
@@ -59,7 +59,7 @@ class Comp(comp1.Comp):
     def cielo(s,az,el):
         u=(az%360/360*s.pw).astype(F); v=np.clip((60-el)/66*s.ph_,0,s.ph_-1).astype(F); return cv2.remap(s.PS,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
     def luzplaya(s,rgb,X,Y,Q,Z,t,me,dx,dy,dz,ln):
-        h=hs(X,Y); a=radians(SOL[0]); sea=(Q>h+.012)&(Q<.40)&(Y>5.6)&~((Y>25)&(X>4)&(Q>.30)); fg=((Q>4.6)&(Y>4.2)&(Y<5.9)&(X>-2.2)&(X<1.6))[...,None]; o=rgb*np.where(fg,E3(.96,1.02,1.02)*np.where((rgb[...,2:]>rgb[...,:1]*1.5),E3(.12,1.0,1.05),E3(1,1,1)),E3(1.10,.94,.80))
+        h=hs(X,Y); a=radians(SOL[0]); sea=(Q>h+.012)&(Q<.40)&(Y>5.6)&~((Y>25)&(X>4)&(Q>.30)); fg=((Q>4.6)&(Y>4.2)&(Y<5.9)&(X>-2.2)&(X<1.6))[...,None]; s.fm=fg.astype(F); o=rgb*np.where(fg,E3(.96,1.02,1.02)*np.where((rgb[...,2:]>rgb[...,:1]*1.5),E3(.12,1.0,1.05),E3(1,1,1)),E3(1.10,.94,.80))
         # sombras suaves de contacto
         m=(np.abs(Q-h)<.10)&(Y<9)
         if m.any():
