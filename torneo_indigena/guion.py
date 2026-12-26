@@ -47,6 +47,7 @@ class Sigue:
         for th,k in ((TH[n]-T0[n],1.),)+tuple((a,b) for a,b in COMB.get(n,{}).get('golpes',[])):
             d=v-th
             if 0<=d<.5: e=k*exp(-d*9)*min(1,d*40); p=p+e*np.array([.016*sin(d*52),0,.020*sin(d*45+1)]); g=g+e*np.array([.022*sin(d*48+2),0,.034*sin(d*43)]); r+=e*.7*sin(d*41)
+        c=1+.075*float(sm(v,.3,1.)); p=g+(p-g)*[c,c,1.]
         return p,g,f,r
 S_=Sigue
 CAM=dict(
@@ -87,6 +88,7 @@ AMB['final']=dict(AMB['fila'],sol=(8,15))
 def via(n,x,y,r=8.,zm=42):
     """libre del paso de la camara"""
     k=np.ones(np.shape(x),bool)
+    if n not in T0: return k
     for t in np.linspace(T0[n],T0[n]+1.6,24):
         p=CAM[n](t)[0]
         if p[2]<zm: k&=np.hypot(x-p[0],y-p[1])>r

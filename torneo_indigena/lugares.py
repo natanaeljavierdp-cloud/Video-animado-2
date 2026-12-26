@@ -36,7 +36,10 @@ def bosque(L,ok,rng,n,seed,H=(12,18),cr=5.,near=70,mats=('rama_a','rama_b'),dmin
         L.planta(palma(seed+k,H[0]*.72,15,3.0),dispersa(P[pk&ce][k::2],L.h,seed,.8,1.25)); L.planta(palma(seed+k,H[0]*.85,9,3.6,lod=1),dispersa(P[pk&~ce][k::2],L.h,seed,.8,1.25))
 def sotobosque(L,ok,rng,n,seed,esc=1.,mats=('helecho','pasto','yuca'),dmin=.5):
     P=puntos(n,*rng,ok,seed,dmin); a=len(P)//4; L.planta(roseta(seed,'helecho',11,1.2,.24,1.2,.4,1.3),dispersa(P[:a],L.h,seed,.7*esc,1.4*esc)); L.planta(roseta(seed+1,'hoja',13,1.7,.17,1.35,.6,1.1),dispersa(P[a:2*a],L.h,seed,.7*esc,1.3*esc)); L.planta(mata(seed+2,'rama_a',7,1.2,1.5,.5,.8),dispersa(P[2*a:3*a],L.h,seed,.7*esc,1.5*esc),[{},{'rama_a':'rama_b'},{'rama_a':'rama_c'}]); L.planta(mata(seed+3,'pasto',6,.8,1.0),dispersa(P[3*a:],L.h,seed,.7*esc,1.3*esc))
-def hierba(L,ok,rng,n,seed,mat='pasto',H=.35,W_=.5,dmin=0.,k=5): P=puntos(n,*rng,ok,seed,dmin); [L.planta(mata(seed+i,mat,k,H,W_),dispersa(P[i::3],L.h,seed+i,.55,1.35)) for i in range(3)]
+def hierba(L,ok,rng,n,seed,mat='pasto',H=.35,W_=.5,dmin=0.,k=5):
+    if n>200: n,H,W_=int(n*4.5),H*.72,W_*.72
+    elif H<.6: n,H,W_=n*4,H*.45,W_*.55
+    P=puntos(n,*rng,ok,seed,dmin); [L.planta(mata(seed+i,mat,k,H,W_),dispersa(P[i::3],L.h,seed+i,.55,1.35)) for i in range(3)]
 def rocas(L,P,s0=.3,s1=1.,mat='roca',seed=0):
     r=rs(seed)
     for i,(x,y) in enumerate(P): q=r.uniform(s0,s1); L.m.join(piedra(i%7+seed,(1,r.uniform(.6,.95),r.uniform(.45,.75)),mat),T(x,y,L.z(x,y)+q*.12)@R('z',r.uniform(0,360))@S(q))
@@ -70,7 +73,7 @@ def taino():
     ok=libre([(c[0],c[1],c[2]+1.) for c in casas]+[(bt[0],bt[1],10.5),(-24,43,12),(0,0,7),(-3.7,8.6,2.2)]); on=lambda x,y:ok(x,y)&(xs(y)-x>11)&(camino(x,y,[(-1.5,6),(-7,18),(-9,28),(-6,40)])>1.5)
     sotobosque(L,on,(-60,0,3,80),240,4,.8,dmin=.9); hierba(L,lambda x,y:on(x,y),(-22,0,3,40),900,5,'pasto',.34,.5); hierba(L,lambda x,y:ok(x,y)&(xs(y)-x>7)&(xs(y)-x<12),(-14,2,2,40),70,8,'pasto',.4,.5)
     bosque(L,lambda x,y:(xs(y)-x>45)&(np.hypot(x,y)>40),(-420,0,20,460),520,7,near=60,palmas=.35,dmin=7,cr=6)
-    rocas(L,[(3.0,6.2),(3.9,8.3),(7.5,60),(9,63),(-1.5,75)],.15,.5,'roca',2); L.aves=[(20,60,16,7),(-10,90,22,5)]; return L.fin()
+    rq=rs(77); PS=[(x,y) for x,y in zip(rq.uniform(-6,4,130),rq.uniform(-6,9,130)) if np.hypot(x,y)>1.5]; rocas(L,PS[:70],.02,.055,'concha',3); rocas(L,PS[70:],.02,.07,'roca',4); rocas(L,[(3.0,6.2),(3.9,8.3),(7.5,60),(9,63),(-1.5,75)],.15,.5,'roca',2); L.aves=[(20,60,16,7),(-10,90,22,5)]; return L.fin()
 # =============================================================== AZTECAS
 def azteca():
     L=Lugar('azteca'); isla=lambda X,Y:np.hypot((X)/86,(Y-128)/84); wl=GU.AMB['azteca']['agua']['z']; CH=[]
@@ -245,4 +248,28 @@ def plaza(gradas=False):
     if gradas:
         L.m.box(7.2,1.9,.95,'estela',T(0,2.15,.475),.04,.9); L.m.box(6.4,.5,.48,'estela',T(0,.98,.24),.04,.9)
         for sx in (-1,1): L.m.lathe([(0,0),(.34,0),(.22,.2),(.20,.62),(.50,.92),(.44,.92),(0,.72)],'estela',20,T(sx*3.75,.2,0)); L.fuego.append((sx*3.75,.2,.86,1.2)); L.humo.append((sx*3.75,.2,1.4,.9))
+    L.aves=[(0,120,22,7),(-40,200,30,6)]; return L.fin()
+# =============================================================== GRAN LLANURA al atardecer (los ocho equipos)
+def llanura(gradas=False):
+    L=Lugar('fila')
+    def h(X,Y):
+        r=np.hypot(X,Y); o=.05*(ruido(X,Y,5,1)-.5)*sm(r,8,16)+1.6*(ruido(X,Y,70,2)-.5)*sm(np.abs(X)+np.maximum(Y-40,0)*.4,14,60)+sm(Y,120,420)*26*ruido(X,Y,260,3)
+        for a in ((-620,1300,420,230,3),(80,1700,640,340,5),(720,1350,430,240,8),(-1200,1500,560,260,12),(1250,1600,560,280,14)): o=np.maximum(o,-20+monte(X,Y,*a[:3],a[3],1.35,.30,a[4]))
+        if gradas: o=o+.95*sm(Y,1.18,1.42)*sm(np.abs(X),6.5,3.6)*(1-sm(Y,4.5,9))
+        return o
+    L.h=h
+    def paint(X,Y,H,sl,S,i):
+        n=ruido(X,Y,6,8); tierra=mez(S('Ground048',2.2,1.,1.,'#a07c56'),S('Ground068',2.4,1,1,'#86643f'),sm(ruido(X,Y,11,3),.35,.65)); g=mez(S('Grass005',2.,.8,.9,'#9a8a4a'),S('Ground037',2.6,.9,.9,'#8a7a44'),sm(ruido(X,Y,17,5),.35,.65)); r=np.hypot(X*.55,Y-2)+7*(n-.5)
+        im=mez(tierra,g,sm(r,5,9.5)*(1-.8*(1-sm(np.abs(X)+3*(n-.5),6.,9.))*sm(Y,-3,0)*(1-sm(Y,36,44)))); im=mez(im,S('Rock035',26,.8,.9,'#77685c'),sm(sl,.45,.8)*sm(Y,300,600)); im=mez(im,S('Snow006',60,.5,1.,'#f4e6dc'),sm(H+60*(ruido(X,Y,70,4)-.5),120,170)); 
+        if gradas: im=mez(im,S('Rock035',1.8,.9,1,'#7a6a58'),sm(sl,.6,1.4)*(Y<3))
+        return im
+    L.o+=terreno('llanura'+('g' if gradas else ''),h,paint,30,200,2200,(4096,2048,3072),(300,240,420),(0,6))
+    fr=lambda x,y:~((np.abs(x)<7.2)&(y>-4.5)&(y<42)); lej=lambda x,y:fr(x,y)&(np.hypot(x-.5,y+13)>3)
+    hierba(L,lambda x,y:fr(x,y)&(np.hypot(x*.55,y-2)+7*(ruido(x,y,6,8)-.5)>9.5),(-34,34,-13,60),2600,7,'ichu',.42,.45); hierba(L,lambda x,y:fr(x,y)&(np.hypot(x*.55,y-2)>4.4)&(ruido(x,y,2.5,4)>.5),(-14,14,-13,8),2600,9,'ichu',.15,.26)
+    r=rs(5); P=[(x,y) for x,y in zip(r.uniform(-30,30,60),r.uniform(-9,60,60)) if abs(x)>8.5]; rocas(L,P,.12,.55,'roca',3)
+    bosque(L,lambda x,y:(np.abs(x)>26+y*.10)&(ruido(x,y,40,6)>.52),(-160,160,18,330),170,7,H=(8,13),cr=5.,near=70,palmas=.0,dmin=9)
+    for x,y in ((-10.5,6),(10.8,9),(-13,20),(13,25),(-11,34),(12.5,41),(-17,50),(20,55)): L.pon(fogata(.5),x,y); L.fuego.append((x,y,L.z(x,y)+.1,1.1)); L.humo.append((x,y,1.4+L.z(x,y),1.3))
+    if gradas:
+        P=[(x,1.22+.10*sin(x*3)) for x in np.arange(-3.9,4.0,.62)]
+        for i,(x,y) in enumerate(P): q=.40; L.m.join(piedra(i%7,(1,.55,1.15),'roca'),T(x,y,.42)@R('z',(i*37)%20-10)@S(q))
     L.aves=[(0,120,22,7),(-40,200,30,6)]; return L.fin()

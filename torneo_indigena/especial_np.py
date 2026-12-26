@@ -3,7 +3,7 @@ from rotulos import *
 from math import *
 import guion as G, cv2
 from guion import sm
-def t_ej(i,k): return 53.62+(k/24)**.8*2.6+.05*((i*5)%8)/8
+def t_ej(i,k): return 53.62+(k/60)**.8*3.0+.05*((i*5)%8)/8
 def titulo(im,t):
     d=t-11.0
     if d<0 or t>17.35: return
@@ -14,9 +14,9 @@ def titulo(im,t):
 def proy(s,P):
     x,y,z=s.pj(np.array(P)); return float(x),float(y),float(z)
 def cont(im,s,i,t,al=1.):
-    n=1+sum(1 for k in range(24) if t>=t_ej(i,k)+.05); x,y,z=proy(s,[G.XF[i],0,2.42+(0. if t<50 else .12)]); 
+    n=1+sum(1 for k in range(60) if t>=t_ej(i,k)+.05); x,y,z=proy(s,[G.XF[i],0,2.42+(0. if t<50 else .12)]); 
     if z<1 or not -200<x<1280: return
-    sc=float(np.clip(3.9/z,.30,1.)); u=max([0]+[1-(t-t_ej(i,k)-.05)/.12 for k in range(24) if 0<=t-t_ej(i,k)-.05<.12]); big=float(sm(z,7,11)); ch=chapa(n); esp=abs(proy(s,[G.XF[min(i+1,7)],0,1.2])[0]-proy(s,[G.XF[min(i+1,7)-1],0,1.2])[0])*.93
+    sc=float(np.clip(3.9/z,.30,1.)); u=max([0]+[1-(t-t_ej(i,k)-.05)/.12 for k in range(60) if 0<=t-t_ej(i,k)-.05<.12]); big=float(sm(z,7,11)); ch=chapa(n); esp=abs(proy(s,[G.XF[min(i+1,7)],0,1.2])[0]-proy(s,[G.XF[min(i+1,7)-1],0,1.2])[0])*.93
     if big<1: pon(im,ch,x,y,sc*.80*(1+.12*u),al*(1-big))
     if big>0: pon(im,oro((str(n),),'anton',120,stroke=8,extr=6),x,y-34,.66*(1+.18*u),al*big); pon(im,etiqueta('GUERRERO' if n==1 else 'GUERREROS',44,(255,232,150),st=7),x,y+12,min(.42,esp/etiqueta('GUERREROS',44,(255,232,150),st=7).shape[1]*(1 if n>1 else 1.15)),al*big)
     q=nombre(G.ORD[i])

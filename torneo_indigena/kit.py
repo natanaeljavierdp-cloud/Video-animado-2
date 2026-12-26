@@ -182,13 +182,14 @@ def tronco(P,r,mat='corteza',n=9,uvs=(1,4)): m=MB(); m.tube(P,r,mat,n,uvs=uvs); 
 def palma(seed=0,H=7.,nf=17,Lf=2.9,coco=True,lod=0):
     r=rs(seed); v=Veg(); k=np.linspace(0,1,10 if lod==0 else 4); dx,dy=r.uniform(-1,1,2)*.16*H; P=np.c_[dx*k**1.8,dy*k**1.8,H*k-.1]; v.mb(tronco(P,np.interp(k,[0,.06,.2,1],[.24,.17,.13,.10]),'corteza_palma',8 if lod==0 else 5,uvs=(2,H))); top=P[-1]; ns=9 if lod==0 else 4
     for i in range(nf):
-        a=i*2.399+r.uniform(-.2,.2); e=np.interp(i/nf,[0,1],[1.25,-.45])+r.uniform(-.1,.1); L=Lf*r.uniform(.85,1.1); q=np.linspace(0,1,ns); el=e-1.55*q**1.35*(.7+.5*r.rand()); st=np.c_[np.cos(el)*cos(a),np.cos(el)*sin(a),np.sin(el)]; G=top+np.cumsum(np.r_[[[0,0,0]],(st[:-1]+st[1:])/2*L/(ns-1)],0); sd=np.tile([-sin(a),cos(a),0.],(ns,1)); franja(G,np.full(ns,Lf*.17),sd,'fronda_s' if i>nf-3 else 'fronda',v)
+        a=i*2.399+r.uniform(-.2,.2); e=np.interp(i/nf,[0,1],[1.25,-.45])+r.uniform(-.1,.1); L=Lf*r.uniform(.85,1.1); q=np.linspace(0,1,ns); el=e-1.55*q**1.35*(.7+.5*r.rand()); st=np.c_[np.cos(el)*cos(a),np.cos(el)*sin(a),np.sin(el)]; G=top+np.cumsum(np.r_[[[0,0,0]],(st[:-1]+st[1:])/2*L/(ns-1)],0); sd=np.tile([-sin(a),cos(a),0.],(ns,1)); up=np.stack([-np.sin(el)*cos(a),-np.sin(el)*sin(a),np.cos(el)],-1); [franja(G,np.full(ns,Lf*.18),nz(sd*.80+up*.60*q_),'fronda_s' if i>nf-3 else 'fronda',v) for q_ in ((-1,1) if lod==0 else (0,))]
     if coco and lod==0:
         m=MB()
         for i in range(6): a=i*1.1; m.sph((.11,.11,.14),'#5a6a26' if i%2 else '#7a5a2a',T(*(top+[cos(a)*.17,sin(a)*.17,-.18])),6)
         v.mb(m)
     return v
 def copa(v,c,R_,n,mats,r,sz=1.5,fl=.75):
+    n,sz=(int(n*5.5),sz*.38) if sz<=3 else (int(n*4.6),sz*.44)
     """nube de ramas: normales esfericas -> luz con volumen"""
     d=nz(r.normal(size=(n,3))); d[:,2]=np.abs(d[:,2])*.95-.18; d=nz(d); q=c+d*np.asarray(R_)*r.uniform(.55,1.,(n,1)); N=nz(d*[1,1,1.15]+[0,0,.25]); a=r.uniform(0,2*pi,n); t=nz(np.cross(N+r.normal(size=(n,3))*.75,[0,0,1.])); b=nz(np.cross(t,N+r.normal(size=(n,3))*.45)); ca,sa=np.cos(a)[:,None],np.sin(a)[:,None]; t,b=t*ca+b*sa,b*ca-t*sa; h=sz*.5*r.uniform(.75,1.25,(n,1)); P=np.stack([q-t*h-b*h,q+t*h-b*h,q+t*h+b*h,q-t*h+b*h],1); NN=np.repeat(N[:,None],4,1); g=r.randint(len(mats),size=n)
     for k,m in enumerate(mats):
@@ -277,6 +278,18 @@ def mats():
     def f2(im,x,y): u=(x%256)/256; v=1-y/512; a=np.floor(np.abs(u-.5)*2*5)/5; im[(a<=.8-np.floor(v*6)/6*.9)&(v>.12)&(v<.9)]=hexc('#e6dcc6'); im[(v<.10)|(v>.92)]=hexc('#2c6f8c')
     friso('friso_my',f2,'#a53424')
 # ---------------- techos de paja
+def flecar(m,G,rg,cerr=True,filas=4,L=.42):
+    """hileras de paja suelta sobre cada capa del techo. G: (n,anillos,3) de arriba abajo"""
+    n=len(G); E=np.linalg.norm(np.diff(G,axis=1),axis=-1).mean(0); s=np.r_[0,np.cumsum(E)]; T_=s[-1]; per=np.linalg.norm(np.roll(G[:,-1],-1,0)-G[:,-1],axis=1).sum()
+    for k in range(filas):
+        z1=T_*(k+1)/filas; z0=max(z1-L,0); f=lambda q:np.stack([np.stack([np.interp(q,s,G[i,:,c]) for c in range(3)],-1) for i in range(n)]); a,b=f(z0),f(z1); d=b-a; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-6; t=np.roll(a,-1,0)-np.roll(a,1,0); N=np.cross(t,d); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-6; N*=np.sign(N[:,2:]+1e-6); fin=k==filas-1
+        e=b+N*(.035+.02*rg.rand(n)[:,None])+(d*.10-np.array([0,0,.05]) if fin else 0); m.grid(np.stack([a+N*.012,(a+e)/2+N*.022,e],1),'fleco',cu=cerr,flip=True,uvs=(max(int(per/1.0),2),1)); m.uv[-1][:,0]+=rg.rand()
+def hacer_fleco(W_=1024,H_=512):
+    rg=np.random.RandomState(9); im=np.zeros((H_,W_,3),np.float32)+np.array([.46,.36,.20]); a=np.zeros((H_,W_),np.float32)
+    for i in range(2600):
+        x=rg.uniform(-20,W_+20); l=H_*np.clip(rg.normal(.80,.13),.4,1.); dx=rg.normal(0,14); c=np.array([.62,.49,.28])*rg.uniform(.55,1.35)*np.array([1,rg.uniform(.92,1.05),rg.uniform(.75,1.1)]); p=np.array([[x+dx*(q**1.6)+rg.normal(0,.6),l*q] for q in np.linspace(0,1,7)]); q=[np.round(p*8).astype(np.int32)]; w=int(rg.choice([2,2,3]))
+        for o in (0,W_,-W_): Q=[q[0]+[o*8,0]]; cv2.polylines(im,Q,False,tuple(float(v) for v in c),w,cv2.LINE_AA,3); cv2.polylines(a,Q,False,1.,w,cv2.LINE_AA,3)
+    v=np.linspace(0,1,H_)[:,None]; a[:30]=np.maximum(a[:30],.9); im*=(.62+.45*np.clip(v*1.4,0,1))[...,None]; guarda('fleco',np.clip(im,0,1),.85,np.clip(a,0,1)[...]); return 'fleco'
 def techo_conico(m,r,h,z,mat='paja',n=56,cap=1,capas=7,alero=.10,seed=0,punta=.0):
     """capas de paja superpuestas con flecos"""
     rg=rs(seed); a=np.linspace(0,2*pi,n+1)[:-1]
@@ -284,7 +297,7 @@ def techo_conico(m,r,h,z,mat='paja',n=56,cap=1,capas=7,alero=.10,seed=0,punta=.0
         t0,t1=i/capas,min((i+1.35)/capas,1.); q=np.linspace(t1,t0,4); G=[]
         for j,t in enumerate(q): rr=r*(1-t)*(1+.10*sin(pi*t))+.035*(1-j/3)*0+.05*(j==3)+.035*j/3+punta; G.append(np.stack([np.cos(a)*rr*(1+(.012*rg.normal(size=n) if j==3 else 0)),np.sin(a)*rr*(1+(.012*rg.normal(size=n) if j==3 else 0)),np.full(n,z+h*t-(.05*rg.rand(n) if j==3 else 0))],-1))
         G=np.array(G).transpose(1,0,2); m.grid(G,mat,cu=True,uvs=(max(int(2*pi*r/2.2),2),h/capas/1.1),flip=True); m.uv[-1][:,1]+=i*.37
-        # borde inferior con grosor
+        flecar(m,G,rg,True)
         e=G[:,-1]; m.grid(np.stack([e,e*[.93,.93,1]-[0,0,.02]],1),'paja_o',cu=True,flip=True,uvs=(int(2*pi*r),.1))
     if cap: m.lathe([(0,h+z+.38),(.05,h+z+.36),(.13,h+z+.12),(.20+.04*r,h+z-.18),(.26+.05*r,z+h-.34)],'paja_v',16); [m.tube([(cos(q)*0,0,h+z+.1),(0,0,h+z+.62)],[.03,.012],'palo',6) for q in (0,)]
     b=np.stack([np.stack([np.cos(a)*r*.97,np.sin(a)*r*.97,np.full(n,z-.01)],-1),np.stack([np.cos(a)*.05,np.sin(a)*.05,np.full(n,z+h*.93)],-1)],1); m.grid(b,'paja_o',cu=True,uvs=(8,2))
@@ -321,7 +334,7 @@ def nave(L=9,W_=4.4,hw=1.5,hr=2.6,techo='paja',muro='cana',redondo=True,capas=6,
                 elif k==2: X[g]=lx-2*lx*v; Y[g]=rr
                 else: X[g]=-lx-rr*np.sin(v*pi); Y[g]=rr*np.cos(v*pi)
             jt=.05*rg.rand(n) if j==3 else 0; G.append(np.c_[X,Y,np.full(n,hw-.12+hr*t)-jt])
-        G=np.array(G).transpose(1,0,2); m.grid(G,techo,cu=True,uvs=(int((2*L+2*W_)/2.2),hr/capas/1.1),flip=True); m.uv[-1][:,1]+=i*.37; e=G[:,-1]; d=np.c_[nz(e[:,:2])*.12,0*e[:,0]]; m.grid(np.stack([e,e-d-[0,0,.03]],1),'paja_o',cu=True,flip=True,uvs=(20,.1))
+        G=np.array(G).transpose(1,0,2); m.grid(G,techo,cu=True,uvs=(int((2*L+2*W_)/2.2),hr/capas/1.1),flip=True); m.uv[-1][:,1]+=i*.37; flecar(m,G,rg,True); e=G[:,-1]; d=np.c_[nz(e[:,:2])*.12,0*e[:,0]]; m.grid(np.stack([e,e-d-[0,0,.03]],1),'paja_o',cu=True,flip=True,uvs=(20,.1))
     m.tube([(-l+w-.1,0,hw+hr-.10),(0,0,hw+hr-.02),(l-w+.1,0,hw+hr-.10)],[.17,.15,.17],'paja_v',8,uvs=(2,6))
     if puerta:
         zz=min(hw,1.75) if hw>.8 else 1.6; m.box(1.15,.10,zz+.2,'#120d09',T(plz,-w-.03 if hw>.8 else -(w+al)*.96,zz/2-.1)); 
@@ -341,7 +354,7 @@ def tronco_pir(m,w0,d0,w1,d1,z0,z1,mat,uvs=.5,c=(0,0),top=None):
 def escalera(m,x0,x1,y0,y1,z0,z1,n,mat='cal',uvs=.5,alf=None,side=1,rot=None):
     """escalinata hacia -Y: sube de y0 (abajo) a y1"""
     o=MB(); dy=(y1-y0)/n; dz=(z1-z0)/n
-    for i in range(n): y=y0+i*dy; z=z0+i*dz; poly4(o,[(x0,y,z),(x1,y,z),(x1,y,z+dz),(x0,y,z+dz)],mat,uvs); poly4(o,[(x0,y,z+dz),(x1,y,z+dz),(x1,y+dy,z+dz),(x0,y+dy,z+dz)],mat,uvs)
+    for i in range(n): y=y0+i*dy; z=z0+i*dz; zm=z+dz*.45; poly4(o,[(x0,y+.02,z),(x1,y+.02,z),(x1,y+.02,zm),(x0,y+.02,zm)],'cal_s' if mat=='cal' else mat,uvs); poly4(o,[(x0,y,zm),(x1,y,zm),(x1,y,z+dz),(x0,y,z+dz)],mat,uvs); poly4(o,[(x0,y,z+dz),(x1,y,z+dz),(x1,y+dy,z+dz),(x0,y+dy,z+dz)],mat,uvs)
     if alf:
         w=alf[1]
         for a,b in ((x0-w,x0),(x1,x1+w)):
@@ -375,7 +388,7 @@ def piramide_maya(W_=26,H=26,lv=8,c1='rojo'):
     for i in range(lv):
         q=lambda k:1-.72*k**.9; w=W_*q(i/lv); w1=w-.9; z0,z1=H*i/lv,H*(i+1)/lv; h=z1-z0; tronco_pir(m,w,w,w1,w1,z0,z0+h*.62,c1,.35); tronco_pir(m,w1+.7,w1+.7,w1+.9,w1+.9,z0+h*.62,z1,'cal',.35,top='cal2')
     wt=W_*.28; 
-    for a in (0,90,-90,180): escalera(m,-W_*.13,W_*.13,-W_/2-1.2,-wt/2-.2,0,H,46,'cal',.4,('cal',.7),rot=R('z',a))
+    for a in (0,90,-90,180): escalera(m,-W_*.13,W_*.13,-W_/2-1.2,-wt/2-.2,0,H,36,'cal',.4,('cal',.7),rot=R('z',a))
     m.box(wt+1.2,wt*.8+1,.6,'cal2',T(0,0,H+.3),0,.4); m.box(wt,wt*.8,3.4,'rojo',T(0,0,H+2.3),0,.4); [m.box(.95,.2,2.3,'#160d0a',T(x,-wt*.4-.02,H+1.75)) for x in (-wt*.3,0,wt*.3)]; m.box(wt+.5,wt*.8+.5,.4,'cal',T(0,0,H+4.1),0,.4); tronco_pir(m,wt+.2,wt*.8+.2,wt*.8,wt*.62,H+4.3,H+6.4,'friso_my',.18); m.box(wt*.8,.6,4.6,'friso_my',T(0,wt*.05,H+8.4),0,.16); m.box(wt*.86,.8,.4,'cal',T(0,wt*.05,H+10.8),0,.4)
     [m.box(.5,.7,.9,'ocre',T(x,wt*.05,H+11.4),.05) for x in np.linspace(-wt*.36,wt*.36,5)]; return m
 def palacio_maya(L=24,D_=7):
@@ -394,7 +407,7 @@ def casa_inca(L=7,W_=4.6,h=2.6,hr=2.7,seed=0):
     rg=rs(seed); lc=5; ov=.45
     for sg in (-1,1):
         for i in range(lc):
-            t0,t1=i/lc,min((i+1.3)/lc,1.); q=np.linspace(t1,t0,3); x=np.linspace(-l-ov,l+ov,30); G=np.array([[(xx,sg*((w+ov)*(1-t)+.05*(j==2)),h-.42*0+(hr)*t-ov*hr/w*(0)-.35*(1-t)+.10+.06*j*0-.04*(j==2)*rg.rand()) for xx in x] for j,t in enumerate(q)]); m.grid(G,'paja',uvs=(hr/lc/1.0,int(L/1.6)),flip=sg<0); m.uv[-1][:]=m.uv[-1][:,::-1]; e=G[-1]; m.grid(np.stack([e,e-[0,sg*.10,.12]],0),'paja_o',uvs=(.1,8))
+            t0,t1=i/lc,min((i+1.3)/lc,1.); q=np.linspace(t1,t0,3); x=np.linspace(-l-ov,l+ov,30); G=np.array([[(xx,sg*((w+ov)*(1-t)+.05*(j==2)),h-.42*0+(hr)*t-ov*hr/w*(0)-.35*(1-t)+.10+.06*j*0-.04*(j==2)*rg.rand()) for xx in x] for j,t in enumerate(q)]); m.grid(G,'paja',uvs=(hr/lc/1.0,int(L/1.6)),flip=sg<0); m.uv[-1][:]=m.uv[-1][:,::-1]; flecar(m,G.transpose(1,0,2),rg,False); e=G[-1]; m.grid(np.stack([e,e-[0,sg*.10,.12]],0),'paja_o',uvs=(.1,8))
     m.tube([(-l-ov,0,h+hr+.12),(l+ov,0,h+hr+.12)],.17,'paja_v',8,uvs=(1,4)); return m
 def muro_inca(L,h=1.6,th=.5,uvs=.42): m=MB(); tronco_pir(m,L,th*1.3,L,th,-.5,h,'inca_m',uvs); return m
 def canoa(L=7.,w=.75,h=.55,mat='tabla',pr=.45,deco=None,remos=0,rot=0):

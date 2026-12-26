@@ -11,6 +11,7 @@ TX='/tmp/w/tex/'
 METAL=dict(oro=('#e0a03a',.22),oro_l=('#e0a03a',.28),cobre=('#b0683a',.35),acero=('#b8bcc0',.22),filo=('#d8dadc',.10),hierro=('#6a6763',.42),hierro2=('#4c4843',.5))
 PULIDO=dict(jade=.18,jade2=.18,concha=.25,concha2=.28,obs=.08,hueso=.35,eyew=.08,iris=.05)
 SUELO=dict(taino='Ground054',azteca='Ground048',maya='Ground048',inca='Rock030',guarani='Ground048',mapuche='Ground037',caribe='Ground054',muisca='Ground037',duelo='Ground048',plaza='Ground048',fila='Ground048',final='Ground048')
+SATS=dict(guarani=.60,mapuche=.62,taino=.8,muisca=.72,caribe=.7)
 def mapa(src,q): 
     f=[g for g in sorted(glob.glob(f'{TX}{src}/*_{q}.*')) if g[-3:] in('jpg','png')]; return f[-1] if f else None
 def _img(nt,fn,datos=False,vec=None,inter='Cubic'):
@@ -44,7 +45,7 @@ def material(name):
     elif nl.startswith('h_') or nl=='ceja' or nl=='h_barba':
         Lk(im.outputs[1],I['Alpha']); I['Roughness'].default_value=.38; I['Anisotropic'].default_value=.7; I['Specular IOR Level'].default_value=.5; h=N.new('ShaderNodeRGBToBW'); Lk(im.outputs[0],h.inputs[0]); Lk(bump(h.outputs[0],.004,.8),I['Normal'])
     elif al:   # hojas y plumas: alfa y luz que las atraviesa
-        Lk(im.outputs[1],I['Alpha']); I['Roughness'].default_value=.62; I['Specular IOR Level'].default_value=.3; tr=N.new('ShaderNodeBsdfTranslucent'); mx=N.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.32; tp=N.new('ShaderNodeBsdfTransparent'); m2=N.new('ShaderNodeMixShader'); g=N.new('ShaderNodeHueSaturation'); g.inputs['Value'].default_value=1.35; g.inputs['Saturation'].default_value=1.15; Lk(im.outputs[0],g.inputs['Color']); Lk(g.outputs[0],tr.inputs[0])
+        Lk(im.outputs[1],I['Alpha']); I['Roughness'].default_value=.68; I['Specular IOR Level'].default_value=.2; tr=N.new('ShaderNodeBsdfTranslucent'); mx=N.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.32; tp=N.new('ShaderNodeBsdfTransparent'); m2=N.new('ShaderNodeMixShader'); g=N.new('ShaderNodeHueSaturation'); g.inputs['Value'].default_value=1.35; g.inputs['Saturation'].default_value=1.15; Lk(im.outputs[0],g.inputs['Color']); Lk(g.outputs[0],tr.inputs[0]); oi=N.new('ShaderNodeNewGeometry'); hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.80 if name not in('plum','plumas') else 1.; vr=N.new('ShaderNodeMapRange'); vr.inputs[3].default_value=.72; vr.inputs[4].default_value=1.32; Lk(oi.outputs['Random Per Island'],vr.inputs[0]); Lk(vr.outputs[0],hs.inputs['Value']); hm=N.new('ShaderNodeMapRange'); hm.inputs[3].default_value=.475; hm.inputs[4].default_value=.505; Lk(oi.outputs['Random Per Island'],hm.inputs[0]); Lk(hm.outputs[0],hs.inputs['Hue']) if not name.startswith('plum') else None; Lk(im.outputs[0],hs.inputs['Color']); Lk(hs.outputs[0],I['Base Color'])
         for l in list(I['Alpha'].links): nt.links.remove(l)
         Lk(b.outputs[0],mx.inputs[1]); Lk(tr.outputs[0],mx.inputs[2]); Lk(im.outputs[1],m2.inputs[0]); Lk(tp.outputs[0],m2.inputs[1]); Lk(mx.outputs[0],m2.inputs[2]); Lk(m2.outputs[0],out.inputs[0]); m['hoja']=1
     elif name in FSRC:
@@ -58,9 +59,9 @@ def material(name):
         i=int(name.split('_')[-2]); src=SUELO.get(name.split('_')[0],'Ground048'); t=N.new('ShaderNodeTexCoord'); I['Roughness'].default_value=.92; I['Specular IOR Level'].default_value=.25
         if i<2:
             mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/1.9,)*3; Lk(t.outputs['Object'],mp.inputs[0]); a=nmap(_img(nt,mapa(src,'NormalGL'),True,mp.outputs[0]),1.5)
-            dc=_img(nt,mapa(src,'Color'),False,mp.outputs[0]); bw=N.new('ShaderNodeRGBToBW'); Lk(dc.outputs[0],bw.inputs[0]); md=float(np.median(K.foto(src))); mr=N.new('ShaderNodeMath'); mr.operation='DIVIDE'; mr.inputs[1].default_value=max(float(s2l(md)),.02); Lk(bw.outputs[0],mr.inputs[0]); v=N.new('ShaderNodeMixRGB'); v.blend_type='MULTIPLY'; v.inputs[0].default_value=.55; Lk(im.outputs[0],v.inputs[1]); Lk(mr.outputs[0],v.inputs[2]); Lk(v.outputs[0],I['Base Color'])
+            dc=_img(nt,mapa(src,'Color'),False,mp.outputs[0]); bw=N.new('ShaderNodeRGBToBW'); Lk(dc.outputs[0],bw.inputs[0]); md=float(np.median(K.foto(src))); mr=N.new('ShaderNodeMath'); mr.operation='DIVIDE'; mr.inputs[1].default_value=max(float(s2l(md)),.02); Lk(bw.outputs[0],mr.inputs[0]); v=N.new('ShaderNodeMixRGB'); v.blend_type='MULTIPLY'; v.inputs[0].default_value=.55; Lk(im.outputs[0],v.inputs[1]); Lk(mr.outputs[0],v.inputs[2]); hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=SATS.get(name.split('_')[0],.78); Lk(v.outputs[0],hs.inputs['Color']); Lk(hs.outputs[0],I['Base Color'])
             h=N.new('ShaderNodeRGBToBW'); Lk(im.outputs[0],h.inputs[0]); a=bump(h.outputs[0],.05 if i==0 else .2,.8,a); Lk(a,I['Normal'])
-        else: h=N.new('ShaderNodeRGBToBW'); Lk(im.outputs[0],h.inputs[0]); Lk(bump(h.outputs[0],3.,1.),I['Normal'])
+        else: h=N.new('ShaderNodeRGBToBW'); Lk(im.outputs[0],h.inputs[0]); Lk(bump(h.outputs[0],1.6,.7),I['Normal']); hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.55; hs.inputs['Value'].default_value=.9; Lk(im.outputs[0],hs.inputs['Color']); Lk(hs.outputs[0],I['Base Color'])
     elif name=='malla':
         I['Metallic'].default_value=.95; I['Roughness'].default_value=.38; h=N.new('ShaderNodeRGBToBW'); Lk(im.outputs[0],h.inputs[0]); Lk(bump(h.outputs[0],.006,1.),I['Normal'])
     elif im is not None:   # telas y texturas propias
@@ -69,6 +70,8 @@ def material(name):
         v=N.new('ShaderNodeMixRGB'); v.blend_type='MULTIPLY'; v.inputs[0].default_value=.6; q=N.new('ShaderNodeValToRGB'); q.color_ramp.elements[0].position=.34; q.color_ramp.elements[0].color=(.42,.36,.29,1); q.color_ramp.elements[1].position=.60; Lk(ruidito(4,8),q.inputs[0]); Lk(im.outputs[0],v.inputs[1]); Lk(q.outputs[0],v.inputs[2]); Lk(v.outputs[0],I['Base Color'])
     else: Lk(bump(ruidito(30,6),.004,.6),I['Normal'])
     return m
+geo.defmat('cal_s','#4a3f34',rough=.9)
+K.hacer_fleco()
 geo.getmat=material
 for m_ in (K,LU,GR,FI,PE): m_.getmat=material
 class _NoSombra:
@@ -77,16 +80,12 @@ class _NoSombra:
 import escena as ES, especial as EP
 ES.Sombra=EP.Sombra=_NoSombra
 # ------------- hora del dia de cada pueblo: cielo, sol (azimut desde +Y, altura), color y fuerza
-HORA=dict(
- taino=dict(hdri='MorningSkyHDRI007A',sol=(24,13),sc=(1.,.74,.46),sf=5.5,cf=.9,exp=.0,niebla=(.0035,(.95,.80,.68)),agua=dict(z=-.24,hond='#0a5f6a',bajo='#39b8b0',ola=.05,esc=1.)),
-)
+from hora import HORA,rayo
 def cielo(h):
     s=bpy.context.scene; w=bpy.data.worlds.get('cielo') or bpy.data.worlds.new('cielo'); s.world=w; w.use_nodes=True; nt=w.node_tree; nt.nodes.clear(); N=nt.nodes; Lk=nt.links.new
-    f=glob.glob(f"/tmp/w/hdri/{h['hdri']}/*4K_HDR.exr")[0]; e=N.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f,check_existing=True)
-    if '_saz' not in h:
-        p=OpenEXR.File(f).parts[0].channels; im=list(p.values())[0].pixels[...,:3] if len(p)==1 else np.stack([p[c].pixels for c in 'RGB'],-1); k=np.nan_to_num(im.astype(np.float32).mean(2),posinf=100); H,W=k.shape; md=float(np.median(k[H//10:H//2])); q=cv2.GaussianBlur(np.minimum(k[:H//2],md*40),(0,0),12); j=int(np.argmax(q)); h['_saz']=(j%W)/W; h['_md']=md
-    # en Blender: u=.5 mira a -Y... direccion d -> u = atan2(d.y,-d.x)/2pi+.5
-    d=G.dirs(*h['sol']); u=np.arctan2(d[1],-d[0])/(2*np.pi)+.5; t=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.vector_type='POINT'; mp.inputs['Rotation'].default_value=(0,0,-(h['_saz']-u)*2*np.pi); Lk(t.outputs[0],mp.inputs[0]); Lk(mp.outputs[0],e.inputs[0]); b=N.new('ShaderNodeBackground'); Lk(e.outputs[0],b.inputs[0]); b.inputs[1].default_value=h['cf']*.45/h['_md']; o=N.new('ShaderNodeOutputWorld'); Lk(b.outputs[0],o.inputs[0]); w.cycles.sampling_method='AUTOMATIC'
+    f=f"/tmp/w/hdri_c/{h['hdri']}.exr"; e=N.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f,check_existing=True); saz,_=np.load(f[:-4]+'.npy')
+    d=G.dirs(*h['sol']); u=np.arctan2(d[1],-d[0])/(2*np.pi)+.5; t=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.vector_type='POINT'; mp.inputs['Rotation'].default_value=(0,0,-(saz-u)*2*np.pi); Lk(t.outputs[0],mp.inputs[0]); Lk(mp.outputs[0],e.inputs[0]); mx=N.new('ShaderNodeMixRGB'); mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[2].default_value=(*h.get('tinte',(1,1,1)),1); Lk(e.outputs[0],mx.inputs[1])
+    b=N.new('ShaderNodeBackground'); b.name='Background'; Lk(mx.outputs[0],b.inputs[0]); b.inputs[1].default_value=h['cf']*.45; o=N.new('ShaderNodeOutputWorld'); Lk(b.outputs[0],o.inputs[0]); w.cycles.sampling_method='AUTOMATIC'
     l=bpy.data.lights.new('sol','SUN'); l.energy=h['sf']; l.color=h['sc']; l.angle=radians(h.get('ang',1.2)); o=bpy.data.objects.new('sol',l); s.collection.objects.link(o); o.matrix_world=Matrix(look((0,0,50),d).tolist())
 def agua(h,h_t=None,R_=(60,900)):
     """superficie de mar: malla con oleaje real cerca y relieve fino; color por profundidad"""
@@ -133,9 +132,6 @@ def revela(x,sat=1.12):
     """curva filmica (ACES ajustada) en lineal -> sRGB"""
     x=np.maximum(x,0)*.72; y=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); g=y.mean(-1,keepdims=True); y=np.clip(g+(y-g)*sat,0,1); return l2s(y)
 # ================= GANCHO: vikingo y samurai en guardia, de noche y bajo la lluvia
-RAYOS=[(.62,.9),(2.62,.55),(4.55,1.),(6.95,.8)]   # relampagos (instante, fuerza)
-def rayo(t): return sum(k*(np.exp(-((t-a)/.035)**2)+.75*np.exp(-((t-a-.13)/.05)**2)+.30*np.exp(-max(t-a-.13,0)*7)*(t>a+.13)) for a,k in RAYOS)
-G.CAM['duelo']=G.Pista([(0,(2.9,-5.5,.62),(.0,0,1.16),50,-2),(1.55,(.5,-5.2,.90),(0,0,1.22),49,0),(2.15,(.42,-1.75,1.52),(-1.0,.0,1.50),46,0),(2.70,(.24,-1.70,1.55),(-1.02,.0,1.52),45,0),(3.10,(.0,-1.95,1.36),(.92,.0,1.36),46,0),(3.75,(-.22,-2.05,1.40),(.98,.0,1.36),45,0),(4.7,(-2.5,-4.3,.85),(.0,0,1.18),49,0),(6.4,(-3.7,-2.3,1.25),(.15,0,1.14),46,1),(G.T_ROTO+.3,(-4.0,-1.35,1.55),(.3,0,1.16),47,2)])
 def mojado(m):
     """barro con charcos"""
     nt=m.node_tree; N=nt.nodes; Lk=nt.links.new; b=N['Principled BSDF']; I=b.inputs; t=N.new('ShaderNodeTexCoord'); q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=.55; q.inputs['Detail'].default_value=5; q.inputs['Roughness'].default_value=.55; Lk(t.outputs['Object'],q.inputs[0]); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.53; r.inputs[2].default_value=.58; Lk(q.outputs[0],r.inputs[0])
@@ -176,7 +172,7 @@ def duelo_monta(s):
     json.dump(dict(fuego=L.fuego,humo=L.humo,aves=[],spray=[]),open('/tmp/w/esc/duelo.json','w'),default=float)
 def duelo_pon(s,t):
     for g in s.gs: g.update(t)
-    k=rayo(t); s.ray.data.energy=5.5*k; w=bpy.data.worlds['cielo'].node_tree.nodes['Background']; w.inputs[1].default_value=(.030+.30*k)*.45/s.h3['_md'] if '_md' in s.h3 else .02
+    k=rayo(t); s.ray.data.energy=5.5*k; w=bpy.data.worlds['cielo'].node_tree.nodes['Background']; w.inputs[1].default_value=(.030+.30*k)*.45
     for i,l in enumerate(s.fl): l.data.energy=260*(1+.14*sin(t*13+i*2)+.10*sin(t*23+i))
     for m in bpy.data.materials:
         if m.name.startswith('duelo_0'): m.node_tree.nodes['gotas'].inputs['W'].default_value=t*9
@@ -184,3 +180,119 @@ def duelo_pon(s,t):
 def camara_pon(c):
     pos,tg,fv,ro=c; M=mirada(pos,tg,fv,ro); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); return M
 Real.duelo3=duelo_monta; Real.duelo_pon=duelo_pon
+# ================= luces que acompanan a cada guerrero, y fuego de los hogares
+RELL=dict(taino=(1,55,120),azteca=(-1,45,110),maya=(-1,75,150),inca=(-1,50,110),guarani=(-1,95,190),mapuche=(-1,45,110),caribe=(1,85,170),muisca=(1,60,130))
+def _pueblo3(s,n,gente=True):
+    s.pueblo(n,gente); h=s.h3=HORA[n]; cielo(h); s.ag=agua(h,s.L.h) if h.get('agua') else None; sg,a,b=RELL[n]; c=h['sc']; m=[x*.5+.5 for x in c]
+    s.lk=[lampara('clave','AREA',(0,0,3),(0,-1,.5),a*1.7,m,2.6),lampara('contra','AREA',(0,0,3),(0,1,.5),b,c,1.6)]; [setattr(o,'visible_camera',False) for o in s.lk]
+    for i,(x,y,z,k) in enumerate(s.L.fuego[:6]): lampara(f'hogar{i}','POINT',(x,y,z+.45),(0,0,1),90*k,(1.,.45,.14),.25)
+def _coloca(s,t,cam=None):
+    n=s.act; s.g.update(t); [f.update(p,t) for f,p in s.vec]; s.anima(t)
+    if s.ag: mueve_agua(s.ag,t)
+    p=np.asarray(s.g.p.pose['pos'],float); sg=RELL[n][0]
+    for o,q in zip(s.lk,((sg*2.6,-3.6,3.0),(-sg*1.7,3.0,2.9))): P=p+np.array(q); o.matrix_world=Matrix(look(P,P-p-[0,0,1.1]).tolist())
+    return camara_pon(cam or G.CAM[n](t))
+Real.pueblo3=_pueblo3; Real.coloca=_coloca
+# ================= los ocho y sus ejercitos en la gran llanura
+from especial import t_ej,pos_ej,NEJ
+def plaza3(s,n):
+    import guardias as GD
+    s.limpia(); LU.mats2(); L=s.L=LU.llanura(n=='final'); s.gs=[]; s.ej=[]; s.act=n; h=s.h3=HORA[n]; cielo(h)
+    for i,q in enumerate(G.ORD):
+        g=GR.Guerrero(q); x,y,z=(G.XF[i],0.,0.) if n=='fila' else G.FILAF([0,5,6,3,4,1,2,7].index(i)); t0=G.T_FILA if n=='fila' else G.T_FINAL
+        co=GD.guardia(q,t0,x,y,G.CAM[n],12.6 if n=='fila' else 8.4,None if n=='fila' else G.T_ALZA,0. if n=='fila' else -x*2.2); CO.arma(g,q,t0,(x,y),z,i,co); s.gs.append(g)
+        if n=='fila':
+            [g.update(t0+3.+k/24) for k in range(-3,1)]; o=aligera(hornea(g.objs(),'ej_'+q),.35); o.hide_render=True; A=T(-x,-y,0); hs=[]
+            for k,w in enumerate(g.pelos): d=w.obj.data.copy(); hs.append(d)
+            for k in range(NEJ):
+                X,Y=pos_ej(i,k); c=[copia(o,T(X,Y,0)@A)]
+                for d in hs: a=bpy.data.objects.new('pj',d); bpy.context.scene.collection.objects.link(a); c.append(a)
+                [setattr(a,'hide_render',True) for a in c]; s.ej.append((c,t_ej(i,k),T(X,Y,0),A))
+    c=h['sc']; s.lk=[lampara('clave','AREA',(-3.5,-9,5.),(-.35,-.8,.45),1050 if n=='fila' else 950,[x*.4+.6 for x in c],5.),lampara('contra','AREA',(3.5,6.5,4.5),(.35,.8,.45),420,c,4.)]; [setattr(o,'visible_camera',False) for o in s.lk]
+    for i,(x,y,z,k) in enumerate(L.fuego[:8]): lampara(f'hogar{i}','POINT',(x,y,z+.45),(0,0,1),160*k,(1.,.45,.14),.25)
+    json.dump(dict(fuego=L.fuego,humo=L.humo,aves=L.aves,spray=[]),open(s.out+n+'.json','w'),default=float)
+def grupo_pon(s,t):
+    [g.update(t) for g in s.gs]
+    for j,(cs,te,A,B) in enumerate(s.ej):
+        k=G.back((t-te)/.28,1.2) if t>te else 0; w=2*pi/(1.5+.13*(j%7)); m=np.eye(4); m[0,2]=.016*sin(t*w*.5+j*2.4); m[1,2]=.020*sin(t*w+j*1.7); m[2,2]=1+.008*sin(t*w*1.2+j)
+        for c in cs: c.hide_render=k<=.02; c.matrix_world=Matrix((A@m@R('z',(j*47)%17-8)@S(max(k,.02)*(.95+.012*(j%9)))@B).tolist())
+    return camara_pon(G.CAM[s.act](t))
+Real.plaza3=plaza3; Real.grupo_pon=grupo_pon
+# ================= mapa: la Tierra con relieve, mar brillante, nubes que dan sombra y ocho tierras que se encienden
+def tierra_monta(s):
+    import america as A
+    from especial import alturas
+    s.limpia(); s.act='america'; H=alturas(); sc=bpy.context.scene; TD='/tmp/w/tierra/'
+    def nodo(n): m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; return m,nt,nt.nodes,nt.links.new,nt.nodes['Principled BSDF']
+    c=cv2.imread('/home/user/w/bm/BlueMarble_ShadedRelief_Bathymetry.jpg').astype(np.float32)/255; mar=cv2.imread('/tmp/w/esc/mar.png',0).astype(np.float32)/255; lin=c**2.2; lin=np.where(mar[...,None]>.5,lin*1.75,lin*np.array([1.9,1.5,1.1],np.float32)+np.array([.030,.014,.003],np.float32)); cv2.imwrite(TD+'col.png',(np.clip(lin,0,1)**(1/2.2)*255).astype(np.uint8)); cv2.imwrite(TD+'mar.png',(mar*255).astype(np.uint8)); hh=np.clip(H/5,0,1); cv2.imwrite(TD+'alt.png',(hh*65535).astype(np.uint16))
+    # zonas: mascara suave que sigue la costa
+    yy,xx=np.mgrid[:1024,:1024].astype(np.float32); la=37-(yy+.5)/1024*95; lo=-125+(xx+.5)/1024*95; nz_=K.ruido(xx,yy,60,3); ml=cv2.resize(mar,(1024,1024),interpolation=cv2.INTER_AREA)
+    for k,(t0,pts,co) in A.ZON.items():
+        m=np.zeros((1024,1024),np.float32)
+        for a,b,r in pts: m+=np.exp(-(((lo-b)*cos(radians(a)))**2+(la-a)**2)/(r*r)*1.1)
+        m=sm(m+.30*(nz_-.5),.30,.85)*ml; hal=cv2.GaussianBlur(m,(0,0),10); bo=np.clip(cv2.GaussianBlur((m>.35).astype(np.float32),(0,0),1.6)*(1-cv2.GaussianBlur((m>.35).astype(np.float32),(0,0),1.6))*4,0,1); cv2.imwrite(f'{TD}z_{k}.png',(np.clip(m*.13+hal*.20+bo*.55,0,1)*255).astype(np.uint8))
+    m,nt,N,Lk,b=nodo('tierra'); I=b.inputs; ci=_img(nt,TD+'col.png'); Lk(ci.outputs[0],I['Base Color']); mi=_img(nt,TD+'mar.png',True); r=N.new('ShaderNodeMapRange'); r.inputs[3].default_value=.30; r.inputs[4].default_value=.92; Lk(mi.outputs[0],r.inputs[0]); Lk(r.outputs[0],I['Roughness']); I['Specular IOR Level'].default_value=.35
+    al=_img(nt,TD+'alt.png',True); bu=N.new('ShaderNodeBump'); bu.inputs['Distance'].default_value=1.1; bu.inputs['Strength'].default_value=.9; Lk(al.outputs[0],bu.inputs['Height']); t=N.new('ShaderNodeTexCoord'); w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=3.; w.inputs['Detail'].default_value=8; Lk(t.outputs['Object'],w.inputs[0]); b2=N.new('ShaderNodeBump'); b2.inputs['Distance'].default_value=.05; b2.inputs['Strength'].default_value=.5; Lk(w.outputs[0],b2.inputs['Height']); Lk(bu.outputs[0],b2.inputs['Normal']); Lk(b2.outputs[0],I['Normal'])
+    prev=None; s.zn={}
+    for k,(t0,pts,co) in A.ZON.items():
+        z=_img(nt,f'{TD}z_{k}.png',True); mu=N.new('ShaderNodeVectorMath'); mu.operation='SCALE'; cv=N.new('ShaderNodeVectorMath'); cv.operation='SCALE'; q=N.new('ShaderNodeCombineXYZ'); cc=s2l(hexc(co))*.75+np.array([1.,.52,.12])*.25; [setattr(q.inputs[j],'default_value',float(cc[j])) for j in range(3)]; Lk(q.outputs[0],cv.inputs[0]); Lk(z.outputs[0],cv.inputs['Scale']); Lk(cv.outputs[0],mu.inputs[0]); mu.inputs['Scale'].default_value=0; s.zn[k]=mu
+        if prev: ad=N.new('ShaderNodeVectorMath'); Lk(prev.outputs[0],ad.inputs[0]); Lk(mu.outputs[0],ad.inputs[1]); prev=ad
+        else: prev=mu
+    Lk(prev.outputs[0],I['Emission Color']); I['Emission Strength'].default_value=1.
+    def esf(n,H_,r0,la0,la1,lo0,lo1,ny,nx,mat):
+        la=np.linspace(la0,la1,ny); lo=np.linspace(lo0,lo1,nx); LO,LA=np.meshgrid(lo,la); h=cv2.resize(H_,(nx,ny),interpolation=cv2.INTER_AREA) if H_ is not None else 0; r=r0+h*.62; a,b=np.radians(LA),np.radians(LO+77); V=np.stack([r*np.cos(a)*np.sin(b),-r*np.cos(a)*np.cos(b),r*np.sin(a)],-1).reshape(-1,3); ix=np.arange(nx*ny).reshape(ny,nx); f=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4); u,v=np.meshgrid(np.linspace(0,1,nx),np.linspace(1,0,ny)); defmat(mat,'#808080') if mat not in geo.MATS else 0; return mkobj(n,V,f,np.stack([u,v],-1).reshape(-1,2),np.zeros(len(f),int),np.ones(len(f),bool),[mat])
+    esf('tierra',H,100.,37,-58,-125,-30,1500,1500,'tierra')
+    e=cv2.imread(TD+'earth-blue-marble.jpg').astype(np.float32)/255; cv2.imwrite(TD+'glob.png',(np.clip((e**2.2)*np.array([1.3,1.2,1.2],np.float32),0,1)**(1/2.2)*255).astype(np.uint8)); m,nt,N,Lk,b=nodo('globo'); Lk(_img(nt,TD+'glob.png').outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.6; esf('globo',None,99.85,90,-90,-180,180,180,360,'globo')
+    # nubes
+    m,nt,N,Lk,b=nodo('nubes'); im=_img(nt,TD+'clouds.png'); im.image.alpha_mode='CHANNEL_PACKED'; b.inputs['Base Color'].default_value=(.95,.95,.97,1); b.inputs['Roughness'].default_value=1; b.inputs['Specular IOR Level'].default_value=0; t=N.new('ShaderNodeTexCoord'); w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=.55; w.inputs['Detail'].default_value=10; w.inputs['Roughness'].default_value=.62; Lk(t.outputs['Object'],w.inputs[0]); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.34; r.inputs[2].default_value=.62; Lk(w.outputs[0],r.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; Lk(im.outputs[1],mu.inputs[0]); Lk(r.outputs[0],mu.inputs[1]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.06; mr.inputs[2].default_value=.62; mr.inputs[4].default_value=.93; Lk(mu.outputs[0],mr.inputs[0]); Lk(mr.outputs[0],b.inputs['Alpha']); bu=N.new('ShaderNodeBump'); bu.inputs['Distance'].default_value=.7; Lk(mu.outputs[0],bu.inputs['Height']); Lk(bu.outputs[0],b.inputs['Normal'])
+    s.nub=esf('nubes',None,100.95,90,-90,-180,180,240,480,'nubes')
+    w=bpy.data.worlds.get('cielo') or bpy.data.worlds.new('cielo'); sc.world=w; w.use_nodes=True; w.node_tree.nodes.clear(); N=w.node_tree.nodes; b=N.new('ShaderNodeBackground'); b.inputs[0].default_value=(.10,.16,.32,1); b.inputs[1].default_value=.10; o=N.new('ShaderNodeOutputWorld'); w.node_tree.links.new(b.outputs[0],o.inputs[0]); s.solt=lampara('solt','SUN',(0,0,0),(1,0,0),6.5,(1.,.90,.78),.6); s.h3=dict(exp=0)
+def sol_tierra(t):
+    """amanecer: el sol sube por el este y va barriendo el continente"""
+    k=float(sm(t,7.8,12.6)); sl=radians(-77+82-44*k); f=radians(10+6*k); return np.array([cos(f)*sin(sl+radians(77)),-cos(f)*cos(sl+radians(77)),sin(f)])
+def tierra_pon(s,t):
+    import america as A
+    M,fv=A.camara(t); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); o.data.clip_end=4000; o.data.clip_start=.05; d=sol_tierra(t); k=float(sm(t,7.8,11.)); s.solt.matrix_world=Matrix(look((0,0,0),d).tolist()); s.solt.data.color=(1.,.62+.32*k,.36+.52*k); s.nub.matrix_world=Matrix(R('z',(t-12)*.28-1.5).tolist())
+    for i,(n,(t0,pts,co)) in enumerate(A.ZON.items()): e=t-t0; s.zn[n].inputs['Scale'].default_value=0 if e<0 else (min(1,e*7)*(1.0+2.6*exp(-e*3.4)+.12*sin(t*3+i)))*(1-.5*float(sm(t,16.4,17.3)))
+    return M,fv
+Real.tierra3=tierra_monta; Real.tierra_pon=tierra_pon
+# ================= cuadro del torneo tallado en piedra
+def cuadro_monta(s):
+    s.limpia(); LU.mats2(); s.act='cuadro'; K.foto_mat('muro_p','Plaster001','#857560'); K.foto_mat('losa_p','Rock051','#9a8a72'); K.foto_mat('nicho_p','Rock035','#4a4038'); m=MB(); r=np.random.RandomState(3)
+    X4=[-1.17,-.39,.39,1.17]; Y=[1.70,1.18,.66,.14]; cx=.80
+    m.box(7,.6,8,'muro_p',T(0,.40,2.2),0,.5)
+    for i in range(5):   # sillares del marco
+        for sx in (-1,1): m.box(.34,.34,1.02+r.uniform(-.04,.04),'losa_p',T(sx*1.86,.05,-.35+i*1.08)@R('z',r.uniform(-2,2)),.03,.9)
+    m.box(3.9,.42,.30,'losa_p',T(0,.02,4.02),.04,.8); m.box(3.9,.52,.22,'losa_p',T(0,0,-.28),.04,.8)
+    s.nom=[]; f=bpy.data.fonts.load('/tmp/w/fonts/anton.ttf'); K.foto_mat('letra_p','Plaster001','#f0cf86')
+    for i,q in enumerate(G.ORD):
+        sx=-1 if i<4 else 1; x,z=sx*cx,Y[i%4]+.35; m.box(1.22,.12,.40,'losa_p',T(x,.07,z)@R('y',r.uniform(-.5,.5)),.025,.9); m.box(1.06,.10,.28,GR and COL_P[q],T(x,.035,z),.02,.8)
+        c=bpy.data.curves.new('n_'+q,'FONT'); import rotulos as RO; c.body=RO.NOM[q][0]; c.font=f; c.size=.30; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.012; c.bevel_depth=.005; o=bpy.data.objects.new('n_'+q,c); bpy.context.scene.collection.objects.link(o); o.matrix_world=Matrix((T(x,-.035,z)@R('x',90)).tolist()); c.materials.append(material('letra_p')); bpy.context.view_layer.update(); w=o.dimensions[0]; 
+        if w>.96: o.scale=(.96/w,1,1); o.matrix_world=Matrix((T(x,-.035,z)@R('x',90)@np.diag([.96/w,1,1,1])).tolist())
+    s.fg=[]; s.niv=[]
+    for i,x in enumerate(X4):   # cuatro nichos con pebetero
+        z=3.10; m.box(.66,.16,.90,'losa_p',T(x,.06,z),.03,.9); m.box(.52,.10,.74,'nicho_p',T(x,.018,z),.02,.9); m.lathe([(0,0),(.10,0),(.07,.05),(.075,.10),(.17,.20),(.16,.205),(0,.16)],'cobre',24,T(x,-.13,z-.34)); s.fg.append((x,-.13,z-.17))
+    # surcos tallados: rutas (distancia acumulada en el atributo) por donde corre el fuego
+    R_=[]; yc=2.36
+    for i in range(8): sx=-1 if i<4 else 1; z=Y[i%4]+.35; R_.append([(sx*(cx-.62),z),(sx*.055,z),(sx*.055,yc)])
+    for x in X4: R_.append([(np.sign(x)*.055,yc),(x,yc),(x,2.62)])
+    V=[];F=[];U=[]
+    for j,P in enumerate(R_):
+        d0=0 if j<8 else 3.2
+        for (x0,z0),(x1,z1) in zip(P[:-1],P[1:]):
+            l=np.hypot(x1-x0,z1-z0); n=max(int(l/.03),1); t=np.array([x1-x0,z1-z0])/max(l,1e-6); o=np.array([-t[1],t[0]])*.022
+            for k in range(n): a=np.array([x0,z0])+t*l*k/n; b=np.array([x0,z0])+t*l*(k+1)/n; q=len(V); V+=[(a[0]-o[0],.097,a[1]-o[1]),(b[0]-o[0],.097,b[1]-o[1]),(b[0]+o[0],.097,b[1]+o[1]),(a[0]+o[0],.097,a[1]+o[1])]; F.append([q,q+1,q+2,q+3]); U+=[d0+l*k/n,d0+l*(k+1)/n,d0+l*(k+1)/n,d0+l*k/n]
+            d0+=l
+    geo.defmat('surco','#120c08') if 'surco' not in geo.MATS else 0; mt=bpy.data.materials.new('surco'); mt.use_nodes=True; nt=mt.node_tree; N=nt.nodes; Lk=nt.links.new; b=N['Principled BSDF']; b.inputs['Base Color'].default_value=(.01,.007,.005,1); at=N.new('ShaderNodeAttribute'); at.attribute_name='d'; mr=N.new('ShaderNodeMapRange'); mr.name='av'; Lk(at.outputs['Fac'],mr.inputs[0]); mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; no=N.new('ShaderNodeTexNoise'); no.name='llama'; no.noise_dimensions='4D'; no.inputs['Scale'].default_value=9; tc=N.new('ShaderNodeTexCoord'); Lk(tc.outputs['Object'],no.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; Lk(mr.outputs[0],mu.inputs[0]); Lk(no.outputs[0],mu.inputs[1]); m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; m2.inputs[1].default_value=5.5; Lk(mu.outputs[0],m2.inputs[0]); b.inputs['Emission Color'].default_value=(1.,.27,.035,1); Lk(m2.outputs[0],b.inputs['Emission Strength']); s.sur=N
+    V=np.array(V,float); V[:,1]=.092; o=mkobj('surcos',V,np.array(F),np.zeros((len(V),2)),np.zeros(len(F),int),np.zeros(len(F),bool),['surco']); o.data.attributes.new('d','FLOAT','POINT').data.foreach_set('value',np.array(U,np.float32)); m.obj('muro')
+    w=bpy.data.worlds.get('cielo') or bpy.data.worlds.new('cielo'); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes.clear(); N=w.node_tree.nodes; b=N.new('ShaderNodeBackground'); b.inputs[0].default_value=(.20,.26,.42,1); b.inputs[1].default_value=.22; ow=N.new('ShaderNodeOutputWorld'); w.node_tree.links.new(b.outputs[0],ow.inputs[0]); s.h3=dict(exp=0)
+    s.ant=[lampara(f'ant{i}','POINT',(sx*2.25,-1.0,1.7),(0,0,1),85,(1.,.52,.20),.12) for i,sx in enumerate((-1,1))]+[lampara('luna','AREA',(-2.5,-3.,6.),(-.4,-.5,.8),60,(.55,.68,1.),2.),lampara('frente','AREA',(-.8,-5.5,3.4),(-.1,-.9,.35),150,(1.,.78,.55),2.5)]; [setattr(q,'visible_camera',False) for q in s.ant]; s.lf=[lampara(f'pl{i}','POINT',(x,y-.05,z+.14),(0,0,1),0,(1.,.48,.14),.07) for i,(x,y,z) in enumerate(s.fg)]
+    json.dump(dict(fuego=s.fg),open(s.out+'cuadro.json','w'),default=float)
+COL_P={q:'nicho_p' for q in G.ORD}
+T_PLZ=[58.62+i*.17 for i in range(4)]
+def cuadro_pon(s,t):
+    d=t-G.T_CUADRO; a=float(np.interp(d,[.15,1.0,1.5],[0,3.2,5.2])); q=s.sur['av']; q.inputs[1].default_value=a-.12; q.inputs[2].default_value=a+.02; s.sur['llama'].inputs['W'].default_value=t*3.
+    for i,l in enumerate(s.lf): e=t-T_PLZ[i]; l.data.energy=0 if e<0 else (9+22*exp(-e*6))*(1+.14*sin(t*15+i*2)+.1*sin(t*27+i))
+    for i,l in enumerate(s.ant[:2]): l.data.energy=85*(1+.10*sin(t*12+i*3)+.08*sin(t*21+i))
+    return camara_pon(G.CAM['cuadro'](t))
+Real.cuadro3=cuadro_monta; Real.cuadro_pon=cuadro_pon

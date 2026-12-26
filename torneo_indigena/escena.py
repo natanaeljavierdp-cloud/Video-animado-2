@@ -66,7 +66,7 @@ class Escena:
     def __init__(s,res=(1080,1920),aa='8',out='/tmp/w/esc/'): s.res,s.aa,s.out=res,aa,out; os.makedirs(out,exist_ok=True); s.act=None
     def limpia(s):
         setup(s.aa,s.res)
-        for c in (bpy.data.meshes,bpy.data.materials,bpy.data.images,bpy.data.cameras):
+        for c in (bpy.data.meshes,bpy.data.materials,bpy.data.images,bpy.data.cameras,bpy.data.lights,bpy.data.curves,bpy.data.hair_curves):
             for x in list(c): c.remove(x)
         setup(s.aa,s.res)
     def pueblo(s,n,gente=True):

@@ -318,12 +318,12 @@ class Skirt:
             yaw=np.interp(h,[0,.35,.7,1],[q.get('yaw',0) for q in lagt])
         px=np.interp(h,[0,.35,.7,1],[q['pos'][0] for q in lagt]); py=np.interp(h,[0,.35,.7,1],[q['pos'][1] for q in lagt])
         ps=np.asarray(p['pos'],float)
-        fl=np.clip(abs(w)/9,0,1)*.30+np.clip(np.linalg.norm(vel)*.05,0,.06)
-        fl*=min(1,(s.len/.45)**2); rb=s.r+fl; hh=h**(.72 if s.bell>=1 else 1.0)
+        fl=np.clip(abs(w)/9,0,1)*.085+np.clip(np.linalg.norm(vel)*.03,0,.02)
+        fl*=min(1,(s.len/.45)**2); rb=(s.hx+(s.r-s.hx)*.55 if s.len>.2 else s.r)+fl; hh=h**(.72 if s.bell>=1 else 1.0)
         ca,sa=np.sin(a),-np.cos(a)
         hk=.16/s.len; ex=s.rx+(s.hx-s.rx)*sm(h,-.2*hk,hk); ey=np.where(sa[:,None]<0,abs(s.ry0),abs(s.ry1))+(s.hy-np.where(sa[:,None]<0,abs(s.ry0),abs(s.ry1)))*sm(h,-.2*hk,hk)[None]
         ph=t*1.6; A=a[:,None]
-        fold=s.amp*(h**1.1)[None]*(np.sin(A*s.folds+1.2*np.sin(h*2)[None]+.5*np.sin(ph+3*A))+.35*np.sin(A*(s.folds*2+3)+ph*1.3))
+        fold=s.amp*(2.7 if s.len>.2 else 1)*(h**.9)[None]*(np.sin(A*s.folds+1.2*np.sin(h*2)[None]+.5*np.sin(ph+3*A))+.35*np.sin(A*(s.folds*2+3)+ph*1.3))
         if s.ruf: fold=fold+s.ruf*sm(h,.72,1)[None]*np.sin(A*46)
         rr=np.clip((rb-s.hx),0,9)*sm(h,.05,1.15)[None]**(.8)
         x=(ex[None]+rr+fold)*ca[:,None]; y=(ey+rr+fold)*sa[:,None]

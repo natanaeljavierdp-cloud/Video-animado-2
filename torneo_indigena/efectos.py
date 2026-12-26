@@ -64,7 +64,14 @@ def movimientos():
 wh=ld('short-video-whoosh-01'); sl=ld('impact-slam-35'); bo=ld('cinematic-boom-01')
 if __name__=='__main__':
     # duelo
-    viento(0,T_ROTO,.55); cama('gentle-fire-crackling-01',0,T_ROTO,.55); cama('tension-drone-01',0,T_ROTO,.35,.5); hb=ld('horror-heartbeat-34'); put(X,hb[:int(3.5*SR)],4.2,.30,0,.1,.4)
+    viento(0,T_ROTO,.40); cama('distant-bonfire-fire-crackling-01',0,T_ROTO,.22)
+    n=noise(T_ROTO+.1,900,9000)*.55+noise(T_ROTO+.1,250,1400)*.45; put(A,n,0,.62,0,.05,.06)   # lluvia: cortina y gotas sueltas
+    for _ in range(420): t=rg.uniform(0,T_ROTO-.1); f=rg.uniform(1400,5200); u=np.arange(int(.022*SR))/SR; put(A,est(np.sin(2*pi*f*(1-u*9)*u)*np.exp(-u*260)),t,rg.uniform(.03,.16),rg.uniform(-.8,.8))
+    import hora
+    for t0,k in hora.RAYOS:   # trueno lejano: llega despues del destello
+        d=2.6; u=np.arange(int(d*SR))/SR; e=np.clip(u/.05,0,1)*np.exp(-u*1.7)*(.55+.45*np.abs(np.interp(u,np.arange(0,d+.1,.11),rg.uniform(0,1,int(d/.11)+2)))); put(X,(noise(d,28,240)*2.2+noise(d,120,900)*.35*np.exp(-u*3)[:,None])*e[:,None],t0+.38,.85*k,rg.uniform(-.3,.3),.01,.5)
+    pb=golpes_pie('footsteps-sand-01'); [put(X,pb[i%len(pb)],t,.45,p,.004,.12) for i,(t,p) in enumerate(((1.0,-.3),(2.0,.3),(3.4,.3),(4.3,-.3),(5.6,.3),(6.5,-.3)))]
+    cama('tension-drone-01',0,T_ROTO,.35,.5); hb=ld('horror-heartbeat-34'); put(X,hb[:int(3.5*SR)],4.2,.30,0,.1,.4)
     put(X,ld('transition-riser-01')[-int(2.2*SR):],T_ROTO-2.2,.35,0,.4,.02)
     # cristal
     put(X,ld('glass-crack-41')[:int(.5*SR)],T_ROTO-.16,.7); put(X,ld('glass-shatter-01'),T_ROTO-.01,1.05); put(X,ld('glass-ceramic-43'),T_ROTO+.12,.45,.3); put(X,bo,T_ROTO,.8,0,.002,.6)
@@ -94,12 +101,12 @@ if __name__=='__main__':
     for k in range(8): a,d=corte(20+k,k%2==0); put(X,a,T_ALZA-.02+r_.uniform(-.03,.05),.42,(k-3.5)/5)
     put(X,sl,T_ALZA+.22,.7); put(X,bo,T_ALZA+.22,.8); put(X,grave(46,.9,1.5),T_ALZA+.22,.9); put(X,fp[0],T_ALZA+.20,.8)
     # fila, ejercitos y contadores
-    viento(T_FILA,T_CUADRO,.45); cama('distant-bonfire-fire-crackling-01',T_FILA,TF,.40); viento(T_FINAL,TF,.35); put(X,silbo(.8,200,1900),T_FILA-.25,.5); put(X,sl,T_FILA+.05,.4)
+    viento(T_FILA,T_CUADRO,.45); cama('distant-bonfire-fire-crackling-01',T_FILA,TF,.45); viento(T_FINAL,TF,.35); put(X,silbo(.8,200,1900),T_FILA-.25,.5); put(X,sl,T_FILA+.05,.4)
     ms=ld('marching-footsteps-01'); put(X,ms[:int(3.6*SR)],53.55,.45,0,.1,.6); put(X,bo,53.55,.6); cu=ld('score-count-up-01'); put(X,cu[:int(2.6*SR)],53.62,.22,0,.02,.4)
-    for i in range(48): t=53.62+(i/48)**.8*2.6; u=np.arange(int(.05*SR))/SR; put(X,np.repeat((np.sin(2*pi*(700+14*i)*u)*np.exp(-u*90))[:,None],2,1),t,.10,(-1)**i*.5)
+    for i in range(48): t=53.62+(i/48)**.8*3.0; u=np.arange(int(.05*SR))/SR; put(X,np.repeat((np.sin(2*pi*(700+14*i)*u)*np.exp(-u*90))[:,None],2,1),t,.10,(-1)**i*.5)
     put(X,wh,T_CUADRO-.15,.35); put(X,sl,T_CUADRO+.05,.4)
     for i in range(8): put(X,silbo(.18,500,4000),T_CUADRO+.02+i*.05,.20,(-1)**i*.4)
-    for i in range(4): put(X,ld('short-video-impact-01'),58.62+i*.17,.34,[-.5,-.2,.2,.5][i]); put(X,ld('owner-2026-09-22-short-magic-sparkle')[:int(.9*SR)],58.64+i*.17,.18)
+    for i in range(4): put(X,ld('short-video-impact-01'),58.62+i*.17,.34,[-.5,-.2,.2,.5][i]); put(X,noise(.7,120,1900)*(np.clip(np.arange(int(.7*SR))/SR/.05,0,1)*np.exp(-np.arange(int(.7*SR))/SR*5))[:,None],58.62+i*.17,.75); put(X,ld('owner-2026-09-22-short-magic-sparkle')[:int(.9*SR)],58.64+i*.17,.18)
     put(X,wh,T_FINAL-.12,.35); put(X,wh,62.0,.3); put(X,ld('logo-reveal-01'),T_LOGO+.40,.55); put(X,bo,T_LOGO+.42,.6)
     env=lambda f: np.interp(T,np.arange(0,DUR,.02),[f(x) for x in np.arange(0,DUR,.02)]); beds=lambda m,v:m*10**((v-pl.Meter(SR).integrated_loudness(m))/20); es=lambda x:np.repeat(x[:,None],2,1); M=pl.Meter(SR)
     v,sr=sf.read('/tmp/w/voz.wav'); assert sr==SR; v=v if v.ndim==1 else v[:,0]; ls=[]; a0=0
@@ -107,11 +114,11 @@ if __name__=='__main__':
         k=int(p*SR); print('silencio en',p,round(20*np.log10(np.abs(v[k-480:k+480]).max()+1e-9),1),'dB'); ls+=[v[a0:k],np.zeros(int(d*SR))]; a0=k
     v=np.concatenate(ls+[v[a0:],np.zeros(N)])[:N]; g=-14-M.integrated_loudness(es(v[:int(66.6*SR)])); v=v*10**(g/20); print('ganancia voz %.2f dB pico %.2f'%(g,20*np.log10(np.abs(v).max())))
     mu,_=sf.read(D+'musica.wav'); mu=mu[:N]; fx=X*.85+A*1.15
-    e=np.sqrt(np.maximum(uniform_filter1d(v**2,int(.03*SR)),0)); s=np.clip(e/.036,0,1); s=maximum_filter1d(s,int(.12*SR)); s=uniform_filter1d(s,int(.16*SR)); dm,df=10**(-9*s/20),10**(-10*s/20)   # la voz abre hueco
+    e=np.sqrt(np.maximum(uniform_filter1d(v**2,int(.03*SR)),0)); s=np.clip(e/.036,0,1); s=maximum_filter1d(s,int(.12*SR)); s=uniform_filter1d(s,int(.16*SR)); dm,df=10**(-6.5*s/20),10**(-6.5*s/20)   # la voz abre hueco
     dip=lambda m,k:m-sosfilt(butter(1,[900,3800],'band',fs=SR,output='sos'),m,axis=0)*(k*s)[:,None]
     def nivel(m,d,k,obj):
         pk=np.maximum(uniform_filter1d(np.sqrt((m**2).mean(1)),int(.3*SR)),1e-5); th=np.percentile(pk,60)*1.5; m=m*np.minimum(1,(th/pk)**.45)[:,None]; m=beds(m,obj); return dip(m,k)*d[:,None]   # nivel fijado sin voz; la voz lo baja aun mas
-    mu=nivel(mu,dm,.35,-32.); fx=nivel(fx,df,.45,-34.); fade=env(lambda t:1-sm(t,TF-1.3,TF-.02)); bed=(mu+fx)*fade[:,None]
+    mu=nivel(mu,dm,.35,-28.); fx=nivel(fx,df,.45,-29.); fade=env(lambda t:1-sm(t,TF-1.3,TF-.02)); bed=(mu+fx)*fade[:,None]
     ve=maximum_filter1d(np.sqrt(np.maximum(uniform_filter1d(v**2,int(.12*SR)),0)),int(.45*SR)); be=np.sqrt(np.maximum(uniform_filter1d((bed**2).mean(1),int(.12*SR)),0))+1e-6; cap=np.where(ve>.03,np.minimum(1,ve*10**(-7/20)/be),1.); cap=uniform_filter1d(-maximum_filter1d(-cap,int(.10*SR)),int(.10*SR)); bed*=cap[:,None]
     tot=np.abs(v[:,None]+bed).max(1); lim=.85; need=np.where(tot>lim,np.clip((lim-np.abs(v))/np.maximum(np.abs(bed).max(1),1e-6),0,1),1.); need=-maximum_filter1d(-need,int(.006*SR)); need=uniform_filter1d(need,int(.006*SR)); bed*=need[:,None]
     mix=v[:,None]+bed; print('LUFS voz %.1f musica %.1f efectos %.1f mezcla %.1f pico %.2f'%(M.integrated_loudness(es(v)),M.integrated_loudness(mu),M.integrated_loudness(fx),M.integrated_loudness(mix),20*np.log10(np.abs(mix).max())))

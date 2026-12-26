@@ -1,11 +1,11 @@
 """Duelo, America, plaza con los ocho y retratos del cuadro"""
 from escena import *
 import guardias as GD
-NEJ=24   # guerreros de ejemplo que aparecen detras de cada uno
+NEJ=60   # guerreros de ejemplo que aparecen detras de cada uno
 def pos_ej(i,k):
     """lugar del guerrero k en la columna i"""
-    f=k//2; return G.XF[i]+(-.33 if k%2 else .33)+(.12 if f%2 else -.12),1.5+f*1.05
-def t_ej(i,k): return 53.62+ (k/NEJ)**.8*2.6+.05*((i*5)%8)/8
+    f=k//2; return G.XF[i]+(-.33 if k%2 else .33)+(.12 if f%2 else -.12),1.5+f*1.0*(1+f*.018)
+def t_ej(i,k): return 53.62+ (k/NEJ)**.8*3.0+.05*((i*5)%8)/8
 class Especial(Escena):
     def duelo_monta(s):
         s.limpia(); LU.mats2(); K.foto_mat('duelo_s','Ground037','#3a3430'); f=lambda X,Y:.05*(K.ruido(X,Y,7,2)-.5)+3.*sm(np.hypot(X,Y),14,60)*K.ruido(X,Y,30,4)

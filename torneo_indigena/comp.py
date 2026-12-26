@@ -147,7 +147,7 @@ class Comp:
             if D<.6: continue
             px=1.15*k/D/s.tf*H_/2
             if px<4: continue
-            s.spr(out,s.FI[int(t*22+i*11)%32],X,Y,px*.62,px,D,1.25,.97); s.spr(out,s.GL,X,Y-px*.3,px*3,px*3,D,.10,.5,1.,None); 
+            s.spr(out,s.FI[int(t*22+i*11)%32],X,Y,px*.62,px,D,1.25,.97); s.spr(out,s.GL[...,None]*V(1.,.45,.12),X,Y-px*.3,px*3,px*3,D,.10,.5,1.,None); 
         for i,(x,y,z,k) in enumerate(s.E.get('spray',[])):
             ph=(t*.42+i*.37)%1; 
             if ph>.55: continue
