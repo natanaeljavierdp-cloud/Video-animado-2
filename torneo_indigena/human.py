@@ -34,11 +34,11 @@ def grp(n):
     m=np.zeros(len(V0),bool)
     for a,b in GR[n]: m[a:b+1]=True
     return m
-def shape(g,race='asian',musc='maxmuscle',wei='averageweight',prop=1.0,mix=None,tg=None,mm=.6):
+def shape(g,race='asian',musc='maxmuscle',wei='averageweight',prop=1.0,mix=None,tg=None,mm=.6,edad=0.):
     """mix: {raza:peso}; tg: {objetivo:peso} rasgos propios de cada figura; mm: mezcla de musculatura"""
     k0=f'{g}-young-averagemuscle-{wei}'; k=f'{g}-young-{musc}-{wei}'
     v=V0.copy()
-    for r,w in (mix or {race:1.}).items(): v=v+tgt(f'macrodetails/{r}-{g}-young',w)
+    for r,w in (mix or {race:1.}).items(): v=v+tgt(f'macrodetails/{r}-{g}-young',w*(1-edad))+(tgt(f'macrodetails/{r}-{g}-old',w*edad) if edad else 0)
     v=v+tgt(f'macrodetails/universal-{k0}',1-mm)+tgt(f'macrodetails/universal-{k}',mm)+tgt(f'macrodetails/proportions/{k0}-idealproportions',prop*.8)
     for n,w in (tg or {}).items():
         if n[:2]=='*/': n1=n[2:]; d,f=n1.split('/'); v=v+tgt(f'{d}/l-{f}',w)+tgt(f'{d}/r-{f}',w)

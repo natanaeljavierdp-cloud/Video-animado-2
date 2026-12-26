@@ -79,7 +79,7 @@ def fase(per,co,t0,org=(0,0),sem=0,z=0.):
         # cabeza: mira estable
         gy,gp=c('G'); gw=float(c('gw')[0]); wr=lambda a:(a+180)%360-180; bz=yaw+pel[2]+sp[2]; hz=np.clip(wr(gy-bz),-78,78)*gw; hx=np.clip(gp-(wr(pel[0])+sp[0])*.9,-40,40)*gw; hy=-(pel[1]+sp[1])*.6*gw
         hx=hx*(1-ro)+gp*ro; hz*=1-ro; hy*=1-ro; o['head']=(hx+w*(.8*vi(3,t,1.3)-.4*b),hy+w*1.0*vi(4,t,.9),hz+w*2.2*vi(5,t,.8))
-        o['pole_r']=c('PR'); o['pole_l']=c('PL'); rg=np.exp(-((v-co.HV-.62)/.10)**2)+.8*np.exp(-((v-co.HV-1.55)/.12)**2); o['curl_r']=64-16*rg*co.vivo; o['curl_l']=62-14*rg*co.vivo*float(c('lg')[0]); o['_rg']=rg*co.vivo
+        o['_F']=c('F'); o['pole_r']=c('PR'); o['pole_l']=c('PL'); rg=np.exp(-((v-co.HV-.62)/.10)**2)+.8*np.exp(-((v-co.HV-1.55)/.12)**2); o['curl_r']=64-16*rg*co.vivo; o['curl_l']=62-14*rg*co.vivo*float(c('lg')[0]); o['_rg']=rg*co.vivo
         ww=float(sm(c('ww')[0])); Rk,D,L,N,DL=c('R'),nz(c('D')),c('L'),nz(c('N')),nz(c('DL')); lg=float(sm(c('lg')[0])); ls=float(c('ls')[0]); RW,DW=c('RW'),nz(c('DW'))
         Rk=Rk+w*np.array([.006*b2,.008*vi(6,t,1.4),.010*b+.012*rg]); D=nz(D+w*np.array([.030*vi(6,t,1.5)+.05*rg,.025*b2,0])); L=L+w*np.array([.006*vi(7,t,1.3),.006*b2,.010*b])
         def grip(s_,q,chest,Rc,X):
@@ -110,3 +110,9 @@ def rodela(sep=.105,up=(0,0,1)):
     return f
 def look_up(p,n,u):
     x=nz(np.cross(u,n)); m=np.eye(4); m[:3,0]=x; m[:3,1]=np.cross(n,x); m[:3,2]=n; m[:3,3]=p; return m
+
+def rodela_puno(sep=.055,up=(0,0,1)):
+    """escudo de puno: el centro va en la mano, detras del umbo"""
+    def f(per,t):
+        n=nz(per.nl); return look_up(per.palma('l')[0]+n*sep,n,per.Rb['spine_03']@np.asarray(up,float))
+    return f

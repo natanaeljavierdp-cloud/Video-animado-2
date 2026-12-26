@@ -2,7 +2,7 @@
 from figura import *
 rs=np.random.RandomState
 defmat('oro','#c98f2a',rough=.28,metal=.0); defmat('jade','#2f8a5c',rough=.25); defmat('jade2','#4fae7d',rough=.25); defmat('concha','#efe2c8',rough=.3); defmat('concha2','#d9a98a',rough=.35)
-defmat('obs','#14161a',rough=.12); defmat('madera','#5b3a20',rough=.5); defmat('hueso','#e6dcc2',rough=.4); defmat('cobre','#a8622e',rough=.35)
+defmat('obs','#14161a',rough=.12); defmat('filo','#c8ccd0',rough=.12); defmat('hierro','#6c6a68',rough=.42); defmat('hierro2','#57534e',rough=.5); defmat('madera','#5b3a20',rough=.5); defmat('hueso','#e6dcc2',rough=.4); defmat('cobre','#a8622e',rough=.35)
 def wood(n,c):
     im=cv2.imread('/tmp/w/tex/Wood066/Wood066_1K-JPG_Color.jpg')[...,::-1].astype(np.float32)/255; im=im/np.median(im.reshape(-1,3),0); g=im.mean(2,keepdims=True)**.8; cv2.imwrite(TEX+n+'.png',(np.clip(g*hexc(c),0,1)*255)[...,::-1].astype(np.uint8)); defmat(n,None,TEX+n+'.png',.42)
 wood('maco','#4a2c18'); wood('macl','#8a5a30'); wood('marco','#7a4a26')
@@ -36,7 +36,11 @@ RAS=dict(
  caribe=dict(mix={'asian':.8,'african':.18,'caucasian':.1},tg={'nose/nose-scale-horiz-incr':.5,'*/cheek/cheek-bones-incr':.8,'chin/chin-width-incr':.9}),
  muisca=dict(mix={'asian':.85,'caucasian':.22},tg={'nose/nose-hump-incr':.4,'*/cheek/cheek-bones-incr':.9,'chin/chin-width-incr':.6}),
  vikingo=dict(mix={'caucasian':1.05},tg={'chin/chin-width-incr':1.}), samurai=dict(mix={'asian':1.05},tg={'chin/chin-width-incr':.6}))
-for r in RAS.values(): r['mm']=.75
+EDAD=dict(taino=.16,azteca=.34,maya=.24,inca=.38,guarani=.20,mapuche=.40,caribe=.28,muisca=.34,vikingo=.42,samurai=.38)
+MASC={'chin/chin-width-incr':.55,'chin/chin-prominent-incr':.35,'*/eyes/eye-height2-decr':.35,'neck/neck-scale-horiz-incr':.35,'head/head-square':.30,'forehead/forehead-nubian-incr':.25}
+for n_,r in RAS.items():
+    r['mm']=.75; r['edad']=EDAD[n_]
+    for a_,b_ in MASC.items(): r['tg'][a_]=r['tg'].get(a_,0)+b_
 def cuerpo(n): return base('male','x',**RAS[n])
 ROJO='#9c2a18'; NEG='#1c1512'; BLA='#e6dcc8'
 def cara(c,x0,x1,z0,z1): return st(np.abs(c['x']),x0,x1)*st(c['z']-c['ez'][2],z0,z1)*(c['w_head']>.5)*(c['y']<c['ez'][1]+.06)
@@ -206,7 +210,7 @@ def mk(n,tono,src,pint,**k):
 def taino():
     filas('t_alg',[(1,'#d8c9a4'),(.10,'#a8482a'),(.05,'#d8c9a4'),(.12,'#d8c9a4','#8a3020',0,64),(.05,'#d8c9a4'),(.06,'#a8482a'),(1.6,'#dccdaa')]); filas('t_sash',[(1,'#d2c19a'),(.25,'#d2c19a','#7a2a1c',1,90),(1,'#d8c8a4')])
     def acc(s):
-        s.proxy('hair/junglebookhair',mat='h_jun',tint='#1d1714',cut=1.36); sash(s,'t_sash',w=.13)
+        sash(s,'t_sash',w=.13)
         collares(s,[(.0075,['concha'],.035),(.0095,['concha','concha2','concha'],.075),(.007,['#8a2a1a','concha','concha'],.115)]); m=MB(); m.lathe([(0,.006),(.030,.004),(.036,0)],'oro',28); m.sph((.007,.007,.006),'oro',T(0,.010,.006),8); m.sph((.005,.005,.004),'oro',T(.010,-.010,.006),8); m.sph((.005,.005,.004),'oro',T(-.010,-.010,.006),8); colgante(s,m,1.255)
         brazaletes(s,'t_alg'); g=s.cabeza(hc(s)[2]+.048,hc(s)[2]+.03,out=.016); s.cinta(g,.026,'t_sash','head',uvs=(10,.2))
         m=MB(); c=hc(s)
@@ -252,10 +256,10 @@ def maya():
     for i in range(150): p_=tuple(int(v) for v in rg.rand(2)*512); r=rg.randint(12,20); cv2.circle(im,p_,r,tuple(float(v) for v in hexc('#8a5520')),-1); cv2.ellipse(im,p_,(r,r),rg.rand()*360,0,250,tuple(float(v) for v in hexc('#20140c')),6)
     tela('jaguar',im,'Fabric083',.4)
     def acc(s):
-        s.proxy('hair/long01',mat='h_long',tint='#1d1714',cut=1.40); c=hc(s); m=MB(); g=s.cabeza(c[2]+.050,c[2]+.03,out=.016); s.cinta(g,.05,'my_borde','head',uvs=(6,1),out=.006)
+        c=hc(s); m=MB(); g=s.cabeza(c[2]+.050,c[2]+.03,out=.016); s.cinta(g,.05,'my_borde','head',uvs=(6,1),out=.006)
         for i in range(9): a=radians(-60+15*i); q=g[len(g)//2+int(round((i-4)*2.6))]; m.box(.024,.012,.030,'jade' if i%2 else 'jade2',look(q+[0,-.012,.0],(0,-1,0))@S(1,1,1),.004)
         m.sph((.020,.012,.024),'jade2',T(0,g[len(g)//2][1]-.014,c[2]+.075),10)
-        abanico(m,c+[0,.03,.045],.09,.32,15,-52,52,['pl_quet','pl_verde','pl_quet','pl_azul'],.05,.45,-.22,.35)
+        abanico(m,c+[0,.075,.030],.035,.36,17,-52,52,['pl_quet','pl_verde','pl_quet','pl_azul'],.05,.45,-.22,.35)
         for sg in (1,-1): m.lathe([(0,.012),(.010,.012),(.022,.0),(.020,-.006)],'jade',20,look((sg*.083,c[1]-.0,c[2]-.040),(sg,-.5,0)))
         s.rigid(m,'head'); yugo(s,'my_yugo',.19,.032); collares(s,[(.012,['jade','jade2'],.075),(.014,['jade2','jade','jade'],.115)],ex=.030); m=MB(); m.box(.09,.055,.014,'jade',None,.006); m.sph((.016,.02,.01),'jade2',T(0,0,.008),8); 
         for k in (-1,0,1): m.sph((.007,.007,.007),'jade2',T(k*.028,-.04,0),6)
@@ -271,7 +275,7 @@ def maya():
 def inca():
     N=1024; im=liso('#efe6d0'); y,x=np.mgrid[:N,:N]; ck=((x//85)+(y//85))%2==0; im[ck]=hexc('#1c1815'); tela('in_aj',im,k=.6); filas('in_rojo',[(1,'#9c1f1a')]); filas('in_borde',[(1,'#9c1f1a'),(1.6,'#d8a630','#1c1815',2,60),(1,'#9c1f1a')]); filas('in_capa',[(.4,'#d8a630'),(.5,'#7a1a16','#d8a630',1,70),(3,'#7a1a16')])
     def acc(s):
-        B=s.B;P=B.P;z=P[:,2]; s.proxy('hair/short01',mat='h_sh',tint='#1a1412'); c=hc(s)
+        B=s.B;P=B.P;z=P[:,2]; c=hc(s)
         d=np.minimum(z-(1.245+np.abs(P[:,0])*.95),B.head['neck_01'][2]+.0-z); d[(TW['arm']>.5)]=-1; s.shell(grp('helper-tights'),d,.026,'in_rojo')
         m=MB(); C=c+[0,.008,.035]; 
         n=48; a=np.linspace(0,2*pi,n+1)[:-1]; hs=np.linspace(0,1,12); G=np.stack([np.stack([np.sin(a)*.106*np.sqrt(1-(h*.98)**2.4),-np.cos(a)*.128*np.sqrt(1-(h*.98)**2.4),np.full(n,-.012+h*.125)+(.0+.03*(np.cos(a)<-.2))*(-1)*(1-h)*1.6],-1)+C for h in hs],1); m.grid(G,'in_caña' if 0 else 'in_cas',cu=True,uvs=(6,1)); m.tube(G[:,0],.011,'in_borde',8,closed=True); 
@@ -297,7 +301,7 @@ def inca():
 def guarani():
     filas('gu_f',[(.25,'#8a3a22'),(.35,'#d2bd8e','#5a2a1a',1,64),(.2,'#8a3a22'),(2.6,'#d2bd8e'),(.2,'#5a2a1a','#d2bd8e',2,40),(.8,'#d2bd8e')]); filas('gu_s',[(1,'#cbb583'),(.35,'#cbb583','#6a2a1a',0,64),(.4,'#cbb583'),(.35,'#cbb583','#6a2a1a',3,64),(1,'#cbb583')])
     def acc(s):
-        s.proxy('hair/junglebookhair',mat='h_jun',tint='#1d1714',cut=1.40); sash(s,'gu_s',w=.17,side=-1,a=.55); c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.016); s.cinta(g,.030,'gu_s','head',uvs=(8,.3)); m=MB()
+        sash(s,'gu_s',w=.17,side=-1,a=.55); c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.016); s.cinta(g,.030,'gu_s','head',uvs=(8,.3)); m=MB()
         for i in range(27): q=g[(len(g)//2-13+i)%len(g)]; o=nz(q-g.mean(0)); pluma(m,q+o*.006+[0,0,.004],o*.25+[0,0,1],o,.075+.018*cos((i-13)/13*1.4),.028,['pl_ama','pl_roja','pl_verde'][i%3],.02)
         s.rigid(m,'head'); collares(s,[(.006,['#3a2414','hueso'],.03),(.008,['#8a2a1a','#3a2414'],.06),(.0065,['hueso','#3a2414','#3a2414'],.10)]); m=MB(); 
         for x in (-.02,0,.02): m.tube([(x,0,0),(x*1.2,-.045,.004)],[.006,.0015],'hueso',7)
@@ -339,7 +343,7 @@ def mapuche():
     for c0 in (.40,.60): im[np.abs(u-c0)<.008]=hexc('#e8dfc8')
     im[(np.abs(u-.5)<.035)]=hexc('#7a1f1c'); im[(v<.012)|(v>.988)]=hexc('#e8dfc8'); tela('ma_manta',im,'Fabric083',.75,rough=.95); filas('ma_ch',[(3,'#2a2523'),(.2,'#e8dfc8'),(.2,'#7a1f1c')],base='Fabric083'); filas('ma_tr',[(1,'#7a1f1c'),(2.4,'#e8dfc8','#23201f',0,64),(1,'#7a1f1c')],base='Fabric083')
     def acc(s):
-        s.proxy('hair/long01',mat='h_long',tint='#1d1714',cut=1.42); c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.018); s.cinta(g,.040,'ma_tr','head',uvs=(7,1),out=.008); 
+        c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.018); s.cinta(g,.040,'ma_tr','head',uvs=(7,1),out=.008); 
         brazaletes(s,'ma_tr',(('lowerarm','hand',.84),),.035); s.sandalias('#5a3a22','#6a4a2c')
         for q in 'lr': g,d=s.miembro('calf','foot',q,.35); s.cinta(g,.26,'#6a4e34','calf_'+q,d,.012,bulge=.012); 
     p=mk('mapuche','#935e3f','middleage_asian_male',p_mapu,acc=acc,top=('ma_ch',.009,1.55,.0,-.02),skirt=[dict(r=.225,length=.56,folds=9,amp=.012,mat='ma_ch',waist=.10,uvs=(4,1),nt=120,nh=20,off=.012)])
@@ -347,7 +351,7 @@ def mapuche():
 def caribe():
     filas('ca_f',[(.3,'#1d1714'),(.5,'#b8452a','#1d1714',0,72),(.3,'#e0cfa4'),(2.6,'#b04026'),(.3,'#e0cfa4','#1d1714',2,40)]); filas('ca_s',[(1,'#d8c79c'),(.5,'#d8c79c','#1d1714',1,80),(1,'#d8c79c')])
     def acc(s):
-        s.proxy('hair/long01',mat='h_long',tint='#1d1714',cut=1.40); sash(s,'ca_s',w=.12,side=1); c=hc(s); g=s.cabeza(c[2]+.048,c[2]+.030,out=.018); s.cinta(g,.028,'ca_s','head',uvs=(8,.3),out=.006); m=MB(); 
+        sash(s,'ca_s',w=.12,side=1); c=hc(s); g=s.cabeza(c[2]+.048,c[2]+.030,out=.018); s.cinta(g,.028,'ca_s','head',uvs=(8,.3),out=.006); m=MB(); 
         abanico(m,c+[0,.085,.035],.05,.24,7,-38,38,['pl_roja','pl_azul','pl_ama'],.045,.3,-.12,.3); s.rigid(m,'head')
         collares(s,[(.009,['hueso'],.03),(.010,['#2f7a5c','hueso','#8a2a1a'],.065),(.0085,['concha','#1d1714'],.105)]); m=MB(); q=np.linspace(-70,70,20); 
         a=np.radians(np.linspace(200,340,16)); P=np.r_[np.c_[np.cos(a)*.062,np.sin(a)*.062+.02],np.c_[np.cos(a[::-1])*.045,np.sin(a[::-1])*.045+.032]]; m.grid(np.stack([np.c_[P[:16],np.zeros(16)],np.c_[P[:15:-1],np.zeros(16)+.006]],1),'oro'); m.grid(np.stack([np.c_[P[:16],np.zeros(16)],np.c_[P[:15:-1],np.zeros(16)+.006]],1),'oro',flip=True); colgante(s,m,1.235,.014)
@@ -369,7 +373,7 @@ def muisca():
     for k in range(5): im2[np.abs(((x*5+.5*(k%2))%1)-.5)*1.1+np.abs((y-.2-.15*k)/.07)<.45]=hexc('#8a2f1e' if k%2 else '#2c2620')
     tela('mu_capa',im2); filas('mu_b',[(1,'#8a2f1e'),(2,'#e4d8ba','#2c2620',0,64),(1,'#8a2f1e')])
     def acc(s):
-        s.proxy('hair/long01',mat='h_long',tint='#1d1714',cut=1.38); c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.018); s.cinta(g,.030,'oro','head',out=.006); m=MB(); q=g[len(g)//2]; 
+        c=hc(s); g=s.cabeza(c[2]+.050,c[2]+.034,out=.018); s.cinta(g,.030,'oro','head',out=.006); m=MB(); q=g[len(g)//2]; 
         a=np.radians(np.linspace(-90,90,24)); P=np.r_[np.c_[np.sin(a)*.085,np.cos(a)*.075],[[.0,-.012]]]; F=look(q+[0,-.014,.012],(0,-1,.12)); m.prism(P,.004,'oro',F); m.lathe([(0,.012),(.014,.008),(.018,0)],'oro',18,F@T(0,.030,.004)); 
         for i in (-2,-1,1,2): m.sph((.006,.006,.005),'oro',F@T(i*.027,.030-abs(i)*.004,.005),7)
         for i,x in enumerate((-.05,-.025,0,.025,.05)): pluma(m,(x,c[1]+.02,c[2]+.09),(x*4,.15,1),(0,-1,0),.17-.6*abs(x),.036,['pl_azul','pl_ama','pl_roja'][i%3],-.06)
@@ -382,40 +386,68 @@ def muisca():
     def es(im,x,y,r,a): im[:]=hexc('#7a5a34'); pinta(im,np.abs(((r*9)%1)-.5)<.12,'#5a3f22'); pinta(im,r>.88,'#8a2f1e'); g=np.abs(((a/(2*pi)*10)%1)-.5)*2; pinta(im,(r>.45)&(r<.75)&(np.abs(r-.6-.08*(g-.5))<.05),'#e4d8ba'); pinta(im,r<.2,'#c98f2a'); return im
     disco_tex('mu_esc',es); e=disco('mu_esc',.26,'marco',dome=.045)
     return p,[Arma('lanza_mu',lanza(2.05,'palo','maco',['pl_roja','pl_blanca']),vertical('r')),Arma('esc_mu',e,escudo())],_b(PALO_R,ESC_L),cp
+def anillas(n,N=1024,k=26):
+    """cota de malla: anillas enlazadas en filas alternas"""
+    y,x=np.mgrid[:N,:N].astype(np.float32); c=N/k; h=np.zeros((N,N),np.float32)
+    for o in (0,1):
+        yy=y/(c*.5); f=np.floor((yy-o)/2)*2+o; cy=(f+1)*c*.5; 
+        for dy in (0,):
+            u=(x+(o*.5)*c)%c-c/2; v=y-cy; r=np.hypot(u,v*1.15); q=np.exp(-((r-c*.40)/(c*.105))**2)*(.75+.25*np.sign(u)*(1 if o else -1)*np.clip(np.abs(u)/(c*.3),0,1)); h=np.maximum(h,q)
+    im=np.stack([.10+.42*h,.105+.43*h,.115+.46*h],-1); cv2.imwrite(TEX+n+'.png',(np.clip(im,0,1)*255)[...,::-1].astype(np.uint8)); defmat(n,None,TEX+n+'.png',.36); return n
 def vikingo():
-    filas('vk_c',[(1,'#5a6068')],base='Fabric084',k=1.1); filas('vk_t',[(.3,'#8a6a30','#3a2a18',1,64),(3,'#4a2a22')]); filas('vk_l',[(1,'#3a3630')]); filas('vk_cp',[(1,'#3a4048')],base='Fabric083',k=.9)
+    anillas('malla'); filas('vk_t',[(.35,'#6a5530','#2a2018',1,64),(3,'#4a3226')],base='Fabric083',k=.9); filas('vk_l',[(1,'#3a332a')],base='Fabric083',k=.9); filas('vk_cp',[(1,'#2c2a28')],base='Fabric083',k=.9); defmat('hierro','#6c6a68',rough=.42)
     def acc(s):
-        s.proxy('hair/long01',mat='h_rub',tint='#a87a3c',cut=1.36); s.proxy('hair/Full_beard' if os.path.isdir(MH+'hair/Full_beard') else 'clothes/Full_beard',mat='h_barba',tint='#9a6a34') if BARBA else None
-        c=hc(s); m=MB(); C=c+[0,.012,.030]; defmat('acero','#7d858e',rough=.25); m.lathe([(.122*sqrt(max(1-(h/1.0)**2.2,0)),-.01+h*.155) for h in np.linspace(0,1,12)],'acero',40,T(*C)@S(.92,1.06,1)); m.tube([C+[.114*sin(a),-.130*cos(a),-.008] for a in np.linspace(0,2*pi,41)[:-1]],.010,'oro',8,closed=True); m.tube([C+[0,-.131,0],C+[0,-.05,.142],C+[0,.05,.142],C+[0,.13,0]],.008,'oro',8); m.box(.026,.008,.075,'acero',T(0,C[1]-.142,C[2]-.040),.003); s.rigid(m,'head'); brazaletes(s,'#4a3018',(('lowerarm','hand',.65),),.12)
-    p=mk('vikingo','#c08a6a','middleage_caucasian_male',None,acc=acc,top=('vk_c',.022,1.15,.0,-.02),bottom=('vk_l',.016,.10,.0),shoe='#2a1c12',skirt=[dict(r=.25,length=.42,folds=8,amp=.012,mat='vk_c',waist=.10,uvs=(3,.8),off=.022),dict(r=.215,length=.05,folds=2,amp=0,mat='#3a2414',waist=.12,off=.030,nh=5)]) if 0 else Fig('vikingo','male','x',skin=piel('piel_vikingo',cuerpo('vikingo'),'middleage_caucasian_male','#b07a5c'),hair='none',body=RAS['vikingo'],acc=acc,top=('vk_c',.022,1.15,.0,-.02),bottom=('vk_l',.016,.10,.0),shoe='#2a1c12',skirt=[dict(r=.25,length=.42,folds=8,amp=.012,mat='vk_c',waist=.10,uvs=(3,.8),off=.022),dict(r=.215,length=.05,folds=2,amp=0,mat='#3a2414',waist=.12,off=.030,nh=5)])
-    def es(im,x,y,r,a): im[:]=hexc('#7a2018'); pinta(im,(x*y>0),'#c8b890'); pinta(im,np.abs(((x*4)%1)-.5)>.485,'#2a1a10'); return im
-    disco_tex('vk_esc',es); e=disco('vk_esc',.40,'#3a2414',dome=.02); e.lathe([(0,.075),(.045,.06),(.07,.02),(.085,.018)],'acero',28)
-    w=MB(); w.tube(np.c_[[0,0],[0,0],[0,1.0]],.016,'maco',10); P=[(0,-.03),(.06,-.045),(.15,-.11),(.17,0),(.14,.09),(.06,.035),(0,.03)]; w.prism(P,.014,'acero',T(.0,.007,.93)@R('x',90)); 
-    return p,[Arma('hacha',w,enmano('r',(.16,.30,.93),.22,(-.3,-1,0))),Arma('esc_vk',e,escudo((.5,-1,.05)))],_b(HOMBRO_R,ESC_L),Capa(p,'vk_cp',w=.42,L=1.12,uvs=(3,3))
+        c=hc(s); m=MB(); C=c+[0,.012,.030]; m.lathe([(.120*sqrt(max(1-(h/1.0)**2.3,0)),-.01+h*.158) for h in np.linspace(0,1,16)],'hierro',48,T(*C)@S(.92,1.06,1)); m.tube([C+[.114*sin(a),-.130*cos(a),-.008] for a in np.linspace(0,2*pi,61)[:-1]],.0085,'hierro2',8,closed=True,flat=1.6); 
+        for a0 in (0,90): a=np.linspace(-1.45,1.45,24); m.tube([C+R('z',a0)[:3,:3]@np.array([0,-.132*np.sin(q),-.01+.158*np.cos(q)**.75]) for q in a],.0065,'hierro2',6,flat=1.8)
+        for i in range(20): a=i*pi/10; m.sph(.0042,'hierro',T(*(C+[.119*sin(a),-.136*cos(a),-.008])),5)
+        m.box(.024,.007,.070,'hierro2',T(0,C[1]-.140,C[2]-.036),.003); s.rigid(m,'head'); brazaletes(s,'cuero',(('lowerarm','hand',.62),),.15,'#3a2414')
+        m=MB(); m.tube([s.torso(1.02,1.02)[i] for i in range(0,72,2)],.004,'cuero',6,closed=True); s.near(m)
+        for q in 'lr': g_,d=s.miembro('calf','foot',q,.42); s.cinta(g_,.30,'vk_v','calf_'+q,d,.014,bulge=.006,uvs=(2,3))
+    defmat('hierro2','#57534e',rough=.5); im=liso('#5a4a36',512); y,x=np.mgrid[:512,:512]; im*=(.55+.45*np.abs(np.sin((y+x*.3)/512*pi*7))**.5)[...,None]; tela('vk_v',im,'Fabric083',.8); foto=cv2.imread('/tmp/w/tex/Leather026/'+[f for f in sorted(os.listdir('/tmp/w/tex/Leather026')) if 'Color' in f][0]); foto=cv2.resize(foto,(1024,1024)); cv2.imwrite(TEX+'cuero.png',(foto*.55).astype(np.uint8)); defmat('cuero',None,TEX+'cuero.png',.6)
+    p=Fig('vikingo','male','x',skin=piel('piel_vikingo',cuerpo('vikingo'),'middleage_caucasian_male','#a8765c'),hair='none',body=RAS['vikingo'],acc=acc,top=('malla',.024,.92,.0,-.02),extra=[dict(mat='vk_t',neck=.012,bot=0,sl=1.72,off=.015)],bottom=('vk_l',.018,.10,.0),shoe='#2a1c12',skirt=[dict(r=.255,length=.34,folds=8,amp=.012,mat='malla',waist=.10,uvs=(2.4,.75),off=.026,nt=120,nh=20),dict(r=.24,length=.46,folds=9,amp=.014,mat='vk_t',waist=.09,uvs=(3,1),off=.018,nt=120,nh=20),dict(r=.215,length=.055,folds=2,amp=0,mat='cuero',waist=.12,uvs=(4,.3),off=.034,nh=5)])
+    def es(im,x,y,r,a):
+        t=cv2.imread('/tmp/w/tex/Planks037A/'+[f for f in sorted(os.listdir('/tmp/w/tex/Planks037A')) if 'Color' in f][0])[...,::-1].astype(np.float32)/255; t=cv2.resize(t,(im.shape[1],im.shape[0])); im[:]=t/np.median(t)*.34; g=(im.mean(2,keepdims=True)/.34); w=np.random.RandomState(4).rand(64,64).astype(np.float32); w=cv2.resize(w,(im.shape[1],im.shape[0]),interpolation=cv2.INTER_CUBIC); q=(w<.80)[...,None]; im[:]=np.where(q&(x*y>0)[...,None],hexc('#a89a78')*g,im); im[:]=np.where(q&(x*y<=0)[...,None],hexc('#6e2018')*g,im); return im
+    disco_tex('vk_esc',es); e=disco('vk_esc',.42,'cuero',dome=.02); e.lathe([(0,.080),(.045,.065),(.072,.022),(.090,.018)],'hierro',32)
+    for i in range(12): a=i*pi/6; e.sph(.007,'hierro2',T(.385*cos(a),.385*sin(a),.016),6)
+    w=MB(); w.tube(np.c_[.012*np.sin(np.linspace(0,3,12)),np.zeros(12),np.linspace(0,.92,12)],.0155,'maco',10); P=[(-.022,-.032),(.05,-.040),(.11,-.085),(.150,-.115),(.172,-.02),(.160,.085),(.10,.045),(.04,.030),(-.022,.028)]; w.prism(P,.020,'hierro',T(.0,.010,.86)@R('x',90)); E_=np.array([(.146,-.112),(.176,-.02),(.157,.083)]); w.prism(np.r_[E_,(E_-[.022,0])[::-1]],.010,'acero',T(.0,.005,.86)@R('x',90)); w.tube(np.c_[[0,0],[0,0],[.02,.20]],.018,'cuero',10)
+    return p,[Arma('hacha',w,enmano('r',(.16,.30,.93),.22,(-.3,-1,0))),Arma('esc_vk',e,escudo((.5,-1,.05)))],_b(HOMBRO_R,ESC_L),Capa(p,'vk_cp',w=.42,L=1.05,uvs=(3,3))
 BARBA=True
 def samurai():
     im=liso('#3a1412'); y,x=np.mgrid[:1024,:1024]; im[(y%64)<8]=hexc('#c8a04a'); im[((x%32)<5)&((y%64)>=8)]=hexc('#7a2a20'); im*=(.55+.6*((y%64)/64))[...,None]; tela('sa_lam',im,k=.3); filas('sa_h',[(1,'#1f2430')]); filas('sa_p',[(1,'#2a2a30')])
     def acc(s):
-        s.proxy('hair/short01',mat='h_sh',tint='#1a1412'); c=hc(s); C=c+[0,.012,.035]; m=MB(); m.lathe([(.120*sqrt(max(1-(h)**2.6,0)),h*.13) for h in np.linspace(0,1,12)],'#1c1a1e',40,T(*C)@S(.95,1.08,1))
+        c=hc(s); C=c+[0,.012,.035]; m=MB(); m.lathe([(.120*sqrt(max(1-(h)**2.6,0)),h*.13) for h in np.linspace(0,1,12)],'#1c1a1e',40,T(*C)@S(.95,1.08,1))
         for i in range(16): a=i*pi/8; m.tube([C+[.115*sin(a),-.130*cos(a),.0],C+[.095*sin(a),-.108*cos(a),.085],C+[.03*sin(a),-.034*cos(a),.128]],.004,'#6a5a3a',5)
         a=np.radians(np.linspace(55,305,40)); G=np.stack([np.stack([C[0]+np.sin(a)*(.118+.075*h),C[1]-np.cos(a)*(.132+.07*h),np.full(40,C[2]-.0-.125*h)],-1) for h in np.linspace(0,1,8)],1); m.grid(G,'sa_lam',uvs=(4,1)); m.grid(G,'sa_lam',uvs=(4,1),flip=True)
         a=np.radians(np.linspace(-62,62,24)); m.grid(np.stack([np.stack([C[0]+np.sin(a)*(.116+.05*h),C[1]-np.cos(a)*(.128+.06*h),np.full(24,C[2]+.002-.018*h)],-1) for h in (0,1)],1),'#1c1a1e')
-        for sg in (1,-1): L=np.linspace(0,1,14); m.tube(np.c_[C[0]+sg*(.02+.105*np.sin(L*1.9)),C[1]-.145-.01*L,C[2]+.035+.21*L],.013*(1-L*.85)+.002,'oro',8,flat=.35)
+        for sg in (1,-1): L=np.linspace(0,1,14); m.tube(np.c_[C[0]+sg*(.02+.105*np.sin(L*1.9)),C[1]-.145-.01*L,C[2]+.035+.21*L],.011*(1-L*.85)+.002,'cobre',8,flat=.35)
         s.rigid(m,'head'); m=MB()
         for sg,q in ((1,'l'),(-1,'r')):
             m=MB(); A=s.B.head['upperarm_'+q]; D_=nz(s.B.head['lowerarm_'+q]-A); o=np.array([sg*.75,0,.65]); o=nz(o-D_*(o@D_)); v=np.cross(D_,o); u=np.linspace(-1,1,10); G=np.array([[A+D_*(-.05+.29*h)+o*(.075+.02*(1-k*k))+v*k*.105 for h in np.linspace(0,1,8)] for k in u]); m.grid(G,'sa_lam',uvs=(1.2,1)); m.grid(G,'sa_lam',uvs=(1.2,1),flip=True); s.rigid(m,'upperarm_'+q)
         brazaletes(s,'sa_lam',(('lowerarm','hand',.55),),.17)
         for q in 'lr': g,d=s.miembro('calf','foot',q,.45); s.cinta(g,.28,'sa_lam','calf_'+q,d,.02)
         m=MB(); L=np.linspace(0,1,16); P=np.c_[.19+.01*L,-.20+.80*L,1.00-.10*L-.05*L*(1-L)*0+.04*np.sin(L*pi)*-1]; m.tube(P[4:],.017,'#141218',10); m.tube(P[:4],.015,'#4a3a2a',10); m.lathe([(.0,-.004),(.036,-.004),(.036,.004),(0,.004)],'oro',20,look(P[4],P[5]-P[4])); s.rigid(m,'pelvis')
-    p=Fig('samurai','male','x',skin=piel('piel_samurai',cuerpo('samurai'),'middleage_asian_male','#a87c58'),hair='none',body=RAS['samurai'],acc=acc,top=('sa_lam',.032,.15,-.0,-.02),extra=[dict(mat='sa_h',neck=.01,bot=0,sl=1.85,off=.018)],bottom=('sa_p',.030,.16,.02),shoe='#c8b07a',skirt=[dict(r=.27,length=.36,folds=7,amp=.018,mat='sa_lam',waist=.10,uvs=(3,1),off=.03),dict(r=.22,length=.06,folds=2,amp=0,mat='#c8a04a',waist=.12,off=.036,nh=5)])
-    return p,[],_b(LADO_R,((.24,-.20,1.02),(-.2,-.9,-.15),0,(.7,.5,-.5),58)),None
+    p=Fig('samurai','male','x',skin=piel('piel_samurai',cuerpo('samurai'),'middleage_asian_male','#a87c58'),hair='none',body=RAS['samurai'],acc=acc,top=('sa_lam',.032,.15,-.0,-.02),extra=[dict(mat='sa_h',neck=.01,bot=0,sl=1.85,off=.018)],bottom=('sa_p',.030,.16,.02),shoe='#4a3c28',skirt=[dict(r=.27,length=.36,folds=7,amp=.018,mat='sa_lam',waist=.10,uvs=(3,1),off=.03),dict(r=.22,length=.06,folds=2,amp=0,mat='sa_h',waist=.12,off=.036,nh=5)])
+    w=MB(); L=np.linspace(0,1,26); cx=lambda q:-.030*q*q; zz=.30+.72*L; an=.0145*(1-.25*L); an[-1]=.001; an[-2]*=.55; B0=np.array([[(cx(l)-a_*.9,0,z_),(cx(l)-a_*.3,.0034,z_),(cx(l)+a_,0,z_),(cx(l)-a_*.3,-.0034,z_)] for l,a_,z_ in zip(L,an,zz)]); w.grid(B0,'filo',cv=True,smooth=False,flip=True)
+    w.lathe([(0,.292),(.037,.292),(.039,.296),(.037,.300),(0,.300)],'hierro2',28); w.tube(np.c_[[0]*10,[0]*10,np.linspace(.0,.292,10)],.0150,'sa_t',10,uvs=(1,3)); w.tube(np.c_[[0,0],[0,0],[-.006,.012]],.0165,'hierro2',10)
+    im=np.ones((512,256,3),np.float32)*hexc('#d8ccb0'); y,x=np.mgrid[:512,:256]; q=np.abs(((x/64+y/64)%2)-1)+0; q2=np.abs(((x/64-y/64)%2)-1); im[(q>.32)&(q2>.32)]=hexc('#16151a'); tela('sa_t',im,k=.5)
+    return p,[Arma('katana',w,enmano('r',(0,-.7,.7),.27,(0,-.7,-.7)))],_b(LADO_R,((.24,-.20,1.02),(-.2,-.9,-.15),0,(.7,.5,-.5),58)),None
 PUEBLOS=['taino','azteca','maya','inca','guarani','mapuche','caribe','muisca']
+NEG_=(.0045,.0032,.0026)
+PELOS=dict(taino=[dict(L=.34,flequillo=1,cinta=.048)],azteca=[],maya=[dict(L=.40,cinta=.050)],inca=[dict(L=.13,n=5000,tapa=1)],guarani=[dict(L=.36,flequillo=1,cinta=.050)],mapuche=[dict(L=.36,cinta=.050)],caribe=[dict(L=.44,cinta=.048)],muisca=[dict(L=.38,cinta=.050)],vikingo=[dict(L=.34,col=(.13,.062,.024),tapa=1,rizo=.004),dict(barba=True,L=.070,n=4600,col=(.10,.045,.018),vol=.016,rizo=.004,seed=3)],samurai=[dict(L=.12,n=3500,tapa=1),dict(barba=True,L=.020,n=1100,col=NEG_,vol=.01,seed=3)])
 class Guerrero:
-    def __init__(s,n): s.n=n; s.p,s.armas,s.br,s.capa=globals()[n](); s.fn=None
+    def __init__(s,n):
+        import pelo; s.n=n; s.p,s.armas,s.br,s.capa=globals()[n](); s.fn=None; z=hc(s.p)[2]; s.pelos=[]
+        for k in PELOS[n]:
+            k=dict(k); 
+            if k.get('cinta'): k['cinta']+=z
+            if k.get('tapa'): k['tapa']=z+.03
+            s.pelos.append(pelo.Pelo(s.p,**k))
     def pose(s,tstop=0,pos=(0,0),yaw=0,mira=0.,extra=None): s.fn=marcha(s.p.B,tstop,s.br,pos,yaw,extra,mira); return s
     def objs(s): return s.p.objs+[a.obj for a in s.armas]+([s.capa.obj] if s.capa else [])
+    def todo(s): return s.objs()+[q.obj for q in s.pelos]
     def update(s,t):
         s.p.update(s.fn,t); [a.update(s.p,t) for a in s.armas]
         if s.capa: s.capa.update(s.fn,t,s.p.pose)
+        for q in s.pelos: q.update(t)
     def show(s,v):
         for o in s.objs(): o.hide_render=not v
