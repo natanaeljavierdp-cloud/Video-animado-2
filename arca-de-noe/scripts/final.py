@@ -131,7 +131,7 @@ def t_lluvia(A,B,u,f):     # cortina densa: tapa a mitad de camino
     e=1-abs(2*u-1);e=e*e*(3-2*e);C=mezcla_(A,B,ez(.36,.64,u));k=int(3+e*150)|1;C=cv2.blur(C,(1+2*int(e*4),k));s=cort[(np.arange(H)-f*210)%(2*H)];s2=np.roll(cort,377,1)[(np.arange(H)-f*330)%(2*H)];v=(.55*s+.45*s2)[...,None]*e
     return C*(1-.52*e)+np.array((26,42,66))*.6*e+np.clip(v*1.5-.35*e,0,1)*np.array((128,156,194))
 def t_rayo(A,B,u,f):       # fogonazo azulado, nunca blanco total
-    e=math.exp(-((u-.42)/.20)**2);C=mezcla_(A,B,ez(.30,.52,u));g=.55+.45*N1[...,None];return C*(1-.45*e)+C*g*e*1.0+g*np.array((108,136,176))*e*.92
+    e=math.exp(-((u-.42)/.20)**2);C=mezcla_(A,B,ez(.30,.52,u));g=.55+.45*N1[...,None];return C*(1-.74*e)+(.6+.4*g)*np.array((104,132,172))*e*.80
 def t_ola(A,B,u,f):        # masa de agua que cruza de abajo hacia arriba, con espuma y desenfoque de movimiento
     x=np.arange(W);bor=lambda s:130*np.sin(x/W*3.4+s)+40*np.sin(x/W*11+s*2+f*.25);Y=np.arange(H)[:,None]
     top=(H+300-(H+800)*ez(0,.54,u))+bor(.4)+(NF1[(f*37)%H]-.5)*190;bot=(H+420-(H+900)*ez(.46,1,u))+bor(2.1)+(NF1[(f*53+700)%H]-.5)*260
@@ -153,7 +153,7 @@ def t_pagina(A,B,u,f):     # la toma anterior se dobla y pasa como hoja de papel
     ori=np.where(d>0,fold+R*(np.pi-th),fold+R*np.pi-d);sol=(ori<W)&(d<R);papel=np.array((226,204,160))*(.80+.22*NF1[...,None]);luz_=np.where(d>0,.40+.60*np.cos(np.clip(d/R,0,1)*1.35),1.0-.34*np.exp(-np.maximum(0,-d)/240)*0-.0);pr=papel*luz_[...,None]*(.62+.12*np.clip(-d/500,0,1)[...,None])
     so=np.clip(1-(ori-W)/90,0,1)*(ori>=W)*(d<=0)*.45;O*=1-so[...,None];return np.where(sol[...,None],pr,O)
 TI={'lluvia':(t_lluvia,7,7),'rayo':(t_rayo,3,6),'ola':(t_ola,7,7),'llama':(t_llama,6,6),'pagina':(t_pagina,0,11)}
-TRANS=dict(zip([q_['n'] for q_ in K.TOMAS][1:],['lluvia','rayo','pagina','llama','pagina','lluvia','ola','lluvia','ola','llama','pagina','llama','pagina','lluvia','ola','lluvia','rayo','llama','pagina','rayo','ola','pagina','llama']))
+TRANS=dict(zip([q_['n'] for q_ in K.TOMAS][1:],['lluvia','rayo','pagina','llama','pagina','lluvia','ola','lluvia','ola','llama','pagina','llama','pagina','lluvia','ola','pagina','rayo','llama','pagina','rayo','ola','pagina','llama']))
 # ------------------------------------------------------------ lectura de tomas
 RG=[(q_['n'],math.ceil(q_['a']*24-1e-6),math.ceil(min(q_['b'],K.FIN)*24-1e-6)) for q_ in K.TOMAS]
 class Lector:
