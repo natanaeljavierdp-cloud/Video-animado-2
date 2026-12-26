@@ -179,7 +179,7 @@ def textos(I,f):
     t=f/24
     if t<3.3:grande(I,T1,t,.30,3.22,(0,.18))
     if 5.35<=t<9.8:etiquetas(I,t,f)
-    fijo(I,C79,t,13.0,15.40);fijo(I,C716,t,34.35,36.5);fijo(I,ACL,t,36.95,39.95)
+    fijo(I,C79,t,13.36,15.40);fijo(I,C716,t,34.35,36.5);fijo(I,ACL,t,36.95,39.95)
     grande(I,T7,t,24.72,25.84,(0,.36));grande(I,T11,t,47.98,50.55,(0,.22))
     subtitulos(I,t)
     if t>56.6:I[:]=(I*(1-ez(56.62,57.12,t))).astype(np.uint8)
