@@ -267,7 +267,7 @@ def cuadro_monta(s):
     s.nom=[]; f=bpy.data.fonts.load('/tmp/w/fonts/anton.ttf'); K.foto_mat('letra_p','Plaster001','#f0cf86')
     for i,q in enumerate(G.ORD):
         sx=-1 if i<4 else 1; x,z=sx*cx,Y[i%4]+.35; m.box(1.22,.12,.40,'losa_p',T(x,.07,z)@R('y',r.uniform(-.5,.5)),.025,.9); m.box(1.06,.10,.28,GR and COL_P[q],T(x,.035,z),.02,.8)
-        c=bpy.data.curves.new('n_'+q,'FONT'); import rotulos as RO; c.body=RO.NOM[q][0]; c.font=f; c.size=.30; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.012; c.bevel_depth=.005; o=bpy.data.objects.new('n_'+q,c); bpy.context.scene.collection.objects.link(o); o.matrix_world=Matrix((T(x,-.035,z)@R('x',90)).tolist()); c.materials.append(material('letra_p')); bpy.context.view_layer.update(); w=o.dimensions[0]; 
+        c=bpy.data.curves.new('n_'+q,'FONT'); import rotulos as RO; c.body=RO.NOM[q][0]; c.font=f; c.size=.29; c.space_character=1.16; c.offset=-.003; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.012; c.bevel_depth=.0025; o=bpy.data.objects.new('n_'+q,c); bpy.context.scene.collection.objects.link(o); o.matrix_world=Matrix((T(x,-.035,z)@R('x',90)).tolist()); c.materials.append(material('letra_p')); bpy.context.view_layer.update(); w=o.dimensions[0]; 
         if w>.96: o.scale=(.96/w,1,1); o.matrix_world=Matrix((T(x,-.035,z)@R('x',90)@np.diag([.96/w,1,1,1])).tolist())
     s.fg=[]; s.niv=[]
     for i,x in enumerate(X4):   # cuatro nichos con pebetero
