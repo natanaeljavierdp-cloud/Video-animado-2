@@ -22,7 +22,7 @@ v,fs=sf.read(WK+'voz.wav');assert fs==SR;I,P=lufs(np.stack([v,v],1));# voz: UNA 
 gv=min(-14.-I,-1.0-P);v=v*db(gv)
 print('voz',I,P,'ganancia fija dB',round(gv,2),'->',lufs(np.stack([v,v],1)))
 V=np.zeros((N,2));put(V,np.stack([v,v],1),T0)
-e=np.sqrt(ss.fftconvolve(V[:,0]**2,np.ones(2400)/2400,'same').clip(0));habla=(e>db(-36)).astype(float)
+e=np.sqrt(ss.fftconvolve(V[:,0]**2,np.ones(2400)/2400,'same').clip(0));habla=(e>db(-43)).astype(float)
 # mantener el duck en micro pausas de menos de 0,16 s
 from scipy.ndimage import binary_closing
 habla=binary_closing(np.pad(habla[::48]>0,200),np.ones(160))[200:-200].astype(float)
