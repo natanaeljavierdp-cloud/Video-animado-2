@@ -1,0 +1,31 @@
+CRÉDITOS DE MÚSICA — "El arca: la puerta se cierra en dos días" (video 1 de 2)
+
+IMPORTANTE: la licencia CC BY 4.0 permite uso comercial, pero OBLIGA a dar crédito.
+Copia esto en la descripción de la publicación:
+
+  Música: "Ibn Al-Noor", "Mystery Bazaar" y "Tenebrous Brothers Carnival - Snake Lady"
+  de Kevin MacLeod (incompetech.com). Licencia CC BY 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+  Fragmentos editados y mezclados.
+
+1) Nombre: Ibn Al-Noor
+   Autor: Kevin MacLeod
+   Enlace: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ibn%20Al-Noor.mp3
+   Licencia: Creative Commons Atribución 4.0 (CC BY 4.0)
+
+2) Nombre: Tenebrous Brothers Carnival - Snake Lady
+   Autor: Kevin MacLeod
+   Enlace: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Tenebrous%20Brothers%20Carnival%20-%20Snake%20Lady.mp3
+   Licencia: Creative Commons Atribución 4.0 (CC BY 4.0)
+
+3) Nombre: Mystery Bazaar
+   Autor: Kevin MacLeod
+   Enlace: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3
+   Licencia: Creative Commons Atribución 4.0 (CC BY 4.0)
+
+EFECTOS DE SONIDO (lluvia, viento, olas, truenos, madera, pasos, páginas, soplo):
+  sintetizados para este video con scripts/mezcla.py. No requieren crédito.
+
+TEXTURAS 3D: ambientCG.com, licencia CC0 1.0 (dominio público, sin crédito obligatorio):
+  Wood080, Rock035, Rock020, Rope001, Leather037, Leather026, Paper006, Paper001, ThatchedRoof001A
+TIPOGRAFÍA: Montserrat, EB Garamond y Cinzel (SIL Open Font License).
