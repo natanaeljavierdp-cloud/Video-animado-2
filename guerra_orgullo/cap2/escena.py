@@ -103,8 +103,8 @@ class Escena:
         v='primo' in st
         for o in s.prim: o.hide_render=not v
         if v:
-            a=st['primo']; k=st['cong']; sh=.006*np.sin(t*42)*k*exp(-max(t-G_.TNV-.2,0)*3); H=s.pri.B.head['pelvis'][2]; ph=np.array([sh,-.55,1.20-.05*k])
-            def pose(_): return dict(pos=(0,.05,0),yaw=0,dz=.79-H+.012*np.sin(a*3)*(1-k),pel=(-10,0,0),spine=(24-14*k,2*np.sin(a*1.7),0),head=(20-26*k,3*np.sin(a*2.3)*(1-k),0),hand_l=ph+[.055,.03,-.03],hand_r=ph+[-.055,.03,-.03],pole_l=(.8,.3,-.8),pole_r=(-.8,.3,-.8),curl_l=48,curl_r=48,hdir_l=(-.3,-.6,.7),hdir_r=(.3,-.6,.7),foot_l=np.array([.21,-.88,.0]),foot_r=np.array([-.21,-.84,.035*max(0,np.sin(a*9))*(1-k)]),fyaw_l=10,fyaw_r=-10)
+            a=st['primo']; k=st['cong']; sh=.006*np.sin(t*42)*k*exp(-max(t-G_.TNV-.2,0)*3); H=s.pri.B.head['pelvis'][2]; ph=np.array([sh,-.60,1.06-.05*k])
+            def pose(_): return dict(pos=(0,-.08,0),yaw=0,dz=.63-H+.012*np.sin(a*3)*(1-k),pel=(-10,0,0),spine=(24-14*k,2*np.sin(a*1.7),0),head=(20-26*k,3*np.sin(a*2.3)*(1-k),0),hand_l=ph+[.055,.03,-.03],hand_r=ph+[-.055,.03,-.03],pole_l=(.8,.3,-.8),pole_r=(-.8,.3,-.8),curl_l=48,curl_r=48,hdir_l=(-.3,-.6,.7),hdir_r=(.3,-.6,.7),foot_l=np.array([.21,-.92,.0]),foot_r=np.array([-.21,-.88,.035*max(0,np.sin(a*9))*(1-k)]),fyaw_l=10,fyaw_r=-10)
             s.pri.update(pose,a); setm(s.cel,T(*ph)@R('x',-28)@S(1.25))
         meta['foods']+=[[*x,'x'] for x in st['foods']]
         c=st['cor']; s.cor.hide_render=c is None

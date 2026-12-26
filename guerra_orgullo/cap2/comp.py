@@ -106,7 +106,7 @@ class Comp(comp1.Comp):
                 g=radians(G.GA[c]); ux,uy=F(cos(g)),F(sin(g)); d=X*ux+Y*uy; e=-X*uy+Y*ux; q=o*np.exp(-((25.6-d)**2/90+e*e/14+(Q-4)**2/60)); L+=q[...,None]*E3(.42,.30,.14); m=(d>26.02)&(d<26.4)&(np.abs(e)<3.4)&(Q<11.3)
                 if m.any(): rgb=np.where(m[...,None],rgb*.12,rgb); em[m]+=E3(1.30,.92,.42)*o*((1-.72*np.clip(np.hypot(e[m]/3.3,(Q[m]-6)/7.5),0,1))*(.72+.5*s.nz2[(Q[m]*9+t*30).astype(int)%1024,(e[m]*42).astype(int)%1024]))[:,None]
         if 'primo' in st:   # reflejo azul del telefono
-            d2=X**2+(Y+F(.50))**2+(Q-F(1.24))**2; L+=(np.exp(-d2/.16)*F(1.6))[...,None]*E3(.45,.75,1.2)
+            d2=X**2+(Y+F(.55))**2+(Q-F(1.10))**2; L+=(np.exp(-d2/.16)*F(1.6))[...,None]*E3(.45,.75,1.2)
         rgb=rgb*L; f=(1-np.exp(-np.maximum(Z-16,0)/150))[...,None]; rgb=rgb*(1-f)+f*E3(.022,.042,.125)*(.5+.5*dim); m=Q<F(-4)
         if m.any(): k=np.clip((-4-Q[m])/9,0,1); k=(k*k*(3-2*k))[:,None]; rgb[m]=rgb[m]*(1-k)+k*E3(.09,.11,.22)
         return rgb
@@ -145,7 +145,7 @@ class Comp(comp1.Comp):
             if st.get('fuera'): continue
             p=st['isl'][c][0]
             for q,cc in ((-6,COLP[c][0]),(6,COLP[c][1])): h=np.array([-p[1],p[0],0]); h=h/(np.linalg.norm(h)+1e-6) if st['isl'][c][2]<.5 else G.UX; s.haz(add,p+h*q+[0,0,14],p,1.7,.10*min(1,.3+st['dim']),hexl(cc),t)
-        if 'primo' in st: x,y,z=s.pj((0,-.49,1.24)); r=.55/z/s.tf*H_/2; s.spr(add,s.GL[...,None]*E3(.35,.62,1.),x,y,r*2.6,r*2.6,1e8,.34)
+        if 'primo' in st: x,y,z=s.pj((0,-.54,1.10)); r=.55/z/s.tf*H_/2; s.spr(add,s.GL[...,None]*E3(.35,.62,1.),x,y,r*2.6,r*2.6,1e8,.34)
         if 'unico' in st['obj']:
             p=st['obj']['unico'][:3,3]; d=t-G.T1V; x,y,z=s.pj(p); r=1.7/z/s.tf*H_/2; s.spr(add,s.GL[...,None]*E3(1,.75,.35),x,y,r*(5+3*d),r*(5+3*d),1e8,.30+.8*exp(-d*7))
         s.vapor(add,me,t)
