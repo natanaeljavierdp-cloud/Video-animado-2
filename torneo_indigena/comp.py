@@ -175,21 +175,26 @@ class Comp:
     def mblur(s,out,t,n,X,Y,Q,Z,me=None):
         if n not in G.CAM: return out
         d=(.5 if me is not None and 'mv' in me else .38)/24; p=G.CAM[n](t-d); m=mirada(*p); tf=tan(radians(p[2])/2); R=m[:3,:3].astype(F); dx,dy,dz=X-F(m[0,3]),Y-F(m[1,3]),Q-F(m[2,3]); q=[dx*R[0,i]+dy*R[1,i]+dz*R[2,i] for i in range(3)]; zz=np.maximum(-q[2],.05); x=W_/2+q[0]/zz/F(tf)*H_/2-.5; y=H_/2-q[1]/zz/F(tf)*H_/2-.5; vx,vy=(s.px-x).astype(F),(s.py-y).astype(F); lm=F(110 if n in G.T0 else 240); hy_=np.maximum(np.hypot(vx,vy)/lm,1); vx,vy=vx/hy_,vy/hy_
+        # el borde de lo cercano se mueve con lo cercano, y el fondo no arrastra su brillo
+        Zf=Z.astype(F); Ze=cv2.erode(Zf,np.ones((5,5),np.uint8)); bor=Ze<Zf*.85; vx=np.where(bor,cv2.blur(vx*(Zf<=Ze*1.12),(5,5))/(cv2.blur((Zf<=Ze*1.12).astype(F),(5,5))+1e-4),vx).astype(F); vy=np.where(bor,cv2.blur(vy*(Zf<=Ze*1.12),(5,5))/(cv2.blur((Zf<=Ze*1.12).astype(F),(5,5))+1e-4),vy).astype(F); OW=np.zeros_like(Zf)
         if me is not None and 'mv' in me:   # el arma y el cuerpo llevan su propia velocidad
             mv=me['mv'].astype(F); w=mv[...,2]; k5=np.ones((3,3),np.uint8); g=np.hypot(mv[...,0],mv[...,1])*w; b=mv.copy()
             for _ in range(9):   # manda la velocidad mayor alrededor
                 sh=[np.roll(np.roll(b,i,0),j,1) for i in (-1,0,1) for j in (-1,0,1)]; gg=np.stack([np.hypot(a[...,0],a[...,1])*a[...,2] for a in sh]); a=np.argmax(gg,0); nb=np.take_along_axis(np.stack(sh),a[None,...,None],0)[0]; 
                 mg_=np.hypot(nb[...,0],nb[...,1])*.5>_*4; up=(b[...,2]==0)&mg_; b[up]=nb[up]
-            own=cv2.resize(cv2.GaussianBlur((b[...,2]>0).astype(F),(0,0),.8),(W_,H_)); den=cv2.GaussianBlur(b[...,2],(0,0),1.)+1e-3; bx=cv2.resize(cv2.GaussianBlur(b[...,0]*b[...,2],(0,0),1.)/den,(W_,H_)); by=cv2.resize(cv2.GaussianBlur(b[...,1]*b[...,2],(0,0),1.)/den,(W_,H_)); own=np.clip(own*1.4,0,1); hb=np.maximum(np.hypot(bx,by)/30,1); own=cv2.GaussianBlur(own,(0,0),7); vx=vx*(1-own)+bx/hb*own; vy=vy*(1-own)+by/hb*own
+            own=cv2.resize(cv2.GaussianBlur((b[...,2]>0).astype(F),(0,0),.8),(W_,H_)); den=cv2.GaussianBlur(b[...,2],(0,0),1.)+1e-3; bx=cv2.resize(cv2.GaussianBlur(b[...,0]*b[...,2],(0,0),1.)/den,(W_,H_)); by=cv2.resize(cv2.GaussianBlur(b[...,1]*b[...,2],(0,0),1.)/den,(W_,H_)); own=np.clip(own*1.4,0,1); hb=np.maximum(np.hypot(bx,by)/30,1); own=cv2.GaussianBlur(own,(0,0),7); OW=own; vx=vx*(1-own)+bx/hb*own; vy=vy*(1-own)+by/hb*own
         g=np.hypot(vx,vy); mg=float(np.percentile(g[::8,::8],96)); gx=float(g[::4,::4].max())
         if gx<2: return out
-        vx=cv2.blur(vx,(9,9)); vy=cv2.blur(vy,(9,9)); k_=int(np.clip(mg/3.,6,30)); a=np.zeros_like(out)
-        for i in range(k_): k=F(i/(k_-1)-.5); a+=cv2.remap(out,s.px+vx*k,s.py+vy*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-        a/=k_
+        k_=int(np.clip(mg/3.,6,30)); a=np.zeros_like(out); A4=np.dstack([out,np.minimum(Ze,1e4)]).astype(F); lim=np.minimum(Ze,1e4)*F(.80); pw=np.maximum(OW,F(.01))
+        def suma(px,py,ux,uy,li,p0,n_):
+            q=np.zeros(px.shape+(3,),F); w=np.zeros(px.shape,F)
+            for i in range(n_): k=F(i/(n_-1)-.5); g4=cv2.remap(A4,px+ux*k,py+uy*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); u=np.where(g4[...,3]<li,p0,F(1)); q+=g4[...,:3]*u[...,None]; w+=u
+            return q/w[...,None]
+        a=suma(s.px,s.py,vx,vy,lim,pw,k_)
         if gx>k_*3.4:   # mas muestras donde va lo mas rapido
-            yy,xx=np.where(g[::4,::4]>k_*2.6); y0,y1,x0,x1=max(yy.min()*4-8,0),min(yy.max()*4+12,H_),max(xx.min()*4-8,0),min(xx.max()*4+12,W_); sl=np.s_[y0:y1,x0:x1]; m_=int(min(gx/2.4,72)); b=np.zeros((y1-y0,x1-x0,3),F); px,py,ux,uy=s.px[sl],s.py[sl],vx[sl],vy[sl]
-            for i in range(m_): k=F(i/(m_-1)-.5); b+=cv2.remap(out,px+ux*k,py+uy*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-            w=np.clip((g[sl]-k_*2.6)/(k_*.8),0,1)[...,None]; a[sl]=a[sl]*(1-w)+b/m_*w
+            yy,xx=np.where(g[::4,::4]>k_*2.6); y0,y1,x0,x1=max(yy.min()*4-8,0),min(yy.max()*4+12,H_),max(xx.min()*4-8,0),min(xx.max()*4+12,W_); sl=np.s_[y0:y1,x0:x1]; m_=int(min(gx/2.4,72)); px,py,ux,uy=s.px[sl],s.py[sl],vx[sl],vy[sl]
+            b=suma(px,py,ux,uy,lim[sl],pw[sl],m_)
+            w=np.clip((g[sl]-k_*2.6)/(k_*.8),0,1)[...,None]; a[sl]=a[sl]*(1-w)+b*w
         return a
     # ---- polvo, arena, hojas, agua y bruma que levantan los pasos y el golpe final
     TIP=dict(taino=((.78,.68,.50),'arena'),azteca=((.60,.54,.46),'polvo'),maya=((.46,.40,.30),'hojas'),inca=((.62,.58,.52),'polvo'),guarani=((.58,.36,.22),'hojas'),mapuche=((.52,.46,.36),'polvo'),caribe=((.84,.88,.90),'agua'),muisca=((.80,.84,.86),'bruma'))

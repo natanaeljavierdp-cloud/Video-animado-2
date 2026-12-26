@@ -62,19 +62,19 @@ class C3(Todo):
         rama(X0,min(Y0,60)-140,0,44,1.); L*=bg; g=cv2.resize(cv2.GaussianBlur(cv2.resize(L,(270,480),interpolation=3),(0,0),7),(W_,H_)); return out+(L*4.+g*3.5)[...,None]*V(.72,.80,1.)*F(min(k,1.2))
     def duelo(s,fn,t,i):
         import hora
-        rgb,Z,me=s.estable(i,'duelo'); dx,dy,dz=s.geom(Z,me); s.E=getattr(s,'Ed',None) or json.load(open(ESC+'duelo.json')); s.Ed=s.E; k=hora.rayo(t); out=rgb*F(2.**.55); ln=np.sqrt(dx*dx+dy*dy+dz*dz); Zc=np.minimum(Z,6000.); D=Zc*ln; bg=(Z>5e4).astype(F); Q=F(s.C[2])+dz*Zc; X=F(s.C[0])+dx*Zc; Y=F(s.C[1])+dy*Zc; s.cuerpo=((np.hypot(X,Y)<2.4)&(Q>.10)).astype(F)
+        rgb,Z,me=s.estable(i,'duelo'); dx,dy,dz=s.geom(Z,me); s.E=getattr(s,'Ed',None) or json.load(open(ESC+'duelo.json')); s.Ed=s.E; k=hora.rayo(t); out=rgb*F(2.**.55); mx=out.max(2,keepdims=True); sv=np.where(mx>.9,.9+(mx-.9)/(1+(mx-.9)*.55),mx)/np.maximum(mx,1e-6); out=out*sv; ln=np.sqrt(dx*dx+dy*dy+dz*dz); Zc=np.minimum(Z,6000.); D=Zc*ln; bg=(Z>5e4).astype(F); Q=F(s.C[2])+dz*Zc; X=F(s.C[0])+dx*Zc; Y=F(s.C[1])+dy*Zc; s.cuerpo=((np.hypot(X,Y)<2.4)&(Q>.10)).astype(F)
         # neblina de lluvia iluminada por las hogueras y los relampagos
         Zn=np.minimum(Zc,26.); XN,YN,QN=F(s.C[0])+dx*Zn,F(s.C[1])+dy*Zn,F(s.C[2])+dz*Zn; n1=cv2.remap(s.nz3,((XN*3+t*14)%1024).astype(F),((YN*3+QN*9)%1024).astype(F),1,borderMode=3); fg=(1-np.exp(-np.maximum(D-3,0)*.018))*.80; fc=(V(.030,.040,.058)*(1+13*F(k)))[None,None]; c=np.zeros((H_,W_,3),F)+fc
         for x,y,z,q in s.E['fuego']:
             u=nz3(np.array([x,y,z+.6])-s.C); c+=(np.clip((dx*F(u[0])+dy*F(u[1])+dz*F(u[2]))/ln,0,1)**90)[...,None]*V(.20,.075,.02)*(1+.12*sin(t*13+x))
         low=np.clip((D-2.5)/9,0,1)*np.exp(-np.maximum(Q,0)/.55)*np.clip(n1*1.6-.45,0,1)*.38*(1-bg); fg=np.maximum(fg,1-(1-fg)*(1-low)); out=out*(1-fg[...,None])+c*(.6+.8*n1[...,None])*fg[...,None]
         if k>.10: out=s.relampago(out,bg,t,k)
-        s.humos(out,t,np.zeros((4,4,3),F)+V(.05,.055,.07)*(1+6*k)); s.lluvia(out,t,k,Z*ln); sm_=cv2.resize(out,(270,480),interpolation=cv2.INTER_AREA); hi_=np.clip(sm_-.8,0,2.5); b=cv2.GaussianBlur(hi_,(0,0),2.5)*.25+cv2.GaussianBlur(hi_,(0,0),12)*.28; out+=cv2.resize(b,(W_,H_))
-        out=s.mblur(np.maximum(out,0).astype(F),t,'duelo',X,Y,Q,Zc,None); out*=F(sm(t,-.30,.22)); return s.fin3(out,i,1.05,1.25)
+        s.humos(out,t,np.zeros((4,4,3),F)+V(.05,.055,.07)*(1+6*k)); sm_=cv2.resize(out,(270,480),interpolation=cv2.INTER_AREA); hi_=np.clip(sm_-.8,0,2.5); b=cv2.GaussianBlur(hi_,(0,0),2.5)*.25+cv2.GaussianBlur(hi_,(0,0),12)*.28; out+=cv2.resize(b,(W_,H_))
+        out=s.mblur(np.maximum(out,0).astype(F),t,'duelo',X,Y,Q,Zc,None); out=np.ascontiguousarray(out); s.lluvia(out,t,k,Z*ln); out*=F(sm(t,-.30,.22)); return s.fin3(out,i,1.05,1.25)
     def lluvia(s,out,t,k,D):
         """gotas en capas con paralaje, y salpicaduras en el suelo, cascos y hombros"""
         lz=V(.40,.48,.62)*(.42+2.6*k)
-        for j,(d,n,L,w,al) in enumerate(((1.1,34,190,3,.30),(2.2,130,120,2,.34),(4.5,330,70,1,.34),(9,620,42,1,.26))):
+        for j,(d,n,L,w,al) in enumerate(((1.1,22,260,3,.13),(2.2,150,150,2,.22),(4.5,420,85,1,.30),(9,800,48,1,.24))):
             rg=np.random.RandomState(70+j); P=rg.uniform(0,1,(n,3)); A=np.zeros((H_,W_),np.uint8); v=9.2/d/s.tf*H_/2; hs=H_+L*2; az=np.arctan2(s.R[1,2],s.R[0,2]); sh=az*W_/(s.tf*.5625*2)*.9
             for x,y,q in P: X=((x*W_*1.3+sh)%(W_*1.3))-W_*.15; Y=((y*hs+t*v*(.9+.2*q))%hs)-L; X+=(Y-H_/2)*-.05; l=L*(.7+.6*q); cv2.line(A,(int(X*8),int(Y*8)),(int((X+l*.05)*8),int((Y-l)*8)),int(120+135*q),w,cv2.LINE_AA,3)
             A=cv2.GaussianBlur(A.astype(F)/255,(0,0),1.6 if j==0 else .7); m=(D>d).astype(F); out+=(A*m)[...,None]*lz*F(al*1.5)
@@ -82,11 +82,12 @@ class C3(Todo):
         for q in range(520):   # salpicaduras
             x,y,f=rg.uniform(-5,5),rg.uniform(-5,8),rg.uniform(0,1); u=(t*3.4+f)%1; c=int(t*3.4+f); x+=sin(c*12.9+q)*1.7; y+=cos(c*7.7+q*3)*1.7; X,Y,z=s.pj([x,y,.02]); 
             if z<.8 or not(3<X<W_-4 and 3<Y<H_-4) or s.Z[int(Y),int(X)]<z-.12: continue
-            r=(.015+.075*u)/z/s.tf*H_/2; e=(1-u)**1.5*.55; 
+            r=(.015+.075*u)/z/s.tf*H_/2; e=(1-u)**1.5*.30; 
             if r<1.2: continue
             cv2.ellipse(out,(int(X*8),int(Y*8)),(int(r*8),int(r*3.2)),0,0,360,tuple(float(v_) for v_ in out[int(Y),int(X)]*(1-e)+lz*e*.9),1,cv2.LINE_AA,3)
             if u<.4:
-                for g in (-1,0,1): h=(.09*u*2.5-.16*u*u*2.5)/z/s.tf*H_/2; cv2.circle(out,(int((X+g*r*.8)*8),int((Y-h*(1.2-.3*abs(g)))*8)),max(int(.006/z/s.tf*H_/2*8),6),tuple(float(v_) for v_ in lz*.8),-1,cv2.LINE_AA,3)
+                rq=np.random.RandomState(q*31+c)
+                for _ in range(rq.randint(2,6)): g,al=rq.uniform(-1,1),rq.uniform(.5,1.5); h=(.09*u*2.5-.16*u*u*2.5)*al/z/s.tf*H_/2; x_,y_=X+g*r*1.1,Y-h; cv2.line(out,(int(x_*8),int(y_*8)),(int((x_+g*r*.10)*8),int((y_-.012*al/z/s.tf*H_/2)*8)),tuple(float(v_) for v_ in out[int(np.clip(y_,0,H_-1)),int(np.clip(x_,0,W_-1))]*.5+lz*.45),1,cv2.LINE_AA,3)
 nz3=lambda v:v/np.linalg.norm(v)
 import textos3 as T3, america as AM
 def tierra(s,i,t):
