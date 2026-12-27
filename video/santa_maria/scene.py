@@ -181,6 +181,10 @@ def sea(take,S,P,cam_keys,res,quality):
         q=(((px-11.)*(px-11.))/70+((py+.5)*(py+.5))/42).sqrt()+(br-.5)*.7
         foam=foam+(1-q.ss(.30,1.15))*c*(fine.ss(.36,.60)*.75+la*.6)
         q2=reef_node(t,px,py);foam=foam+q2.ss(-.60,-.36)*(fine.ss(.40,.62)*.45+la*.45)*br.ss(.38,.6)
+    if take=='B':
+        for a_,b_,rr,z_ in ROCKS:
+            d=(((px-a_)*(px-a_)+(py-b_)*(py-b_)*1.5).sqrt()+(lace-.5)*.9+(br-.5)*.8)/rr
+            foam=foam+(1-d.ss(.75,2.0))*(fine.ss(.34,.58)*.8+la*.45)*(.85+(tm*1.7+a_).sin()*.25)
     foam=foam.clamp()
     dense=(foam-.0).ss(.12,.75)
     ramp=t.mix(pz.ss(-.4,.9),(.0022,.0085,.0125,1),(.006,.030,.036,1))
@@ -203,6 +207,7 @@ def _fcurves(idb):
 
 # ---------- arrecife ----------
 RP=[(15.5,-3.4,1.5,-.42),(18.5,1.5,1.9,-.55),(12.5,2.8,1.7,-.50),(20.5,-3.8,1.3,-.35),(10.5,-4.2,1.4,-.55),(16.8,-.6,1.2,-.62),(13.4,-1.0,1.4,-.8),(22.5,.5,1.6,-.8),(17.2,-6.2,1.4,-.7),(13,-7.2,1.6,-.6)]
+ROCKS=[(9.6,-6.6,.95,.34),(12.9,-4.6,1.15,.46),(15.6,-2.0,.85,.22),(14.4,3.4,1.0,.36),(17.9,-5.6,.8,.12)]
 def reef_node(t,px,py):
     h=None
     for x,y,r,z in RP:
@@ -218,6 +223,8 @@ def reef():
     for _ in range(620):
         a,b,rr=r.uniform(1,29),r.uniform(-14,12),r.uniform(.22,.75);d=((X-a)**2+(Y-b)**2)/rr**2;bumps=np.maximum(bumps,np.sqrt(np.clip(1-d,0,1))*rr*.75)
     H=np.minimum(H+bumps*.75+.05*nz(3.5)+.028*nz(1.6),-.22+.02*nz(3))
+    for a,b,rr,z in ROCKS:
+        d2=((X-a)**2+((Y-b)*1.25)**2)/rr**2*(1+.28*nz(9)+.10*nz(3.5));H=np.maximum(H,-2.6+(z+2.6)*np.exp(-np.clip(d2,0,9)**1.2*.32)+(.075*nz(3)+.035*nz(1.4))*np.exp(-d2*.4))
     b=ship.MB();me=bpy.data.meshes.new('Reef');V=np.stack([X,Y,H],-1).reshape(-1,3);i=(np.arange(nx-1)[:,None]*ny+np.arange(ny-1)[None]).ravel();Fc=np.stack([i,i+ny,i+ny+1,i+1],1)
     me.from_pydata(V.tolist(),[],Fc.tolist());me.polygons.foreach_set('use_smooth',np.ones(len(Fc),bool));o=link(bpy.data.objects.new('Reef',me),'ReefC')
     # corales ramificados
@@ -240,8 +247,8 @@ def reef():
     tm=N(t,tv.outputs[0]);w=t.noise(Pw,.8,2.,.5,0.,tm*.3,1)
     a=t.noise(Pw,1.5,2.,.5,1.2,tm*.45);ca=(1-((a-.5).abs()*16).clamp());ca=ca*ca
     dep=((-pz)*.62*-1.).exp()
-    gy=t.grey(co);dist=N(t,t.node('ShaderNodeCameraData').outputs['View Distance']);veil=(1-(pz*.42-dist*.028).exp()).clamp()
-    bc=t.mix(.62,co,t.vec(gy*.62,gy*.95,gy*1.0));pr=mats.princ(t,None,Base_Color=bc,Roughness=.7,Normal=nm,Emission_Color=t.vec(gy*.20,gy*.62,gy*.74),Emission_Strength=dep*(.10+ca*.62))
+    gy=t.grey(co);dist=N(t,t.node('ShaderNodeCameraData').outputs['View Distance']);veil=(1-(pz.min(0.)*.32-dist*.018).exp()).clamp()
+    bc=t.mix(.62,co,t.vec(gy*.62,gy*.95,gy*1.0));pr=mats.princ(t,None,Base_Color=bc,Roughness=.7,Normal=nm,Emission_Color=t.vec(gy*.20,gy*.62,gy*.74),Emission_Strength=dep*(.24+ca*1.05)*(1-pz.ss(-.25,.0)))
     ve=t.node('ShaderNodeEmission',Color=(.0045,.019,.027,1),Strength=1.);mx=t.node('ShaderNodeMixShader',i0=veil,i1=pr.outputs[0],i2=ve.outputs[0]);t.t.links.new(mx.outputs[0],out.inputs[0])
     o.data.materials.append(m);m2=m.copy();m2.name='coral';co_=c.obj('Coral',bpy.data.collections['ReefC'])
     g,t,i,ou=gn('Refr');tm=t.w(t.node('GeometryNodeInputSceneTime').outputs['Seconds']);pp=t.node('GeometryNodeInputPosition').outputs[0];x_,y_,z_=t.xyz(pp)

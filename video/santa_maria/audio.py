@@ -19,13 +19,14 @@ def env(*p): a,b=zip(*p);return 10**(np.interp(t,a,b)/20)[:,None]
 def bed(i,start,db,e,lo=None,hi=None,rate=1.):
     x=load(i,rate)[int(start*SR):int(start*SR)+Nn];x=np.resize(x,(Nn,2)) if len(x)<Nn else x;M[:]+=rmsn(filt(x,lo,hi),-20)*10**(db/20)*env(*e)
 def onset(x): a=np.abs(x).max(1);return int(np.argmax(a>.12*a.max()))
-def hit(i,at,db,src=None,dur=None,lo=None,hi=None,rate=1.,pan=0.,align=True,fo=.08,B=None):
+def hit(i,at,db,src=None,dur=None,lo=None,hi=None,rate=1.,pan=0.,align=True,fo=.08,B=None,dec=None):
     x=load(i,rate).copy()
     if src is not None:x=x[int(src*SR):]
     if dur:x=x[:int(dur*SR)].copy();k=min(int(fo*SR),len(x));x[-k:]*=np.linspace(1,0,k)[:,None]
     x=pkn(filt(x,lo,hi))
     if align:x=x[max(0,onset(x)-int(.0015*SR)):]
     else:x[:480]*=np.linspace(0,1,480)[:,None]
+    if dec:x=pkn(x*np.exp(-np.arange(len(x))/SR/dec)[:,None])
     x=x*10**(db/20)*[min(1,1-pan),min(1,1+pan)];s=int(at*SR);n=min(len(x),Nn-s);(FX if B is None else B)[s:s+n]+=x[:n]
 S=[(10.45,0),(10.58,-30),(10.985,-34),(11.0,0)]   # casi silencio de medio segundo
 def E(*a):  # envolvente de ambiente con el hueco antes del golpe
@@ -44,16 +45,16 @@ for at,src,db,p in((4.5,1.2,-19,.3),(6.1,4.2,-19,-.3),(8.75,10.,-22,.2),(9.75,14
 hit(512389,IM,-1.5);hit(856174,IM,-7,.33,3.2,fo=1.2)
 k=np.arange(int(2.2*SR))/SR;th=np.sin(2*np.pi*(34*k+26*.09*(1-np.exp(-k/.09))))*np.exp(-k/.42);FX[int(IM*SR):int(IM*SR)+len(k)]+=.72*th[:,None]
 nz=filt(rs.randn(len(k)),70,900)*np.exp(-k/.10);FX[int(IM*SR):int(IM*SR)+len(k)]+=.55*pkn(nz)[:,None]
-hit(853277,IM,-3,rate=.8);hit(109359,IM,-4,.7,1.2,80,rate=.85,pan=-.2);hit(518791,IM+.015,-7,10.,2.,80,pan=.25);hit(669457,IM+.05,-9,2.0,pan=-.3)
-hit(442773,IM+.07,-5,lo=90,rate=.85);hit(320330,IM+.16,-9,2.6,2.6,90,rate=.8,pan=.2,fo=.8)
+hit(853277,IM,-3,rate=.8);hit(109359,IM,-4,.7,1.2,80,rate=.85,pan=-.2);hit(518791,IM+.015,-7,10.,1.1,80,pan=.25,fo=.3);hit(669457,IM+.05,-9,2.0,pan=-.3)
+hit(442773,IM+.07,-5,lo=90,rate=.85);hit(320330,IM+.16,-10,2.6,2.6,90,rate=.8,pan=.2,fo=.8,dec=.6)
 # arrastre sobre el arrecife, sincronizado con los tirones
 st=[.25,.70,1.20,1.75,2.30,2.95,3.85];am=[1,.9,.8,.62,.5,.36,.28]
 gr=filt(rs.randn(Nn,2),60,520);cr=np.abs(filt(rs.randn(Nn),None,22))[:,None];gr=pkn(gr*(cr/cr.max())**1.3);e=np.zeros(Nn)
 for a,b in zip(st,am): q=t-(IM+a);e+=b*np.where(q>0,(1-np.exp(-np.clip(q,0,None)/.02))*np.exp(-np.clip(q,0,None)/.30),0)
-FX+=gr*e[:,None]*.55
+FX+=gr*e[:,None]*.30
 for j,(a,b) in enumerate(zip(st,am)):
-    d=20*np.log10(b);hit(218163,IM+a,-9+d,[1.2,4.3,10.,14.2,16.4,6.,1.2][j],1.7,60,rate=.62,pan=(-1)**j*.25,align=False,fo=.6)
-    if j<5: hit([109359,853277,518791,109359,518791][j],IM+a,-11+d,[2.9,None,10.,.7,28.][j],1.3,120,rate=[.9,1.,.8,1.1,.9][j],pan=(-1)**j*.35);hit(320330,IM+a+.05,-15+d,[2.6,7.6,2.6,7.6,2.6][j],2.,120,pan=(-1)**j*.3,fo=.7)
+    d=20*np.log10(b)-5;hit(218163,IM+a,-9+d,[1.2,4.3,10.,14.2,16.4,6.,1.2][j],1.7,60,rate=.62,pan=(-1)**j*.25,align=False,fo=.6)
+    if j<5: hit([109359,853277,518791,109359,518791][j],IM+a,-11+d,[2.9,None,10.,.7,28.][j],1.3,120,rate=[.9,1.,.8,1.1,.9][j],pan=(-1)**j*.35);hit(320330,IM+a+.05,-15+d,[2.6,7.6,2.6,7.6,2.6][j],2.,120,pan=(-1)**j*.3,fo=.7,dec=.5)
 # el casco se inclina: quejidos largos
 for at,src,r,db in((14.6,10.,.55,-15),(16.2,14.2,.6,-16),(17.7,4.2,.52,-17)): hit(218163,at,db,src,3.,50,1800,rate=r,align=False,fo=1.2)
 # musica: cuerdas graves sintetizadas
@@ -70,8 +71,8 @@ for f,a0,a in((36.71,11.4,.9),(73.42,12.5,.8),(87.31,14.2,.42),(116.54,14.6,.34)
 ir=rs.randn(int(3*SR),2)*np.exp(-np.arange(int(3*SR))/SR/.75)[:,None];ir=filt(ir,150,4500);ir/=np.sqrt((ir**2).sum(0))
 def rev(x,w): return x+w*np.stack([fftconvolve(x[:,c],ir[:,c])[:Nn] for c in(0,1)],1)
 MU=rev(MU,.5);gap=env(*S);MU=MU*gap
-MU=rmsn(MU,-31.5);FX=rev(FX,.16);g2=np.where((t>10.5)&(t<11.),10**(-20/20),1)[:,None];FX*=g2
-X=M*.50+FX*.85+MU
+MU=rmsn(MU,-29.5);FX=rev(FX,.16);g2=np.where((t>10.5)&(t<11.),10**(-20/20),1)[:,None];FX*=g2
+X=M*.72+FX*.85+MU
 X=filt(X,24);X*=np.interp(t,[0,.12,19.45,20],[0,1,1,0])[:,None]
 def meas(p):
     r=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr.split('Summary')[-1];return float(re.search(r'I:\s+(-?[\d.]+)',r)[1]),float(re.search(r'Peak:\s+(-?[\d.]+)',r)[1])
