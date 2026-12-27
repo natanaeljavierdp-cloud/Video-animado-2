@@ -177,10 +177,10 @@ def sea(take,S,P,cam_keys,res,quality):
         pat=(fine.ss(.36,.60)*.65+la*.6)
         foam=foam+(ring*1.35*fine.ss(.28,.55)+(wake*.9+kel*.7)*v*pat*br.ss(.32,.55))
     if take=='B':
-        cv=t.node('ShaderNodeValue');f=np.arange(F[0],F[-1]+1);a=(f-IMPACT)/FPS;keyval(t.t,cv.outputs[0],np.where(a<0,0,np.minimum(a/.35,1)*(.30+.70*np.exp(-a*.33))),f);c=N(t,cv.outputs[0])
+        cv=t.node('ShaderNodeValue');f=np.arange(F[0],F[-1]+1);a=(f-IMPACT)/FPS;keyval(t.t,cv.outputs[0],np.where(a<0,0,np.minimum(a/.35,1)*(1.0+.6*np.exp(-a*.4)+.18*np.sin(a*1.9))),f);c=N(t,cv.outputs[0])
         q=(((px-11.)*(px-11.))/70+((py+.5)*(py+.5))/42).sqrt()+(br-.5)*.7
-        foam=foam+(1-q.ss(.35,1.15))*c*(fine.ss(.38,.62)*.75+la*.55)
-        q2=reef_node(t,px,py);foam=foam+q2.ss(-.42,-.12)*fine.ss(.44,.66)*la*.5
+        foam=foam+(1-q.ss(.30,1.15))*c*(fine.ss(.36,.60)*.75+la*.6)
+        q2=reef_node(t,px,py);foam=foam+q2.ss(-.60,-.36)*(fine.ss(.40,.62)*.45+la*.45)*br.ss(.38,.6)
     foam=foam.clamp()
     dense=(foam-.0).ss(.12,.75)
     ramp=t.mix(pz.ss(-.4,.9),(.0022,.0085,.0125,1),(.006,.030,.036,1))
@@ -193,7 +193,7 @@ def sea(take,S,P,cam_keys,res,quality):
         tr=t.node('ShaderNodeBsdfTransparent',Color=(.50,.80,.82,1));gl=t.node('ShaderNodeBsdfGlossy',Color=(1,1,1,1),Roughness=rough,Normal=nb)
         fr=N(t,t.node('ShaderNodeFresnel',IOR=1.333,Normal=nb).outputs[0]);ms=t.node('ShaderNodeMixShader',i0=fr,i1=tr.outputs[0],i2=gl.outputs[0])
         q=(((px-15.)*(px-15.))/150+((py+1.)*(py+1.))/150).sqrt();clear=(1-q.ss(.55,1.))*(1-dense)*(1-D.ss(24.,60.))
-        mx=t.node('ShaderNodeMixShader',i0=clear*.93,i1=last,i2=ms.outputs[0]);last=mx.outputs[0]
+        mx=t.node('ShaderNodeMixShader',i0=clear*.86,i1=last,i2=ms.outputs[0]);last=mx.outputs[0]
     t.t.links.new(last,out.inputs[0]);o.data.materials.append(m_);o.visible_shadow=False;m_.surface_render_method='DITHERED'
     return o
 def _fcurves(idb):
@@ -240,7 +240,9 @@ def reef():
     tm=N(t,tv.outputs[0]);w=t.noise(Pw,.8,2.,.5,0.,tm*.3,1)
     a=t.noise(Pw,1.5,2.,.5,1.2,tm*.45);ca=(1-((a-.5).abs()*16).clamp());ca=ca*ca
     dep=((-pz)*.62*-1.).exp()
-    pr=mats.princ(t,out,Base_Color=t.mul(co,(.75,1.,.95,1)),Roughness=.7,Normal=nm,Emission_Color=t.mul(co,(.10,.62,.75,1)),Emission_Strength=dep*(.13+ca*.55))
+    gy=t.grey(co);dist=N(t,t.node('ShaderNodeCameraData').outputs['View Distance']);veil=(1-(pz*.42-dist*.028).exp()).clamp()
+    bc=t.mix(.62,co,t.vec(gy*.62,gy*.95,gy*1.0));pr=mats.princ(t,None,Base_Color=bc,Roughness=.7,Normal=nm,Emission_Color=t.vec(gy*.20,gy*.62,gy*.74),Emission_Strength=dep*(.10+ca*.62))
+    ve=t.node('ShaderNodeEmission',Color=(.0045,.019,.027,1),Strength=1.);mx=t.node('ShaderNodeMixShader',i0=veil,i1=pr.outputs[0],i2=ve.outputs[0]);t.t.links.new(mx.outputs[0],out.inputs[0])
     o.data.materials.append(m);m2=m.copy();m2.name='coral';co_=c.obj('Coral',bpy.data.collections['ReefC'])
     g,t,i,ou=gn('Refr');tm=t.w(t.node('GeometryNodeInputSceneTime').outputs['Seconds']);pp=t.node('GeometryNodeInputPosition').outputs[0];x_,y_,z_=t.xyz(pp)
     of=t.vec((x_*1.7+y_*2.3+tm*1.9).sin()*(z_*-.028),(y_*1.9-x_*1.3+tm*1.6).sin()*(z_*-.028),z_*-.18)
@@ -274,13 +276,13 @@ def sky(take,F):
     def ad(a,b): return t.node('ShaderNodeAddShader',i0=a,i1=b).outputs[0]
     vis=(1-dens)
     clc=t.mix(n3.ss(.3,.7),(.011,.018,.032,1),(.030,.045,.072,1))
-    s=ad(em(base,vis*1.),em(clc,dens));s=ad(s,em(mc,disc*vis**1.5*9.));lit=1-k*.8
+    s=ad(em(base,vis*1.),em(clc,dens));s=ad(s,em(mc,disc*vis**1.5*2.1));lit=1-k*.8
     s=ad(s,em((.62,.76,1.,1),(g1+g2+g3)*(.25+vis*.75)*lit+thin*(dm**24.)*.42*lit+thin*(dm**160.)*.7*lit+big*(1-nb.ss(.28,.60))*(dm**12.)*.05));s=ad(s,em((.8,.9,1.,1),st*vis*1.1))
     nt.links.new(s,out.inputs[0]);w.sun_threshold=0
     # luces
     def sun(name,dr,e,col,ang,spec=1.,dim=.85):
         l=bpy.data.lights.new(name,'SUN');l.color=col;l.angle=math.radians(ang);l.specular_factor=spec;o=link(bpy.data.objects.new(name,l));o.rotation_euler=Vector(dr).to_track_quat('Z','Y').to_euler();key(l,'energy',e*(1-dim*cov),F);return l
-    sun('Moon',md,2.6,(.60,.76,1.),.7,.7);
+    sun('Moon',md,2.6,(.60,.76,1.),6.5,.7);
     side=(-.95,-.10,.62) if take=='A' else (-.55,-.62,.75)
     sun('Key',side,.62,(.52,.68,1.),14.,.25,.6);f=sun('Fill',(.55,-.8,.42),.20,(.42,.58,1.),40.,0.,.5);f.use_shadow=False
     return md
@@ -374,7 +376,7 @@ def camera(take,P,md):
         sxr=sx
     else:
         K=[(7.9,(23.5,-25.,8.2),(-6,3.5,14.8),28),(8.3,(23.8,-23.6,7.6),(-5.5,3,14.2),28),(9.2,(25.,-16.5,4.6),(0,-.5,7.0),27),(10.1,(25.2,-10.6,2.7),(6.4,-1.8,2.9),25),(11.0,(24.2,-8.8,2.15),(8.6,-1.6,2.2),24),
-           (12.0,(23.4,-13.2,2.4),(7.2,-.8,3.6),25),(13.4,(23.0,-19.5,3.2),(4.8,0,6.0),28),(15.0,(25.,-24.5,4.6),(2.4,.6,8.0),30),(16.6,(29.5,-29.5,7.4),(.6,1.6,8.6),33),(18.2,(33,-33.,10.2),(.4,2.6,8.5),39.5),(19.4,(34.4,-34.4,11.3),(.6,3.0,8.4),41),(20.2,(34.6,-34.6,11.5),(.6,3.0,8.4),41)]
+           (12.0,(23.4,-13.2,2.4),(7.2,-.8,3.6),25),(13.4,(23.0,-19.5,3.2),(4.8,0,6.0),28),(15.0,(25.,-24.5,4.6),(2.4,.6,8.0),30),(16.6,(29.5,-29.5,7.4),(.6,1.6,8.6),33),(18.2,(33,-33.,10.2),(.5,2.6,7.4),42),(19.4,(34.4,-34.4,11.3),(.8,3.0,6.9),45),(20.2,(34.6,-34.6,11.5),(.8,3.0,6.9),45)]
         sxr=0*sx
     tk=np.array([k[0] for k in K]);pos=PchipInterpolator(tk,np.array([k[1] for k in K]))(np.clip(t,tk[0],tk[-1]));tg=PchipInterpolator(tk,np.array([k[2] for k in K]))(np.clip(t,tk[0],tk[-1]));ln=PchipInterpolator(tk,np.array([k[3] for k in K],float))(np.clip(t,tk[0],tk[-1]))
     pos,tg=gaussian_filter1d(pos,7,axis=0,mode='nearest'),gaussian_filter1d(tg,6 if take=='A' else 5,axis=0,mode='nearest');pos[:,0]+=sxr;tg[:,0]+=sxr
