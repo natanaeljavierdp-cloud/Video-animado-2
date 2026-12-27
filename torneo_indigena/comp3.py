@@ -121,6 +121,8 @@ def total(s,i,rot=True):
     elif n=='cuadro': im=s.cuadro3(i,t)
     elif n=='final' and t>=G.T_LOGO+.55: im=np.zeros((H_,W_,3),F)
     else: im=s.frame(i,t,n)
+    if n=='fila' or n=='final' and t<G.T_LOGO+.55:   # menos velo rosa, mas contraste
+        im=np.clip(im*V(.97,1.,.985),0,1).astype(F); y=im.mean(2,keepdims=True); y2=y+.62*(y-.42)*y*(1-y)*4*.55-.02; im=np.clip(im*np.clip(y2,0,1)/np.maximum(y,1e-3),0,1).astype(F)
     k=0.
     if n in G.T0: k=max(float(sm(a+.26-t,0,.30))*1. if n=='taino' else float(sm(a+.17-t,0,.20)),float(sm(t,b-.12,b+.04)))
     if n=='fila': k=float(sm(a+.24-t,0,.28))
