@@ -129,7 +129,7 @@ class Fig(Person):
     PS=1.
 class Capa:
     """manta que cuelga de los hombros, con pliegues y viento"""
-    def __init__(s,per,mat,w=.42,L=1.05,z=1.44,sp=1.05,folds=7,amp=.028,nu=60,nv=30,knot=None,y=.10,uvs=(1,1),wind=1.,choca=False):
+    def __init__(s,per,mat,w=.42,L=1.05,z=1.44,sp=1.05,folds=7,amp=.028,nu=60,nv=30,knot=None,y=.10,uvs=(1,1),wind=1.,choca=True):
         s.__dict__.update(locals()); i=np.arange(nu*nv).reshape(nu,nv); f=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4); u,v=np.meshgrid(np.linspace(0,uvs[0],nu),np.linspace(uvs[1],0,nv),indexing='ij')
         s.obj=mkobj(per.name+'_capa',np.zeros((nu*nv,3)),f,np.stack([u,v],-1).reshape(-1,2),np.zeros(len(f),int),np.ones(len(f),bool),[mat])
     def separa(s,V,Y):

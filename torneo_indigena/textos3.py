@@ -30,7 +30,7 @@ def titulo3(im,t):
 def pueblo3(im,n,t):
     a,b=G.TH[n]-.02,G.FIN[n]; e=min(1,(b-t)*12)
     if t>=a: d=t-a; s=1+1.0*(1-min(d/.13,1))**2 if d<.13 else 1+.035*sin((d-.13)*30)*exp(-(d-.13)*11)+.006*d; pon(im,brillo(nombre(n),(d-.15)/.55),540,1555,s*.80,min(1,d*14)*e)
-    B=RO.BD[n]; m=len(B); w=212 if m<4 else 196; gap=w*1.13; x0=540-gap*(m-1)/2+(150 if n=='mapuche' else 0)
+    B=RO.BD[n]; m=len(B); w=184; gap={'taino':310,'maya':205}.get(n,230); x0=540+{'taino':35,'maya':75}.get(n,0)-gap*(m-1)/2+(150 if n=='mapuche' else 0)
     for i,(c,tx) in enumerate(B):
         d=t-RO.TB[c]+.03
         if d<0: continue
