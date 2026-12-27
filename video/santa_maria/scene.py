@@ -159,7 +159,7 @@ def sea(take,S,P,cam_keys,res,quality):
     mv=t.vec(px+tm*.35,py-tm*.25,pz);mv2=t.vec(px*1.0-tm*.5,py*1.0+tm*.3,pz)
     calm=1. if take=='A' else .62
     h=t.noise(mv,1.4,3.,.55,.2,tm*.35)*.55+t.noise(mv2,4.6,3.,.55,.2,tm*.7)*.16
-    fade=1-D.ss(25.,420.)*.82
+    fade=1-D.ss(8.,260.)*.86
     nb=t.bump(h,fade*.85*calm,.16)
     # espuma
     lace=t.noise(mv,1.1,5.,.65,1.6,tm*.12);la=1-((lace-.5).abs()*9).clamp();fine=t.noise(mv2,5.5,5.,.7,.8,tm*.25)
@@ -188,7 +188,7 @@ def sea(take,S,P,cam_keys,res,quality):
     foam=foam.clamp()
     dense=(foam-.0).ss(.12,.75)
     ramp=t.mix(pz.ss(-.4,.9),(.0022,.0085,.0125,1),(.006,.030,.036,1))
-    rough=.115+D.ss(15.,600.)*.20+dense*.6
+    rough=.175+D.ss(15.,600.)*.16+dense*.6
     col=t.mix(dense,ramp,(.62,.68,.70,1))
     fb=t.bump(fine,.6,.09,nb)
     pr=mats.princ(t,None,Base_Color=col,Roughness=rough,Normal=fb,IOR=1.333);
@@ -289,7 +289,7 @@ def sky(take,F):
     # luces
     def sun(name,dr,e,col,ang,spec=1.,dim=.85):
         l=bpy.data.lights.new(name,'SUN');l.color=col;l.angle=math.radians(ang);l.specular_factor=spec;o=link(bpy.data.objects.new(name,l));o.rotation_euler=Vector(dr).to_track_quat('Z','Y').to_euler();key(l,'energy',e*(1-dim*cov),F);return l
-    q=sun('MoonSpec',md,2.6,(.60,.76,1.),5.,.7);q.diffuse_factor=0.;q.use_shadow=False;q.volume_factor=0.
+    q=sun('MoonSpec',md,2.6,(.60,.76,1.),5.,.42);q.diffuse_factor=0.;q.use_shadow=False;q.volume_factor=0.
     sun('Moon',md,2.6,(.60,.76,1.),1.2,0.);
     side=(-.95,-.10,.62) if take=='A' else (-.55,-.62,.75)
     sun('Key',side,.62,(.52,.68,1.),14.,.25,.6);f=sun('Fill',(.55,-.8,.42),.20,(.42,.58,1.),40.,0.,.5);f.use_shadow=False
@@ -333,7 +333,7 @@ def ballistic(name,p0,v0,t0,life,size,kind,mat,g_=9.8,drag=.35):
     idx=t.w(t.node('GeometryNodeInputIndex').outputs[0])
     if kind=='drop':
         src=t.node('GeometryNodeMeshIcoSphere',Radius=1.,Subdivisions=1).outputs[0];al=t.node('FunctionNodeAlignRotationToVector',_props=dict(axis='Z'),Vector=t.vec(vx,vy,vz-u*g_));rot=al.outputs[0]
-        sp_=((vx*vx+vy*vy+(vz-u*g_)*(vz-u*g_)).sqrt()*.16).min(1.6);sc=t.vec(s,s,s*(1+sp_))
+        sp_=((vx*vx+vy*vy+(vz-u*g_)*(vz-u*g_)).sqrt()*.22).min(2.6);sc=t.vec(s,s,s*(1+sp_))
     elif kind=='chip':
         src=t.node('GeometryNodeMeshCube',Size=(1.,.17,.07)).outputs[0];rot=t.vec(idx*1.3+u*(at('size')*9+3),idx*2.1+u*5,idx*.7+u*3);sc=t.vec(s,s,s)
     else:
@@ -364,8 +364,8 @@ def fx(take,P):
         ti=IMPACT/FPS
         def bur(nm,n,t0,sp,up,sz,kind,mat,life,spread=1.,drag=.35):
             sg=r.choice([-1,1],n,p=[.62,.38]);u=r.beta(1.1,2.4,n)*5.5;x=xs(t0)+10.4-u;y=sg*(3.9*(1-np.clip((10.4-u+.3)/10.9,0,1)**3)+.1+r.uniform(0,.5,n))
-            a=r.uniform(.15,1.25,n);m_=r.gamma(2.6,.38,n);V=np.stack([r.normal(1.2,1.5,n)*spread+m_*.8,sg*sp*np.cos(a)*m_*spread,up*np.sin(a)*m_+.6],-1)
-            return ballistic(nm,np.stack([x,y,r.uniform(-.1,.35,n)],-1),V,t0,r.uniform(.55,1.,n)*life,sz*r.lognormal(0,.5,n),kind,mat,drag=drag)
+            a=r.uniform(.15,1.25,n);m_=np.minimum(r.gamma(2.6,.38,n),1.75);V=np.stack([r.normal(1.2,1.5,n)*spread+m_*.8,sg*sp*np.cos(a)*m_*spread,up*np.sin(a)*m_+.6],-1)
+            return ballistic(nm,np.stack([x,y,r.uniform(-.1,.35,n)],-1),V,t0,r.uniform(.55,1.,n)*life,np.minimum(sz*r.lognormal(0,.5,n),.030 if kind=='drop' else 9),kind,mat,drag=drag)
         bur('sp1',22000,ti+np.abs(r.normal(0,.13,22000)),5.0,9.6,.019,'drop','drop',2.3)
         bur('sp1s',700,ti+np.abs(r.normal(0,.14,700)),3.5,7.4,1.35,'sprite','spray',1.5,.8,1.4)
         t2=ti+.25+r.choice([.0,.45,.95,1.5,2.05,2.7,3.6],11000,p=[.24,.22,.18,.14,.10,.07,.05])+np.abs(r.normal(0,.11,11000));bur('sp2',11000,t2,2.7,5.0,.015,'drop','drop',1.8)
