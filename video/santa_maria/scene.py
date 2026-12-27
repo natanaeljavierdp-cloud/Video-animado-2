@@ -224,7 +224,7 @@ def reef():
         a,b,rr=r.uniform(1,29),r.uniform(-14,12),r.uniform(.22,.75);d=((X-a)**2+(Y-b)**2)/rr**2;bumps=np.maximum(bumps,np.sqrt(np.clip(1-d,0,1))*rr*.75)
     H=np.minimum(H+bumps*.75+.05*nz(3.5)+.028*nz(1.6),-.22+.02*nz(3))
     for a,b,rr,z in ROCKS:
-        d2=((X-a)**2+((Y-b)*1.25)**2)/rr**2*(1+.28*nz(9)+.10*nz(3.5));H=np.maximum(H,-2.6+(z+2.6)*np.exp(-np.clip(d2,0,9)**1.2*.32)+(.075*nz(3)+.035*nz(1.4))*np.exp(-d2*.4))
+        d2=((X-a)**2+((Y-b)*1.25)**2)/rr**2*np.clip(1+.28*nz(9)+.10*nz(3.5),.35,2.);H=np.maximum(H,-2.6+(z+2.6)*np.exp(-np.clip(d2,0,9)**1.2*.32)+(.075*nz(3)+.035*nz(1.4))*np.exp(-d2*.4))
     b=ship.MB();me=bpy.data.meshes.new('Reef');V=np.stack([X,Y,H],-1).reshape(-1,3);i=(np.arange(nx-1)[:,None]*ny+np.arange(ny-1)[None]).ravel();Fc=np.stack([i,i+ny,i+ny+1,i+1],1)
     me.from_pydata(V.tolist(),[],Fc.tolist());me.polygons.foreach_set('use_smooth',np.ones(len(Fc),bool));o=link(bpy.data.objects.new('Reef',me),'ReefC')
     # corales ramificados
@@ -289,7 +289,8 @@ def sky(take,F):
     # luces
     def sun(name,dr,e,col,ang,spec=1.,dim=.85):
         l=bpy.data.lights.new(name,'SUN');l.color=col;l.angle=math.radians(ang);l.specular_factor=spec;o=link(bpy.data.objects.new(name,l));o.rotation_euler=Vector(dr).to_track_quat('Z','Y').to_euler();key(l,'energy',e*(1-dim*cov),F);return l
-    sun('Moon',md,2.6,(.60,.76,1.),6.5,.7);
+    q=sun('MoonSpec',md,2.6,(.60,.76,1.),5.,.7);q.diffuse_factor=0.;q.use_shadow=False;q.volume_factor=0.
+    sun('Moon',md,2.6,(.60,.76,1.),1.2,0.);
     side=(-.95,-.10,.62) if take=='A' else (-.55,-.62,.75)
     sun('Key',side,.62,(.52,.68,1.),14.,.25,.6);f=sun('Fill',(.55,-.8,.42),.20,(.42,.58,1.),40.,0.,.5);f.use_shadow=False
     return md
