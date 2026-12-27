@@ -50,7 +50,7 @@ def ocean_mods(o,cfg,res,frames,sp=1.):
 def paths(take):
     c=CFG[take];F=np.arange(c['f0']-1,c['f1']+1);t=F/FPS;P={}
     if take=='A':
-        P['SM']=dict(x=-8+2.6*t,y=0*t,s=1.,kind='nao');P['PI']=dict(x=19+2.9*t,y=36+0*t,s=.80,kind='carabela');P['NI']=dict(x=-31+2.8*t,y=27+0*t,s=.74,kind='carabela')
+        P['SM']=dict(x=-8+2.6*t,y=0*t,s=1.,kind='nao');P['PI']=dict(x=19+2.9*t,y=36+0*t,s=.80,kind='carabela');P['NI']=dict(x=-62+2.7*t,y=30+0*t,s=.74,kind='carabela')
         for p in P.values(): p.update(speed=np.ones_like(t),kick=0*t,heel=np.radians(2.)+0*t,trim=0*t,lift=0*t,float=1+0*t,yaw=0*t)
     else:
         ti=t-IMPACT/FPS;v=np.where(ti<0,1.9,1.9*(.62*(1-sst(0,2.5,ti))*(1+.55*np.sin(ti*13)*np.exp(-ti*.6))))
@@ -183,8 +183,8 @@ def sea(take,S,P,cam_keys,res,quality):
         q2=reef_node(t,px,py);foam=foam+q2.ss(-.60,-.36)*(fine.ss(.40,.62)*.45+la*.45)*br.ss(.38,.6)
     if take=='B':
         for a_,b_,rr,z_ in ROCKS:
-            d=(((px-a_)*(px-a_)+(py-b_)*(py-b_)*1.5).sqrt()+(lace-.5)*.9+(br-.5)*.8)/rr
-            foam=foam+(1-d.ss(.75,2.0))*(fine.ss(.34,.58)*.8+la*.45)*(.85+(tm*1.7+a_).sin()*.25)
+            d=(((px-a_)*(px-a_)+(py-b_)*(py-b_)*1.5).sqrt()+(lace-.5)*2.6+(br-.5)*2.2)/rr
+            foam=foam+(1-d.ss(.55,1.9))*(fine.ss(.44,.64)*.55+la*.5)*(.62+(tm*1.7+a_).sin()*.22)
     foam=foam.clamp()
     dense=(foam-.0).ss(.12,.75)
     ramp=t.mix(pz.ss(-.4,.9),(.0022,.0085,.0125,1),(.006,.030,.036,1))
@@ -378,7 +378,7 @@ def fx(take,P):
 def camera(take,P,md):
     c=CFG[take];F=np.arange(c['f0']-1,c['f1']+1);t=F/FPS;sm=P['SM'];sx=np.interp(t,sm['F']/FPS,sm['x'])
     if take=='A':  # posiciones relativas a la Santa Maria
-        K=[(0,(58,-118,1.35),(26,0,-3.5),30),(1.2,(48,-90,1.25),(12,6,2.0),30),(2.6,(33,-62,1.5),(3,8,6.),30),(4.0,(19,-43,3.2),(1,6,8.),30),(5.3,(16,-34,8.5),(1,2,8.6),29),(6.5,(20,-24,12.5),(0,0,9.2),28),(7.15,(21.5,-21.5,12.4),(0,1,10.5),28)]
+        K=[(0,(58,-118,1.35),(13,0,-2.),30),(1.2,(48,-90,1.25),(3,6,2.6),30),(2.6,(33,-62,1.5),(-2,8,6.),30),(4.0,(19,-43,3.2),(1,6,8.),30),(5.3,(16,-34,8.5),(1,2,8.6),29),(6.5,(20,-24,12.5),(0,0,9.2),28),(7.15,(21.5,-21.5,12.4),(0,1,10.5),28)]
         ship_rel=1.
         K+=[(7.75,(22.4,-20.6,10.6),(-1.5,3.5,15.2),28),(8.1,(22.6,-20.2,10.2),(-2,4,16.),28)]
         sxr=sx
@@ -428,5 +428,5 @@ def settings(q,samples=None):
     s=bpy.context.scene;r=s.render;r.engine='BLENDER_EEVEE';r.resolution_x,r.resolution_y=1080,1920;e=s.eevee
     e.taa_render_samples=samples or 64;e.use_raytracing=True;e.ray_tracing_options.resolution_scale='1' if q else '2';e.use_volumetric_shadows=True;e.volumetric_tile_size='4' if q else '8';e.volumetric_samples=96 if q else 48;e.volumetric_start=.5;e.volumetric_end=420.;e.volumetric_sample_distribution=.85
     e.use_shadows=True;e.shadow_ray_count=1;e.shadow_step_count=6;e.use_overscan=True;e.overscan_size=4
-    r.use_motion_blur=True;r.motion_blur_shutter=.45;e.motion_blur_steps=1;e.clamp_surface_indirect=6.;e.clamp_surface_direct=14.
+    r.use_motion_blur=True;r.motion_blur_shutter=.28 if s.frame_start<192 else .42;e.motion_blur_steps=1;e.clamp_surface_indirect=6.;e.clamp_surface_direct=14.
     r.film_transparent=False;s.view_settings.view_transform='AgX';e.shadow_pool_size='1024'
