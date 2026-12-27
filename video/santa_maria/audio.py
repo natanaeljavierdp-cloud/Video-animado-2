@@ -42,7 +42,7 @@ bed(57280,2,-15,E((0,-14),(4.2,0),(7.4,0),(8,-20),(10.4,-22),(11.15,-8),(11.35,8
 # crujidos sueltos
 for at,src,db,p in((4.5,1.2,-19,.3),(6.1,4.2,-19,-.3),(8.75,10.,-22,.2),(9.75,14.2,-20,-.15)): hit(218163,at,db,src,2.0,150,pan=p,align=False,fo=.5)
 # CHOQUE: fotograma 264 = 11.000 s
-hit(512389,IM,-1.5);hit(856174,IM,-7,.33,3.2,fo=1.2)
+hit(512389,IM,-1.5);hit(856174,IM,-7,.33,3.2,fo=1.2,dec=.55)
 k=np.arange(int(2.2*SR))/SR;th=np.sin(2*np.pi*(34*k+26*.09*(1-np.exp(-k/.09))))*np.exp(-k/.42);FX[int(IM*SR):int(IM*SR)+len(k)]+=.72*th[:,None]
 nz=filt(rs.randn(len(k)),70,900)*np.exp(-k/.10);FX[int(IM*SR):int(IM*SR)+len(k)]+=.55*pkn(nz)[:,None]
 hit(853277,IM,-3,rate=.8);hit(109359,IM,-4,.7,1.2,80,rate=.85,pan=-.2);hit(518791,IM+.015,-7,10.,1.1,80,pan=.25,fo=.3);hit(669457,IM+.05,-9,2.0,pan=-.3)
