@@ -28,7 +28,7 @@ def gn(name):
 def addgn(o,g): m=o.modifiers.new(g.name,'NODES');m.node_group=g;return m
 
 CFG=dict(
- A=dict(f0=0,f1=192,oc1=dict(spatial_size=110,wave_scale=1.25,wind_velocity=9.,choppiness=1.1,wave_alignment=.35,wave_direction=.35,random_seed=3,wave_scale_min=.02),
+ A=dict(f0=0,f1=int(os.environ.get('A_FIN','192')),oc1=dict(spatial_size=110,wave_scale=1.25,wind_velocity=9.,choppiness=1.1,wave_alignment=.35,wave_direction=.35,random_seed=3,wave_scale_min=.02),
         oc2=dict(spatial_size=29,wave_scale=.22,wind_velocity=4.5,choppiness=1.,wave_alignment=.1,random_seed=9,wave_scale_min=.01),
         moon=(-.60,.80,.37)),
  B=dict(f0=192,f1=480,oc1=dict(spatial_size=90,wave_scale=.32,wind_velocity=6.5,choppiness=.9,wave_alignment=.2,wave_direction=.5,random_seed=5,wave_scale_min=.02),
@@ -258,7 +258,7 @@ def reef():
 # ---------- cielo, luna, costa ----------
 def sky(take,F):
     c=CFG[take];md=np.array(c['moon']);md/=np.linalg.norm(md);t_=F/FPS
-    cov=np.interp(t_,[0,6.5,7.55,8.0,8.12,9.1,20],[0,0,.75,1,1,0,0])
+    cov=np.interp(t_,[0,6.5,7.55,8.0,8.12,9.1,20],[0,0,.75,1,1,0,0]) if take=='B' else np.interp(t_,[0,6.5,7.55,8.0],[0,0,.75,1])
     w=bpy.data.worlds.new('Night');bpy.context.scene.world=w
     if w.node_tree is None:w.use_nodes=True
     nt=w.node_tree;nt.nodes.clear();t=T(nt);out=nt.nodes.new('ShaderNodeOutputWorld')
