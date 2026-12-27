@@ -94,7 +94,10 @@ class Arma:
     def __init__(s,name,mb,fn): s.obj=mb.obj(name); s.fn=fn
     def update(s,per,t):
         from mathutils import Matrix
-        s.obj.matrix_world=Matrix(s.fn(per,t).tolist())
+        M=np.array(s.fn(per,t),float); f=t*24
+        if per.name=='mapuche' and s.obj.name.startswith('lanza_ma') and 878<f<893:   # la punta trasera no cruza la falda: la lanza cae al suelo tras pasar la cadera
+            z=M[:3,2]; lo=min((per.X['hand_'+q]-M[:3,3])@z for q in 'lr'); M[:3,3]+=z*max(lo-.09,0)*float(sm(f,880,883)*(1-sm(f,888,892.6)))
+        s.obj.matrix_world=Matrix(M.tolist())
 def eje(p,z,x=None):
     """matriz con z del objeto hacia z y su cara x lo mas cercana a x"""
     z=nz(z); x=np.asarray(x if x is not None else (1,0,0),float); x=nz(x-z*(x@z)); m=np.eye(4); m[:3,0]=x; m[:3,1]=np.cross(z,x); m[:3,2]=z; m[:3,3]=p; return m
@@ -333,6 +336,19 @@ class Poncho:
             for k_ in np.linspace(0,1,5):
                 pt=e*(1-k_)+h*k_; g=np.exp(-((q[...,0]-pt[0])/.10)**2-((q[...,2]-pt[2])/.16)**2)*(xs*sg>0)*fr; push=np.maximum(q[...,1]-(pt[1]-.06),0); q[...,1]-=push*g
             pt=h; k2=sm(ax,.26,.44)*(xs*sg>0)*fr; zlim=pt[2]+.03; q[...,2]=np.where((k2>0)&(q[...,2]<zlim),q[...,2]*(1-k2*.85)+zlim*k2*.85,q[...,2])
+        # y por fuera del pecho y la espalda
+        co=np.empty(len(per.obj.data.vertices)*3,np.float32); per.obj.data.vertices.foreach_get('co',co); co=co.reshape(-1,3)
+        L_=(co-C)@Y; m_=(L_[:,2]<-.06)&(L_[:,2]>-.62)&(np.abs(L_[:,0])<.17); L_=L_[m_][::2].astype(np.float32)
+        ql=q.reshape(-1,3).astype(np.float32); fl=fr.ravel(); nb=(np.abs(ql[:,None,0]-L_[None,:,0])<.03)&(np.abs(ql[:,None,2]-L_[None,:,2])<.03); yb=np.abs(L_[None,:,1])<.24
+        fy=np.where(nb&yb,L_[None,:,1],9).min(1)-.016; by=np.where(nb&yb,L_[None,:,1],-9).max(1)+.016; pu=np.where(fl,np.maximum(ql[:,1]-fy,0),np.maximum(by-ql[:,1],0)).reshape(fr.shape); pu=np.minimum(pu,.16); m=pu.copy()
+        for _ in range(8): z_=np.pad(m,1,mode='edge'); m=np.maximum(pu,(z_[:-2,1:-1]+z_[2:,1:-1]+z_[1:-1,:-2]+z_[1:-1,2:]+2*m)/6)
+        q[...,1]+=np.where(fr,-m,m)
+        # la tela descansa sobre hombro y brazo: el brazo nunca la atraviesa
+        for e,j in ((el,jl),(er,jr)):
+            for fr_,sg in ((fr,-1),(~fr,1)):
+                ab=(e-j)[[0,2]]; c=q[...,[0,2]]-j[[0,2]]; k_=np.clip((c@ab)/(ab@ab+1e-6),0,1); d2=((c-k_[...,None]*ab)**2).sum(-1); r_=.100-.022*k_; ej=j[1]+k_*(e-j)[1]; ny=ej+sg*np.sqrt(np.maximum(r_*r_-d2,0)); pu=np.where((d2<r_*r_)&fr_,np.maximum((ny-q[...,1])*sg,0),0); m=pu.copy()
+                for _ in range(8): z_=np.pad(m,1,mode='edge'); m=np.maximum(pu,(z_[:-2,1:-1]+z_[2:,1:-1]+z_[1:-1,:-2]+z_[1:-1,2:]+2*m)/6)
+                q[...,1]+=sg*m*fr_
         w=q@Y.T+C; s.obj.data.vertices.foreach_set('co',w.astype(np.float32).ravel()); s.obj.data.update()
 def mapuche():
     N=1024; im=liso('#23201f'); y,x=np.mgrid[:N,:N]; u=x/N; v=y/N
@@ -381,7 +397,7 @@ def muisca():
         s.rigid(m,'head'); collares(s,[(.008,['oro','oro','#2f7a5c'],.045),(.009,['oro'],.08)],ex=.022); m=MB(); a=np.linspace(0,2*pi,40)[:-1]; P=np.c_[np.sin(a)*.085*(1+.0*np.cos(a)),np.cos(a)*.062]; P[:,0]*=np.where(P[:,1]<0,.8,1.1); m.prism(P,.005,'oro'); m.sph((.016,.016,.010),'oro',T(0,.012,.006),10); m.sph((.009,.009,.008),'oro',T(.040,.010,.006),8); m.sph((.009,.009,.008),'oro',T(-.040,.010,.006),8); m.tube(np.c_[P*.90,np.full(len(P),.006)],.0028,'oro',6,closed=True)
         for i in range(-3,4): m.sph((.007,.012,.003),'oro',T(i*.018,-.066+.0015*i*i,0),7)
         colgante(s,m,1.275,.034); brazaletes(s,'oro',(('lowerarm','hand',.80),),.05,'mu_b'); s.sandalias('#c8b07a','#a8905a'); 
-    p=mk('muisca','#925f3e','middleage_asian_male',p_muisca,acc=acc,top=('mu_capa',.018,.85,-.0,-.02),skirt=[dict(r=.250,length=.82,folds=8,amp=.014,mat='mu_m',waist=.10,uvs=(2,1),nt=132,nh=26,off=.016),dict(r=.215,length=.07,folds=2,amp=.0,mat='mu_b',waist=.125,uvs=(6,1),off=.026,nh=5)])
+    p=mk('muisca','#925f3e','middleage_asian_male',p_muisca,acc=acc,top=('mu_capa',.018,.85,-.0,-.02),skirt=[dict(r=.250,length=.82,folds=8,amp=.014,mat='mu_m',waist=.10,uvs=(2,1),nt=132,nh=26,off=.036),dict(r=.215,length=.07,folds=2,amp=.0,mat='mu_b',waist=.125,uvs=(6,1),off=.052,nh=5)])
     cp=Capa(p,'mu_capa',w=.40,L=1.02,z=1.435,uvs=(2,1))
     def es(im,x,y,r,a): im[:]=hexc('#7a5a34'); pinta(im,np.abs(((r*9)%1)-.5)<.12,'#5a3f22'); pinta(im,r>.88,'#8a2f1e'); g=np.abs(((a/(2*pi)*10)%1)-.5)*2; pinta(im,(r>.45)&(r<.75)&(np.abs(r-.6-.08*(g-.5))<.05),'#e4d8ba'); pinta(im,r<.2,'#c98f2a'); return im
     disco_tex('mu_esc',es); e=disco('mu_esc',.26,'marco',dome=.045)

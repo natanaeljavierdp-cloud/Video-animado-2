@@ -345,7 +345,7 @@ class Skirt:
         if p.get('grip') is not None:   # la tela nunca atraviesa los muslos ni las piernas
             for q in 'lr':
                 for A_,B_,r0,r1 in ((per.X['thigh_'+q],per.X['calf_'+q],.112,.088),(per.X['calf_'+q],per.X['foot_'+q],.085,.065)):
-                    ab=B_-A_; u_=np.clip(((v-A_)@ab)/(ab@ab),0,1)[...,None]; d=v-A_-ab*u_; n_=np.linalg.norm(d,axis=-1,keepdims=True)+1e-6; rr_=r0+(r1-r0)*u_; v=v+d/n_*np.maximum(rr_-n_,0)*(h>.06)[None,:,None]*(s.len>.2)
+                    ab=B_-A_; u_=np.clip(((v-A_)@ab)/(ab@ab),0,1)[...,None]; d=v-A_-ab*u_; n_=np.linalg.norm(d,axis=-1,keepdims=True)+1e-6; rr_=r0+(r1-r0)*u_; v=v+d/n_*np.maximum(rr_+(.034 if per.name=='mapuche' else 0)-n_,0)*(h>.06)[None,:,None]*(s.len>.2)
         if s.hold:
             for q,(ang,hh_) in s.hold.items():
                 if p.get('hold_'+q,1)<=0: continue
