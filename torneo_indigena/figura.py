@@ -129,12 +129,23 @@ class Fig(Person):
     PS=1.
 class Capa:
     """manta que cuelga de los hombros, con pliegues y viento"""
-    def __init__(s,per,mat,w=.42,L=1.05,z=1.44,sp=1.05,folds=7,amp=.028,nu=60,nv=30,knot=None,y=.10,uvs=(1,1),wind=1.):
+    def __init__(s,per,mat,w=.42,L=1.05,z=1.44,sp=1.05,folds=7,amp=.028,nu=60,nv=30,knot=None,y=.10,uvs=(1,1),wind=1.,choca=False):
         s.__dict__.update(locals()); i=np.arange(nu*nv).reshape(nu,nv); f=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4); u,v=np.meshgrid(np.linspace(0,uvs[0],nu),np.linspace(uvs[1],0,nv),indexing='ij')
         s.obj=mkobj(per.name+'_capa',np.zeros((nu*nv,3)),f,np.stack([u,v],-1).reshape(-1,2),np.zeros(len(f),int),np.ones(len(f),bool),[mat])
+    def separa(s,V,Y):
+        """la capa se apoya por fuera de la falda y de las piernas: nunca la atraviesan"""
+        per=s.per; Q=[]
+        for k in per.skirts: c=np.empty(len(k.obj.data.vertices)*3,np.float32); k.obj.data.vertices.foreach_get('co',c); Q.append(c.reshape(-1,3))
+        for q in 'lr':
+            for A,B,r in (('thigh_','calf_',.12),('calf_','foot_',.10)):
+                w=np.linspace(0,1,16)[:,None]; e=per.X[A+q]*(1-w)+per.X[B+q]*w; Q+=[e+np.array([dx,0,0])@Y.T+np.array([0,(r*r-dx*dx)**.5,0])@Y.T for dx in (-.7*r,0,.7*r)]
+        Q=np.concatenate(Q)@Y; L=V@Y; pu=np.zeros(L.shape[:2],np.float32); q=Q.astype(np.float32); l=L.reshape(-1,3).astype(np.float32); m=(np.abs(l[:,None,0]-q[None,:,0])<.05)&(np.abs(l[:,None,2]-q[None,:,2])<.05); pu=np.maximum(np.where(m,q[None,:,1],-9).max(1)+.035-l[:,1],0).reshape(L.shape[:2])
+        e=pu.copy()
+        for _ in range(10): z=np.pad(e,1,mode='edge'); e=np.maximum(pu,(z[:-2,1:-1]+z[2:,1:-1]+z[1:-1,:-2]+z[1:-1,2:]+2*e)/6)
+        L[...,1]+=e; return L@Y.T
     def update(s,fn,t,p):
         per=s.per; u=np.linspace(-1,1,s.nu)[:,None]; h=np.linspace(0,1,s.nv)[None]; X=per.X['spine_03']; Rs=per.Rb['spine_03']; H=per.B.head['spine_03']
         p0=np.asarray(fn(t-.25)['pos'],float); v=(np.asarray(p['pos'],float)-p0)/.25; Y=R('z',p.get('yaw',0))[:3,:3]; back=float(np.clip(-(Y.T@v)[1],0,2))
         a=u*1.45; rx=.215+.0*h; x=rx*np.sin(a)*(1+.0*h)+s.w*.55*u*h**.8*.62; y=.02+.135*np.cos(a*.92)*(1-.0*h)+.10*h**.7+back*.22*h**1.4*(1+.1*np.sin(t*5+3*h))
         z=s.z-.075*np.abs(u)**2.2-h*s.L*(1-.04*np.abs(u)); fo=s.amp*np.sin(u*pi*s.folds+.8*np.sin(h*3)+.6*np.sin(t*1.7+u*2))*h**.8+s.wind*.045*np.sin(t*2.6-h*4.2+u*1.8)*h**1.3; y=y+fo; x=x+fo*.3+s.wind*.03*np.sin(t*1.9-h*3)*h
-        q=np.stack([np.broadcast_to(x,fo.shape),np.broadcast_to(y,fo.shape),np.broadcast_to(z,fo.shape)],-1); top=(q-H)@Rs.T+X; low=(q-H)@Y.T+X; k=sm(h,.0,.45)[...,None]; V=top*(1-k)+low*k; V[...,2]=np.maximum(V[...,2],p['pos'][2]+.03); s.obj.data.vertices.foreach_set('co',V.astype(np.float32).ravel()); s.obj.data.update()
+        q=np.stack([np.broadcast_to(x,fo.shape),np.broadcast_to(y,fo.shape),np.broadcast_to(z,fo.shape)],-1); top=(q-H)@Rs.T+X; low=(q-H)@Y.T+X; k=sm(h,.0,.45)[...,None]; V=top*(1-k)+low*k; V[...,2]=np.maximum(V[...,2],p['pos'][2]+.03); V=s.separa(V,Y) if s.choca else V; s.obj.data.vertices.foreach_set('co',V.astype(np.float32).ravel()); s.obj.data.update()

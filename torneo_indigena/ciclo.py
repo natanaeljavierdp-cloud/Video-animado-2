@@ -241,7 +241,9 @@ def tierra_monta(s):
     Lk(prev.outputs[0],I['Emission Color']); I['Emission Strength'].default_value=1.
     def esf(n,H_,r0,la0,la1,lo0,lo1,ny,nx,mat):
         la=np.linspace(la0,la1,ny); lo=np.linspace(lo0,lo1,nx); LO,LA=np.meshgrid(lo,la); h=cv2.resize(H_,(nx,ny),interpolation=cv2.INTER_AREA) if H_ is not None else 0; r=r0+h*.62; a,b=np.radians(LA),np.radians(LO+77); V=np.stack([r*np.cos(a)*np.sin(b),-r*np.cos(a)*np.cos(b),r*np.sin(a)],-1).reshape(-1,3); ix=np.arange(nx*ny).reshape(ny,nx); f=np.stack([ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]],-1).reshape(-1,4); u,v=np.meshgrid(np.linspace(0,1,nx),np.linspace(1,0,ny)); defmat(mat,'#808080') if mat not in geo.MATS else 0; return mkobj(n,V,f,np.stack([u,v],-1).reshape(-1,2),np.zeros(len(f),int),np.ones(len(f),bool),[mat])
-    esf('tierra',H,100.,37,-58,-125,-30,1500,1500,'tierra')
+    s.tie=esf('tierra',H,100.,37,-58,-125,-30,1500,1500,'tierra')
+    # a ras de suelo el relieve es suave y ancho; desde lejos se exagera para que se lea
+    h1=cv2.resize(H,(1500,1500),interpolation=cv2.INTER_AREA); h2=cv2.GaussianBlur(h1,(0,0),2.2)*.20+h1*.05; me=s.tie.data; V=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); V=V/np.linalg.norm(V,axis=1,keepdims=True)*(100+h2.reshape(-1,1)); s.tie.shape_key_add(name='b'); kb=s.tie.shape_key_add(name='bajo'); kb.data.foreach_set('co',V.astype(np.float32).ravel())
     e=cv2.imread(TD+'earth-blue-marble.jpg').astype(np.float32)/255; cv2.imwrite(TD+'glob.png',(np.clip((e**2.2)*np.array([1.3,1.2,1.2],np.float32),0,1)**(1/2.2)*255).astype(np.uint8)); m,nt,N,Lk,b=nodo('globo'); Lk(_img(nt,TD+'glob.png').outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.6; esf('globo',None,99.85,90,-90,-180,180,180,360,'globo')
     # nubes
     m,nt,N,Lk,b=nodo('nubes'); im=_img(nt,TD+'clouds.png'); im.image.alpha_mode='CHANNEL_PACKED'; b.inputs['Base Color'].default_value=(.95,.95,.97,1); b.inputs['Roughness'].default_value=1; b.inputs['Specular IOR Level'].default_value=0; t=N.new('ShaderNodeTexCoord'); w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=.55; w.inputs['Detail'].default_value=10; w.inputs['Roughness'].default_value=.62; Lk(t.outputs['Object'],w.inputs[0]); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.34; r.inputs[2].default_value=.62; Lk(w.outputs[0],r.inputs[0]); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; Lk(im.outputs[1],mu.inputs[0]); Lk(r.outputs[0],mu.inputs[1]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.06; mr.inputs[2].default_value=.62; mr.inputs[4].default_value=.93; Lk(mu.outputs[0],mr.inputs[0]); Lk(mr.outputs[0],b.inputs['Alpha']); bu=N.new('ShaderNodeBump'); bu.inputs['Distance'].default_value=.7; Lk(mu.outputs[0],bu.inputs['Height']); Lk(bu.outputs[0],b.inputs['Normal'])
@@ -252,6 +254,7 @@ def sol_tierra(t):
     k=float(sm(t,7.8,12.6)); sl=radians(-77+82-44*k); f=radians(10+6*k); return np.array([cos(f)*sin(sl+radians(77)),-cos(f)*cos(sl+radians(77)),sin(f)])
 def tierra_pon(s,t):
     import america as A
+    s.tie.data.shape_keys.key_blocks['bajo'].value=max(1-float(sm(t,8.9,11.1)),float(sm(t,16.5,17.6)))
     M,fv=A.camara(t); o=bpy.context.scene.camera; o.matrix_world=Matrix(M.tolist()); o.data.lens=18/np.tan(np.radians(fv)/2); o.data.clip_end=4000; o.data.clip_start=.05; d=sol_tierra(t); k=float(sm(t,7.8,11.)); s.solt.matrix_world=Matrix(look((0,0,0),d).tolist()); s.solt.data.color=(1.,.62+.32*k,.36+.52*k); s.nub.matrix_world=Matrix(R('z',(t-12)*.28-1.5).tolist())
     for i,(n,(t0,pts,co)) in enumerate(A.ZON.items()): e=t-t0; s.zn[n].inputs['Scale'].default_value=0 if e<0 else (min(1,e*7)*(1.0+2.6*exp(-e*3.4)+.12*sin(t*3+i)))*(1-.5*float(sm(t,16.4,17.3)))
     return M,fv

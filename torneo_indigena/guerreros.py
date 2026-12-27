@@ -410,7 +410,7 @@ def vikingo():
     disco_tex('vk_esc',es); e=disco('vk_esc',.42,'cuero',dome=.02); e.lathe([(0,.080),(.045,.065),(.072,.022),(.090,.018)],'hierro',32)
     for i in range(12): a=i*pi/6; e.sph(.007,'hierro2',T(.385*cos(a),.385*sin(a),.016),6)
     w=MB(); w.tube(np.c_[.012*np.sin(np.linspace(0,3,12)),np.zeros(12),np.linspace(0,.92,12)],.0155,'maco',10); P=[(-.022,-.032),(.05,-.040),(.11,-.085),(.150,-.115),(.172,-.02),(.160,.085),(.10,.045),(.04,.030),(-.022,.028)]; w.prism(P,.020,'hierro',T(.0,.010,.86)@R('x',90)); E_=np.array([(.146,-.112),(.176,-.02),(.157,.083)]); w.prism(np.r_[E_,(E_-[.022,0])[::-1]],.010,'acero',T(.0,.005,.86)@R('x',90)); w.tube(np.c_[[0,0],[0,0],[.02,.20]],.018,'cuero',10)
-    return p,[Arma('hacha',w,enmano('r',(.16,.30,.93),.22,(-.3,-1,0))),Arma('esc_vk',e,escudo((.5,-1,.05)))],_b(HOMBRO_R,ESC_L),Capa(p,'vk_cp',w=.42,L=1.05,uvs=(3,3))
+    return p,[Arma('hacha',w,enmano('r',(.16,.30,.93),.22,(-.3,-1,0))),Arma('esc_vk',e,escudo((.5,-1,.05)))],_b(HOMBRO_R,ESC_L),Capa(p,'vk_cp',w=.42,L=1.05,uvs=(3,3),choca=True)
 BARBA=True
 def samurai():
     im=liso('#3a1412'); y,x=np.mgrid[:1024,:1024]; im[(y%64)<8]=hexc('#c8a04a'); im[((x%32)<5)&((y%64)>=8)]=hexc('#7a2a20'); im*=(.55+.6*((y%64)/64))[...,None]; tela('sa_lam',im,k=.3); filas('sa_h',[(1,'#1f2430')]); filas('sa_p',[(1,'#2a2a30')])

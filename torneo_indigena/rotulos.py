@@ -122,5 +122,5 @@ def pueblo(im,n,t):
     if d>0: pon(im,chapa(1),540,1700+(1-min(d/.25,1))**2*60,aparece(d,.22)*.92,min(1,d*7)*e)
 def subtitulos(im,t,Y=1440):
     for k,(ws,a,b,h) in enumerate(SUB):
-        if a-.02<=t<b and not h:
+        if a-.02<=t<b-.021 and not h:
             n=sum(1 for w in ws if t>=w[2]-.02); d=t-ws[max(n-1,0)][2]+.02; s=.90+.10*G.back(d/.12) if d<.12 else 1.; pon(im,subt(k,max(n,1)),540,Y,s,min(1,(.45 if n>1 else .2)+(t-a+.02)*10)*min(1,(b-t)*14+.2))
