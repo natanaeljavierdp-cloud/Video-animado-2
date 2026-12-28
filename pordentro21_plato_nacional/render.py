@@ -7,11 +7,29 @@ print('BUILD',round(time.time()-t0,1),flush=True)
 if '-' in fr: q=fr.split(':'); x,y=q[0].split('-'); F=range(int(x),int(y)+1,int(q[1]) if len(q)>1 else 1)
 else: F=[float(x) for x in fr.split(',')]
 if os.environ.get('PART'): i,n=map(int,os.environ['PART'].split('/')); F=list(F)[i::n]
-F=list(F)
+F=list(F); s.render.image_settings.compression=0 if os.environ.get('MB') else 15
 for f in F[:1]*2:   # calentamiento: el primer cuadro sale sin texturas ni sombreadores
     up(f/24.0) if w!='test' else up(f); s.render.filepath='/tmp/cal%d.png'%os.getpid(); bpy.ops.render.render(write_still=True)
+MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
+import numpy as np,zlib,struct,math
+from bpy_extras.object_utils import world_to_camera_view as w2c
+def write(p,a):   # a: alto,ancho,3 en 0..255 flotante, con tramado para que el cielo no haga bandas
+    a=np.clip(a+np.random.default_rng(1).random(a.shape[:2])[...,None]-.5,0,255).round().astype(np.uint8); h,w_=a.shape[:2]; raw=np.zeros((h,w_*3+1),np.uint8); raw[:,1:]=a.reshape(h,-1)
+    k=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)); open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+k(b'IHDR',struct.pack('>IIBBBBB',w_,h,8,2,0,0,0))+k(b'IDAT',zlib.compress(raw.tobytes(),2))+k(b'IEND',b''))
+def shot(q):
+    s.render.filepath=q; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(q); w_,h=im.size; b=np.empty(w_*h*im.channels,np.float32); im.pixels.foreach_get(b); c=im.channels; bpy.data.images.remove(im); return b.reshape(h,w_,c)[::-1,:,:3]
+def speed(t):   # pixeles que se mueve la imagen durante medio cuadro
+    from mathutils import Vector
+    c=s.camera; up(t); bpy.context.view_layer.update(); d=c.data.dof.focus_distance or 8; P=[c.matrix_world@Vector((x*d*.2,y*d*.35,-d)) for x,y in((0,0),(-1,-1),(1,1))]; pj=lambda: [w2c(s,c,p) for p in P]
+    A=pj(); up(t+.5/24); bpy.context.view_layer.update(); return max(math.hypot((a.x-b.x)*1080,(a.y-b.y)*1920) for a,b in zip(A,pj()))
 for f in F:
     p=f'{outd}/{int(f):05d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue
-    t0=time.time(); up(f if w=='test' else f/24.0); s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p); print('F',int(f),round(time.time()-t0,2),flush=True)
+    t0=time.time(); t=f/24.0; n=1
+    if MB:
+        v=speed(t); n=int(min(12,max(4,math.ceil(v/7)))); s.eevee.taa_render_samples=max(32,math.ceil(smp/n)); acc=0
+        for k in range(n): up(t+(k+.5)/n*.5/24); acc=acc+shot('/dev/shm/s%d.png'%os.getpid())**2.2
+        write(p+'.tmp.png',(acc/n)**(1/2.2)*255)
+    else: up(f if w=='test' else t); s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True)
+    os.replace(p+'.tmp.png',p); print('F',int(f),n,round(time.time()-t0,2),flush=True)
 print('GPU',gpu.platform.vendor_get(),gpu.platform.renderer_get(),flush=True)
