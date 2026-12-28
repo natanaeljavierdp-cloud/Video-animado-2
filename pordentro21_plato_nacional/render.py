@@ -10,7 +10,9 @@ if os.environ.get('PART'): i,n=map(int,os.environ['PART'].split('/')); F=list(F)
 F=list(F); s.render.image_settings.compression=0 if os.environ.get('MB') else 15
 bpy.context.preferences.system.texture_time_out=0   # que la GPU no descargue texturas entre cuadros
 for i in bpy.data.images:
-    if i.source=='FILE' and i.users: i.pixels[0]   # obliga a leer el archivo ahora, no a mitad del render
+    if i.source=='FILE' and i.users:   # obliga a leer el archivo ahora, no a mitad del render
+        if len(i.pixels): i.pixels[0]
+        else: print('BUILD falta',i.name,i.filepath,i.users)
 s.eevee.taa_render_samples=4   # calentamiento: recorre el tramo para compilar sombreadores y cargar todas las texturas
 if w!='test':
     for x in np.linspace(F[0],F[-1],9):
