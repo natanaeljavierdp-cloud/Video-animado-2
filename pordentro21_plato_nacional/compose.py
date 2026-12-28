@@ -5,7 +5,7 @@ import plan,subs
 seg,W,out=sys.argv[1:4]; only=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; FONT=sys.argv[5] if len(sys.argv)>5 else W+'/../assets/Montserrat.ttf'
 def font(s):
     f=ImageFont.truetype(FONT,s); f.set_variation_by_axes([900]); return f
-FS={s:font(s) for s in range(24,132)}; Y0=300
+FS={s:font(s) for s in range(24,132)}; Y0=262
 G=subs.groups(json.load(open(W+'/words_raw.json'))); L=json.load(open(W+'/labels.json'))
 _c={}
 def word(t,key,size):
