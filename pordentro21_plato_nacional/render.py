@@ -7,6 +7,9 @@ print('BUILD',round(time.time()-t0,1),flush=True)
 if '-' in fr: q=fr.split(':'); x,y=q[0].split('-'); F=range(int(x),int(y)+1,int(q[1]) if len(q)>1 else 1)
 else: F=[float(x) for x in fr.split(',')]
 if os.environ.get('PART'): i,n=map(int,os.environ['PART'].split('/')); F=list(F)[i::n]
+F=list(F)
+for f in F[:1]*2:   # calentamiento: el primer cuadro sale sin texturas ni sombreadores
+    up(f/24.0) if w!='test' else up(f); s.render.filepath='/tmp/cal%d.png'%os.getpid(); bpy.ops.render.render(write_still=True)
 for f in F:
     p=f'{outd}/{int(f):05d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue

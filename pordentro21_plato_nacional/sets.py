@@ -203,14 +203,14 @@ def habana():
     # cazuela
     C=(-.0,0); lathe('cazuela',[(0,.10),(1.75,.10),(2.0,.28),(2.12,.78),(2.2,.80),(2.2,.72),(2.1,.22),(1.8,0),(0,0)],D['iron'],110); x=np.linspace(2.1,4.4,12); tubes('mango',[np.stack([x*.94,-x*.34,.72+.12*(x-2.1)/2],1)],np.interp(x,[2.1,2.4,4.2,4.4],[.18,.13,.2,.15])[None],D['iron'],12,flat=.5)
     pool('sofr',0,0,1.96,1.96,.36,D['sauce'],None,3,.0); fl=lambda x,y:.40+.16*np.clip(1-(x*x+y*y)/3.4,0,1)
-    x,y=disk(130,1.7); bed=shreds('base',fl,130,1.6,(0,0),D['beef'],None,L=.9,r=.017); 
+    x,y=disk(130,1.7); bed=shreds('base',fl,230,1.6,(0,0),D['fibra'],None,L=.9,r=.011); 
     # bloque de res que se deshilacha
-    n=760; q=np.random.default_rng(4); K=9; s=np.linspace(-.5,.5,K); sides=5; a=2*np.pi*np.arange(sides)/sides; bases=[]; r=.027
+    G_=6; n=420*G_; q=np.random.default_rng(4); K=15; gr=lambda f:np.repeat(f(n//G_),G_); s=np.linspace(-.5,.5,K); sides=5; a=2*np.pi*np.arange(sides)/sides; bases=[]; r=.0135
     for i in range(n):
         Ln=2.5*q.uniform(.86,1.05); wv=.022*np.sin(s*9+q.random()*6)+.012*np.sin(s*23+q.random()*6); bow=0; X=s*Ln; Y=wv; Zz=.5*wv; tp=np.where(np.abs(s)>.45,.5,1)*r*q.uniform(.7,1.2); bases.append(np.stack([np.repeat(X,sides),(Y[:,None]+np.cos(a)*tp[:,None]).ravel(),(Zz[:,None]+np.sin(a)*tp[:,None]).ravel()],1))
-    F=np.array([[k*sides+j,k*sides+(j+1)%sides,(k+1)*sides+(j+1)%sides,(k+1)*sides+j] for k in range(K-1) for j in range(sides)]); th=q.random(n)*6.283; rr=np.sqrt(q.random(n)); P0=np.stack([q.normal(0,.06,n),rr*np.cos(th)*.62,rr*np.sin(th)*.40],1); P0[:,2]+=3.15; ex,ey=disk(n,1.32); P1=np.stack([ex,ey,fl(ex,ey)+.05+q.random(n)*.16],1); yaw=q.random(n)*6.28; R=np.zeros((n,3,3)); R[:,0,0]=np.cos(yaw);R[:,0,1]=-np.sin(yaw);R[:,1,0]=np.sin(yaw);R[:,1,1]=np.cos(yaw);R[:,2,2]=1
-    order=np.argsort(np.argsort(P0[:,2]+.25*q.random(n)-.3*np.abs(P0[:,1]))); t0=20.95+order/n*3.0
-    fib=Movers('fibras',(np.array(bases),F),P0,P1,R,1.0,t0,.62,D['beefraw'],None,spin=0); curl=q.choice([-1,1],n)*q.uniform(1.2,4.6,n); BB=np.array(bases); Ls=s.repeat(sides)
+    F=np.array([[k*sides+j,k*sides+(j+1)%sides,(k+1)*sides+(j+1)%sides,(k+1)*sides+j] for k in range(K-1) for j in range(sides)]); th=gr(q.random)*6.283; rr=np.sqrt(gr(q.random)); P0=np.stack([q.normal(0,.06,n),rr*np.cos(th)*.62,rr*np.sin(th)*.40],1); P0[:,1:]+=q.normal(0,.022,(n,2)); P0[:,2]+=3.15; ex,ey=disk(n//G_,1.32); ex=np.repeat(ex,G_)+q.normal(0,.035,n); ey=np.repeat(ey,G_)+q.normal(0,.035,n); P1=np.stack([ex,ey,fl(ex,ey)+.04+gr(q.random)*.15+q.random(n)*.03],1); yaw=np.clip(gr(q.random)*6.28+q.normal(0,.05,n),0,6.28); R=np.zeros((n,3,3)); R[:,0,0]=np.cos(yaw);R[:,0,1]=-np.sin(yaw);R[:,1,0]=np.sin(yaw);R[:,1,1]=np.cos(yaw);R[:,2,2]=1
+    order=np.argsort(np.argsort(P0[:,2]+.25*gr(q.random)+.02*q.random(n)-.3*np.abs(P0[:,1]))); t0=20.95+order/n*3.0
+    fib=Movers('fibras',(np.array(bases),F),P0,P1,R,1.0,t0,.62,D['fibra'],None,spin=0); curl=gr(lambda m:q.choice([-1,1],m)*q.uniform(.9,3.4,m))*q.uniform(.85,1.15,n); BB=np.array(bases); Ls=s.repeat(sides)
     def fext(v,p,k):
         # orientacion inicial = eje x del bloque; gira y se riza al caer
         c=curl[:,None]*k[:,None]+1e-4; L_=(1-.66*k)[:,None]*2.5; u=Ls[None]; X0=np.sin(c*u)/c*L_; Y0=(1-np.cos(c*u))/c*L_; bx=BB[...,1]*(1+.6*k[:,None]); x=X0-bx*np.sin(c*u); y=Y0+bx*np.cos(c*u); z=BB[...,2]-np.sin(np.pi*k)[:,None]*np.abs(X0)*.30+.045*np.sin(u*9+yaw[:,None])*k[:,None]-.5*k[:,None]*0

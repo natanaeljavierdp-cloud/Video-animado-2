@@ -196,17 +196,19 @@ def solid(name,h,cx,cy,rx,ry,mt,parent,shrink=.96,dz=-.02):
     def fn(u,v):
         a=v*2*np.pi; X=cx+rx*shrink*u*np.cos(a); Y=cy+ry*shrink*u*np.sin(a); return np.stack([X,Y,h(X,Y)+dz],-1)
     return grid(name,24,64,fn,mt,parent)
+platez=lambda x,y: np.interp(np.hypot(x,y),[0,.75,.86,.95,1.22,1.33],[.03,.03,.045,.10,.17,.195])
 def pool(name,cx,cy,rx,ry,z,mt,parent,seed=3,th=.035):
     def fn(u,v):
-        a=v*2*np.pi; w=1+.16*(vnoise(np.cos(a)*1.5+5,np.sin(a)*1.5+5,seed,3)-.5)*2; X=cx+rx*u*w*np.cos(a); Y=cy+ry*u*w*np.sin(a); return np.stack([X,Y,z+th*np.sqrt(np.clip(1-u**6,0,1))],-1)
+        a=v*2*np.pi; w=1+.16*(vnoise(np.cos(a)*1.5+5,np.sin(a)*1.5+5,seed,3)-.5)*2; X=cx+rx*u*w*np.cos(a); Y=cy+ry*u*w*np.sin(a); Z=z+th*np.sqrt(np.clip(1-u**6,0,1)); return np.stack([X,Y,np.maximum(Z,platez(X,Y)+.004+.02*np.sqrt(np.clip(1-u**6,0,1))) if name.startswith('salsa') else Z],-1)
     return grid(name,16,96,fn,mt,parent)
 def M():
     d={}
     d['rice']=mat('arroz',[(.80,.74,.60),(.90,.86,.75)],.38,sss=.35,sssr=(1,.8,.5),vary=.1,scale=3,coat=.15)
     d['ricey']=mat('arroz_ach',[(.62,.27,.035),(.78,.40,.07)],.33,sss=.25,sssr=(1,.5,.15),vary=.22,scale=3,coat=.35)
     d['ricep']=mat('arroz_peg',[(.40,.13,.018),(.70,.31,.045)],.35,vary=.4,scale=3,coat=.55)
-    d['beef']=mat('res',[(.13,.03,.012),(.30,.085,.03),(.40,.14,.055)],.36,vary=.45,scale=7,coat=.55,sss=.1,sssr=(1,.25,.1),bump=.25,bscale=60)
-    d['beefraw']=mat('res_c',[(.10,.024,.011),(.24,.070,.030),(.36,.135,.062)],.36,vary=.5,scale=6,stretch=(.6,6,6),coat=.4,bump=.5,bscale=22)
+    d['beef']=mat('res',[(.19,.052,.022),(.35,.125,.052),(.46,.20,.095)],.42,vary=.35,scale=7,coat=.3,sss=.12,sssr=(1,.3,.15),bump=.08,bscale=60)
+    d['beefraw']=mat('res_c',[(.20,.072,.036),(.33,.145,.078),(.45,.23,.135)],.45,vary=.25,scale=4,stretch=(1,3,3),coat=.25,sss=.12,sssr=(1,.35,.2),bump=.35,bscale=9)
+    d['fibra']=mat('res_f',[(.24,.085,.042),(.37,.16,.085),(.49,.25,.145)],.5,vary=.28,scale=3,coat=.12,sss=.15,sssr=(1,.35,.2))
     d['stew']=mat('guisada',[(.085,.022,.009),(.20,.062,.022),(.31,.11,.04)],.33,vary=.35,scale=5,stretch=(1,1,3),coat=.7,bump=.7,bscale=13)
     d['pork']=mat('cerdo',[(.085,.022,.008),(.30,.10,.03),(.50,.21,.075),(.66,.38,.19)],.36,vary=.3,scale=5,stretch=(1,1,2.2),coat=.5,bump=.9,bscale=11)
     d['sauce']=mat('salsa',[(.20,.022,.006),(.33,.05,.011)],.13,coat=1,scale=4,bump=.18,bscale=9)
@@ -283,9 +285,9 @@ class Dish:
 def ropa_vieja(D,loc=(0,0,0),parent=None,q=1.0):
     r=empty(loc,parent,'ropa_vieja'); plate(D,r); L=[]; add=lambda o,z,b=1:[L.append((x,z,b)) for x in(o if isinstance(o,list) else [o])]
     hr=mound(.12,.50,.80,.50,.42,2); add(solid('rb',hr,.12,.50,.80,.50,D['rice'],r),.55,0); x,y=disk(int(3000*q),1); add(cover('arroz',hr,.12+x*.82,.50+y*.52,RICE,.052,D['rice'],r),.55,1)
-    c=(-.08,-.32); hb=mound(*c,.82,.66,.46,4,.7,.25); hb2=lambda x,y:np.maximum(hb(x,y),.05)
+    c=(-.08,-.32); hb=mound(*c,.82,.66,.46,4,.7,.25); hb2=lambda x,y:np.maximum(hb(x,y),platez(x,y)+.02)
     add(pool('salsa',*c,.90,.70,.045,D['sauce'],r),.12,0); add(solid('cb',hb,*c,.78,.62,D['beef'],r,dz=-.05),1.35,0)
-    add(shreds('carne',hb2,int(420*q),.74,c,D['beef'],r),1.35,1)
+    add(shreds('carne',hb2,int(520*q),.70,c,D['beef'],r),1.35,1)
     x,y=disk(15,.62,c); add(strips('ajir',hb2,x,y,D['red'],r,lift=.10),2.05); x,y=disk(12,.62,c); add(strips('ajiv',hb2,x,y,D['green'],r,lift=.10),2.3); x,y=disk(12,.62,c); add(strips('ceb',hb2,x,y,D['onion'],r,w=.026,lift=.10,L=.5),2.55)
     add(slices('maduros',[(.80,-.18,.17),(.94,.08,.2),(.70,-.46,.15),(.92,-.38,.24)],.27,.17,.055,D['madu'],r,.3),.95)
     x,y=disk(26,.6,c); add(leaves('cil',hb2,x,y,.035,D['herb'],r,.13),2.75); return Dish(r,L)
@@ -436,6 +438,6 @@ def path(t,keys):
     return np.array(keys[-1][1],float),np.array(keys[-1][2],float)
 def setup(samples=32,scale=100,rt=True):
     s=bpy.context.scene; s.render.engine='BLENDER_EEVEE_NEXT'; s.render.resolution_x=1080; s.render.resolution_y=1920; s.render.resolution_percentage=scale; s.render.fps=24
-    e=s.eevee; e.taa_render_samples=samples; e.use_raytracing=rt; e.use_shadows=True; e.shadow_ray_count=1; e.shadow_step_count=6; e.light_threshold=.01
-    e.ray_tracing_method='SCREEN'; e.ray_tracing_options.resolution_scale='2'; e.fast_gi_method='GLOBAL_ILLUMINATION'; e.fast_gi_resolution='2'; e.shadow_pool_size=os.environ.get('SHP','1024'); e.shadow_resolution_scale=1
+    e=s.eevee; e.taa_render_samples=samples; e.use_raytracing=rt; e.use_shadows=True; e.shadow_ray_count=int(os.environ.get('SRC','1')); e.shadow_step_count=6; e.light_threshold=.01
+    e.ray_tracing_method='SCREEN'; e.ray_tracing_options.resolution_scale=os.environ.get('RTS','2'); e.fast_gi_method='GLOBAL_ILLUMINATION'; e.fast_gi_resolution=os.environ.get('RTS','2'); e.shadow_pool_size=os.environ.get('SHP','1024'); e.shadow_resolution_scale=1
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=0; s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.compression=15; s.render.film_transparent=False
