@@ -35,7 +35,7 @@ def overlay(fr,i):
     for l in L:
         p=l['p'].get(str(i))
         if not p or not l['a']<=t<=l['b']: continue
-        x,y=p
+        x,y=p; y+=280 if 'ISLAS' in l['t'] else 0
         if not 60<x<1020: continue
         big=l['a']>58; size=56 if big else 60; y=min(y,1440); ls=l['t'].split('|'); a=min(1,(t-l['a'])/.12,1 if big else (l['b']-t)/.12+.01)
         ws=max(font_w(z,size) for z in ls)

@@ -25,7 +25,7 @@ if w!='test':   # con todo cargado, recalcula la luz del cielo y mide que quede 
         q='/tmp/cal%d.png'%os.getpid(); s.render.filepath=q; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(q); b=np.empty(len(im.pixels),np.float32); im.pixels.foreach_get(b); bpy.data.images.remove(im); L_.append(round(float(b.mean()),4))
     print('LUZ',L_,'TEX',sum(1 for i in bpy.data.images if i.source=='FILE' and not i.has_data),flush=True)
 s.eevee.taa_render_samples=smp; print('CALIENTE',round(time.time()-t0,1),flush=True)
-NMIN={'habana':9,'campo':9,'cocina':6,'puchero':5,'mapa':5}; MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
+NMIN={'habana':7,'campo':7}; MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
 import numpy as np,zlib,struct,math
 from bpy_extras.object_utils import world_to_camera_view as w2c
 def write(p,a):   # a: alto,ancho,3 en 0..255 flotante, con tramado para que el cielo no haga bandas
@@ -54,7 +54,7 @@ for f in F:
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue
     t0=time.time(); t=f/24.0; n=1
     if MB:
-        v=speed(t); n=int(min(20,max(NMIN.get(w,6),math.ceil(v/2.5)))); s.eevee.taa_render_samples=max(16,math.ceil(smp/n)); acc=0
+        v=speed(t); n=int(min(20,max(NMIN.get(w,4),math.ceil(v/3)))); s.eevee.taa_render_samples=max(16,math.ceil(smp/n)); acc=0
         for k in range(n):
             up(t+(k+.5)/n*.5/24); dx,dy=(k*3)%5-2,(k*2)%5-2; c=s.camera.data; bx,by=c.shift_x,c.shift_y; c.shift_x=bx+dx/1920; c.shift_y=by+dy/1920
             im=seguro('/dev/shm/s%d.png'%os.getpid()); c.shift_x,c.shift_y=bx,by; h_,w_=im.shape[:2]; im=im[np.clip(np.arange(h_)+dy,0,h_-1)][:,np.clip(np.arange(w_)-dx,0,w_-1)]; acc=acc+im**2.2
