@@ -62,6 +62,9 @@ def leer_png(p):
     return np.frombuffer(zlib.decompress(z),np.uint8).reshape(h,w_*3+1)[:,1:].reshape(h,w_,3)
 def control():
     if not CTL: return True
+    if CTL.endswith('.json'):
+        import json
+        up(int(CTL[-10:-5])/24+SH/48); x=shot('/dev/shm/c%d.bmp'%os.getpid())[:1920:4,:1080:4].reshape(16,30,9,30,3).mean((1,3))/255; d=np.abs(x-np.array(json.load(open(CTL))).reshape(16,9,3)/1000); return d.mean()<.012 and (d.max(-1)>.12).sum()<3, round(float(d.mean()),4), int((d.max(-1)>.12).sum())
     up(int(CTL[-9:-4])/24+SH/48); x=blk(shot('/dev/shm/c%d.bmp'%os.getpid())); y=blk(leer_png(CTL)); d=np.abs(x-y); return d.mean()<.012 and (d.mean(-1)>.05).sum()<2, round(float(d.mean()),4), int((d.mean(-1)>.05).sum())
 def exige(n):
     global hechos
@@ -75,7 +78,7 @@ def exige(n):
     sys.stdout.flush(); os._exit(3)
 exige(8)
 for f in F:
-    if len(hechos)>=25: exige(1)
+    if len(hechos)>=12: exige(2)
     p=f'{outd}/{int(f):05d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue
     t0=time.time(); t=f/24.0; n=1
