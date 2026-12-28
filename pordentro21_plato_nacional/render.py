@@ -9,12 +9,9 @@ else: F=[float(x) for x in fr.split(',')]
 if os.environ.get('PART'): i,n=map(int,os.environ['PART'].split('/')); F=list(F)[i::n]
 F=list(F); s.render.image_settings.compression=0 if os.environ.get('MB') else 15
 bpy.context.preferences.system.texture_time_out=0   # que la GPU no descargue texturas entre cuadros
-for i in bpy.data.images:
-    try: i.gl_load()
-    except Exception as e: print('gl_load',i.name,e)
 s.eevee.taa_render_samples=4   # calentamiento: recorre el tramo para compilar sombreadores y cargar todas las texturas
 if w!='test':
-    for x in np.linspace(F[0],F[-1],7):
+    for x in np.linspace(F[0],F[-1],14):
         for _ in range(2): up(x/24.0); s.render.filepath='/tmp/cal%d.png'%os.getpid(); bpy.ops.render.render(write_still=True)
 s.eevee.taa_render_samples=smp; print('CALIENTE',round(time.time()-t0,1),flush=True)
 MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
