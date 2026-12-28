@@ -1,6 +1,6 @@
 """blender -b -P render.py -- mundo salida escala muestras f0,f1,f2 | a-b[:paso]"""
 import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bpy,lib,sets,gpu
+import bpy,lib,sets,gpu,numpy as np
 a=sys.argv[sys.argv.index('--')+1:]; w,outd,scale,smp,fr=a[0],a[1],int(a[2]),int(a[3]),a[4]
 lib.reset(); t0=time.time(); r=sets.WORLDS[w](); up=r[0] if isinstance(r,tuple) else r; s=bpy.context.scene; s.render.resolution_percentage=scale; s.eevee.taa_render_samples=smp; os.makedirs(outd,exist_ok=True)
 print('BUILD',round(time.time()-t0,1),flush=True)
@@ -8,8 +8,15 @@ if '-' in fr: q=fr.split(':'); x,y=q[0].split('-'); F=range(int(x),int(y)+1,int(
 else: F=[float(x) for x in fr.split(',')]
 if os.environ.get('PART'): i,n=map(int,os.environ['PART'].split('/')); F=list(F)[i::n]
 F=list(F); s.render.image_settings.compression=0 if os.environ.get('MB') else 15
-for f in F[:1]*2:   # calentamiento: el primer cuadro sale sin texturas ni sombreadores
-    up(f/24.0) if w!='test' else up(f); s.render.filepath='/tmp/cal%d.png'%os.getpid(); bpy.ops.render.render(write_still=True)
+bpy.context.preferences.system.texture_time_out=0   # que la GPU no descargue texturas entre cuadros
+for i in bpy.data.images:
+    try: i.gl_load()
+    except Exception as e: print('gl_load',i.name,e)
+s.eevee.taa_render_samples=4   # calentamiento: recorre el tramo para compilar sombreadores y cargar todas las texturas
+if w!='test':
+    for x in np.linspace(F[0],F[-1],7):
+        for _ in range(2): up(x/24.0); s.render.filepath='/tmp/cal%d.png'%os.getpid(); bpy.ops.render.render(write_still=True)
+s.eevee.taa_render_samples=smp; print('CALIENTE',round(time.time()-t0,1),flush=True)
 MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
 import numpy as np,zlib,struct,math
 from bpy_extras.object_utils import world_to_camera_view as w2c

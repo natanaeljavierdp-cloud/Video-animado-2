@@ -208,7 +208,7 @@ def M():
     d['ricep']=mat('arroz_peg',[(.40,.13,.018),(.70,.31,.045)],.35,vary=.4,scale=3,coat=.55)
     d['beef']=mat('res',[(.19,.052,.022),(.35,.125,.052),(.46,.20,.095)],.42,vary=.35,scale=7,coat=.3,sss=.12,sssr=(1,.3,.15),bump=.08,bscale=60)
     d['beefraw']=mat('res_c',[(.20,.072,.036),(.33,.145,.078),(.45,.23,.135)],.45,vary=.25,scale=4,stretch=(1,3,3),coat=.25,sss=.12,sssr=(1,.35,.2),bump=.35,bscale=9)
-    d['fibra']=mat('res_f',[(.24,.085,.042),(.37,.16,.085),(.49,.25,.145)],.5,vary=.28,scale=3,coat=.12,sss=.15,sssr=(1,.35,.2))
+    d['fibra']=mat('res_f',[(.135,.040,.017),(.225,.078,.034),(.31,.125,.06)],.42,vary=.35,scale=3,coat=.25,sss=.15,sssr=(1,.35,.2))
     d['stew']=mat('guisada',[(.085,.022,.009),(.20,.062,.022),(.31,.11,.04)],.33,vary=.35,scale=5,stretch=(1,1,3),coat=.7,bump=.7,bscale=13)
     d['pork']=mat('cerdo',[(.085,.022,.008),(.30,.10,.03),(.50,.21,.075),(.66,.38,.19)],.36,vary=.3,scale=5,stretch=(1,1,2.2),coat=.5,bump=.9,bscale=11)
     d['sauce']=mat('salsa',[(.20,.022,.006),(.33,.05,.011)],.13,coat=1,scale=4,bump=.18,bscale=9)
