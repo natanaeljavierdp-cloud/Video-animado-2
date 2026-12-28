@@ -31,19 +31,24 @@ from bpy_extras.object_utils import world_to_camera_view as w2c
 def write(p,a):   # a: alto,ancho,3 en 0..255 flotante, con tramado para que el cielo no haga bandas
     a=np.clip(a+np.random.default_rng(1).random(a.shape[:2])[...,None]-.5,0,255).round().astype(np.uint8); h,w_=a.shape[:2]; raw=np.zeros((h,w_*3+1),np.uint8); raw[:,1:]=a.reshape(h,-1)
     k=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)); open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+k(b'IHDR',struct.pack('>IIBBBBB',w_,h,8,2,0,0,0))+k(b'IDAT',zlib.compress(raw.tobytes(),2))+k(b'IEND',b''))
-def shot(q):
-    s.render.filepath=q; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(q); w_,h=im.size; b=np.empty(w_*h*im.channels,np.float32); im.pixels.foreach_get(b); c=im.channels; bpy.data.images.remove(im); return (b.reshape(h,w_,c)[::-1,:,:3]*255+.5).astype(np.uint8)
+def shot(q):   # BMP leido directo: cargar y borrar imagenes en Blender a cada cuadro desordenaba las texturas de la GPU
+    s.render.image_settings.file_format='BMP'; s.render.image_settings.color_mode='RGB'; s.render.filepath=q; bpy.ops.render.render(write_still=True); b=open(q,'rb').read(); o,=struct.unpack('<I',b[10:14]); w_,h=struct.unpack('<ii',b[18:26]); bpp=b[28]//8; st=(w_*bpp+3)//4*4
+    return np.frombuffer(b,np.uint8,st*abs(h),o).reshape(abs(h),st)[:,:w_*bpp].reshape(abs(h),w_,bpp)[::-1 if h>0 else 1,:,2::-1].copy()
 blk=lambda a: a[:1920:4,:1080:4].reshape(16,30,9,30,3).mean((1,3,4))/255 if a.shape[0]==1920 else a.mean((1,2),keepdims=True)/255
 raro=lambda x,y: x.mean()<.985*y.mean() or (x<.62*y).sum()>=3 or y.mean()<.985*x.mean() or (y<.62*x).sum()>=3
 ref=None; rep=0
-def seguro(q):   # a veces un render sale sin cielo o sin una textura: si difiere del anterior se repite y manda la version mas luminosa
+def seguro(q):   # a veces un render sale con una textura cambiada: si difiere del anterior se repite, y vale el que se parece al anterior o el mas repetido
     global ref,rep
     a=shot(q); x=blk(a)
     if ref is None or raro(x,ref):
-        for _ in range(4 if ref is None else 3):
-            rep+=1; b=shot(q); y=blk(b); same=abs(y.mean()/max(x.mean(),1e-6)-1)<.002
-            if y.mean()>x.mean(): a,x=b,y
-            if same and ref is not None: break
+        C=[(a,x)]
+        for _ in range(5):
+            rep+=1; b=shot(q); y=blk(b)
+            if ref is not None and not raro(y,ref): a,x=b,y; break
+            C.append((b,y))
+        else:
+            V=[sum(np.abs(y-z).mean()<.004 for _,z in C) for _,y in C]; m=max(V); K=[c for c,v in zip(C,V) if v==m]
+            a,x=K[0] if ref is None else min(K,key=lambda c: np.abs(c[1]-ref).mean()); print('DUDA',V,flush=True)
     ref=x; return a
 def speed(t):   # pixeles que se mueve la imagen durante medio cuadro
     from mathutils import Vector
@@ -57,7 +62,7 @@ for f in F:
         v=speed(t); n=int(min(8,max(NMIN.get(w,2),math.ceil(v/4)))); s.eevee.taa_render_samples=max(16,math.ceil(smp/n)); acc=0
         for k in range(n):
             up(t+(k+.5)/n*SH/24); dx,dy=(k*3)%5-2,(k*2)%5-2; c=s.camera.data; bx,by=c.shift_x,c.shift_y; c.shift_x=bx+dx/1920; c.shift_y=by+dy/1920
-            im=seguro('/dev/shm/s%d.png'%os.getpid()); c.shift_x,c.shift_y=bx,by; h_,w_=im.shape[:2]; im=im[np.clip(np.arange(h_)+dy,0,h_-1)][:,np.clip(np.arange(w_)-dx,0,w_-1)]; acc=acc+LUT[im]
+            im=seguro('/dev/shm/s%d.bmp'%os.getpid()); c.shift_x,c.shift_y=bx,by; h_,w_=im.shape[:2]; im=im[np.clip(np.arange(h_)+dy,0,h_-1)][:,np.clip(np.arange(w_)-dx,0,w_-1)]; acc=acc+LUT[im]
         write(p+'.tmp.png',(acc/n)**(1/2.2)*255)
     else: up(f if w=='test' else t); s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True)
     os.replace(p+'.tmp.png',p); print('F',int(f),n,'rep%d'%rep,round(time.time()-t0,2),flush=True)
