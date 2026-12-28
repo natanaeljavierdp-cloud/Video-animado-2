@@ -25,7 +25,7 @@ if w!='test':   # con todo cargado, recalcula la luz del cielo y mide que quede 
         q='/tmp/cal%d.png'%os.getpid(); s.render.filepath=q; bpy.ops.render.render(write_still=True); im=bpy.data.images.load(q); b=np.empty(len(im.pixels),np.float32); im.pixels.foreach_get(b); bpy.data.images.remove(im); L_.append(round(float(b.mean()),4))
     print('LUZ',L_,'TEX',sum(1 for i in bpy.data.images if i.source=='FILE' and not i.has_data),flush=True)
 s.eevee.taa_render_samples=smp; print('CALIENTE',round(time.time()-t0,1),flush=True)
-NMIN={'habana':5,'campo':5}; LUT=(np.arange(256,dtype=np.float32)/255)**2.2; MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
+NMIN={'habana':3,'campo':3}; SH=.2 if w in('habana','campo') else .5; LUT=(np.arange(256,dtype=np.float32)/255)**2.2; MB=os.environ.get('MB')   # desenfoque de movimiento real: promedia subcuadros de medio obturador
 import numpy as np,zlib,struct,math
 from bpy_extras.object_utils import world_to_camera_view as w2c
 def write(p,a):   # a: alto,ancho,3 en 0..255 flotante, con tramado para que el cielo no haga bandas
@@ -48,15 +48,15 @@ def seguro(q):   # a veces un render sale sin cielo o sin una textura: si difier
 def speed(t):   # pixeles que se mueve la imagen durante medio cuadro
     from mathutils import Vector
     c=s.camera; up(t); bpy.context.view_layer.update(); d=c.data.dof.focus_distance or 8; P=[c.matrix_world@Vector((x*d*.2,y*d*.35,-d)) for x,y in((0,0),(-1,-1),(1,1))]; pj=lambda: [w2c(s,c,p) for p in P]
-    A=pj(); up(t+.5/24); bpy.context.view_layer.update(); return max(math.hypot((a.x-b.x)*1080,(a.y-b.y)*1920) for a,b in zip(A,pj()))
+    A=pj(); up(t+SH/24); bpy.context.view_layer.update(); return max(math.hypot((a.x-b.x)*1080,(a.y-b.y)*1920) for a,b in zip(A,pj()))
 for f in F:
     p=f'{outd}/{int(f):05d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue
     t0=time.time(); t=f/24.0; n=1
     if MB:
-        v=speed(t); n=int(min(20,max(NMIN.get(w,2),math.ceil(v/3)))); s.eevee.taa_render_samples=max(16,math.ceil(smp/n)); acc=0
+        v=speed(t); n=int(min(8,max(NMIN.get(w,2),math.ceil(v/4)))); s.eevee.taa_render_samples=max(16,math.ceil(smp/n)); acc=0
         for k in range(n):
-            up(t+(k+.5)/n*.5/24); dx,dy=(k*3)%5-2,(k*2)%5-2; c=s.camera.data; bx,by=c.shift_x,c.shift_y; c.shift_x=bx+dx/1920; c.shift_y=by+dy/1920
+            up(t+(k+.5)/n*SH/24); dx,dy=(k*3)%5-2,(k*2)%5-2; c=s.camera.data; bx,by=c.shift_x,c.shift_y; c.shift_x=bx+dx/1920; c.shift_y=by+dy/1920
             im=seguro('/dev/shm/s%d.png'%os.getpid()); c.shift_x,c.shift_y=bx,by; h_,w_=im.shape[:2]; im=im[np.clip(np.arange(h_)+dy,0,h_-1)][:,np.clip(np.arange(w_)-dx,0,w_-1)]; acc=acc+LUT[im]
         write(p+'.tmp.png',(acc/n)**(1/2.2)*255)
     else: up(f if w=='test' else t); s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True)
