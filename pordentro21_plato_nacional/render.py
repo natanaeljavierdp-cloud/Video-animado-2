@@ -54,7 +54,28 @@ def speed(t):   # pixeles que se mueve la imagen durante medio cuadro
     from mathutils import Vector
     c=s.camera; up(t); bpy.context.view_layer.update(); d=c.data.dof.focus_distance or 8; P=[c.matrix_world@Vector((x*d*.2,y*d*.35,-d)) for x,y in((0,0),(-1,-1),(1,1))]; pj=lambda: [w2c(s,c,p) for p in P]
     A=pj(); up(t+SH/24); bpy.context.view_layer.update(); return max(math.hypot((a.x-b.x)*1080,(a.y-b.y)*1920) for a,b in zip(A,pj()))
+CTL=os.environ.get('CTL'); hechos=[]   # cuadro ya revisado a ojo: el proceso solo sigue si lo reproduce igual
+def leer_png(p):
+    b=open(p,'rb').read(); w_,h=struct.unpack('>II',b[16:24]); i=8; z=b''
+    while i<len(b):
+        n,=struct.unpack('>I',b[i:i+4]); z+=b[i+8:i+8+n] if b[i+4:i+8]==b'IDAT' else b''; i+=n+12
+    return np.frombuffer(zlib.decompress(z),np.uint8).reshape(h,w_*3+1)[:,1:].reshape(h,w_,3)
+def control():
+    if not CTL: return True
+    up(int(CTL[-9:-4])/24+SH/48); x=blk(shot('/dev/shm/c%d.bmp'%os.getpid())); y=blk(leer_png(CTL)); d=np.abs(x-y); return d.mean()<.012 and (d.mean(-1)>.05).sum()<2, round(float(d.mean()),4), int((d.mean(-1)>.05).sum())
+def exige(n):
+    global hechos
+    for k in range(n):
+        c=control()
+        if c is True or c[0]: print('CONTROL bien',c,k,flush=True); hechos=[]; return
+        for i in bpy.data.images:
+            if i.source=='FILE' and k%2: i.gl_free()
+    print('CONTROL mal',c,len(hechos),flush=True)
+    for q in hechos: os.remove(q)
+    sys.stdout.flush(); os._exit(3)
+exige(8)
 for f in F:
+    if len(hechos)>=25: exige(1)
     p=f'{outd}/{int(f):05d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000 and not os.environ.get('FORCE'): continue
     t0=time.time(); t=f/24.0; n=1
@@ -65,5 +86,6 @@ for f in F:
             im=seguro('/dev/shm/s%d.bmp'%os.getpid()); c.shift_x,c.shift_y=bx,by; h_,w_=im.shape[:2]; im=im[np.clip(np.arange(h_)+dy,0,h_-1)][:,np.clip(np.arange(w_)-dx,0,w_-1)]; acc=acc+LUT[im]
         write(p+'.tmp.png',(acc/n)**(1/2.2)*255)
     else: up(f if w=='test' else t); s.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True)
-    os.replace(p+'.tmp.png',p); print('F',int(f),n,'rep%d'%rep,round(time.time()-t0,2),flush=True)
+    os.replace(p+'.tmp.png',p); hechos.append(p); print('F',int(f),n,'rep%d'%rep,round(time.time()-t0,2),flush=True)
+exige(1)
 print('GPU',gpu.platform.vendor_get(),gpu.platform.renderer_get(),flush=True)
