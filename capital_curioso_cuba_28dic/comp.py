@@ -73,7 +73,7 @@ def card(c,n,crop,name,role,t0,t1,now):
     p=photo(n); cx,cy,s=crop; pw=(CW-20)/s/z; ph=(IH-10)/s/z; im=p.resize((CW-20,IH-10),Image.LANCZOS,box=(cx-pw/2,cy-ph/2,cx+pw/2,cy+ph/2))
     k=Image.new('RGBA',(CW+120,CH+120)); d=ImageDraw.Draw(k); d.rounded_rectangle((60,60,60+CW,60+CH),24,fill=(120,170,240,210)); k=k.filter(ImageFilter.GaussianBlur(22)); d=ImageDraw.Draw(k)
     d.rounded_rectangle((60,60,60+CW,60+CH),22,fill=NAVY,outline=(225,234,246),width=5); m=Image.new('L',im.size); ImageDraw.Draw(m).rounded_rectangle((0,0,im.width-1,im.height-1),14,fill=255); k.paste(im,(70,70),m)
-    d.rectangle((60+22,60+IH+12,60+30,60+CH-20),fill=RED); d.text((60+46,60+IH+6),name,font=F('ExtraBold',43 if len(name)<14 else 39),fill=WH); d.text((60+46,60+IH+62),role[0],font=F('SemiBold',30),fill=(205,217,233)); d.text((60+46,60+IH+96),role[1],font=F('SemiBold',30),fill=(205,217,233)) if len(role)>1 else 0
+    d.rectangle((60+22,60+IH+12,60+30,60+CH-20),fill=RED); d.text((60+46,60+IH+3),name,font=F('ExtraBold',43 if len(name)<14 else 39),fill=WH); d.text((60+46,60+IH+55),role[0],font=F('SemiBold',30),fill=(205,217,233)); d.text((60+46,60+IH+88),role[1],font=F('SemiBold',30),fill=(205,217,233)) if len(role)>1 else 0
     c.paste(k,(x-60,y-60),k)
 def clock(c,now,t0,t1):
     if not t0<=now<t1: return
@@ -96,7 +96,7 @@ def frame(f):
     now=f/30; b,fr=base(f); im=Image.open(f'{D}/{b:05d}.png').convert('RGB')
     if im.size!=(W,H): im=im.resize((W,H),Image.LANCZOS)
     sc=[n for n in plan.ORDER if P[n]<=now+1e-6][-1]; u=now-P[sc]; z=1.
-    if fr is not None: z=1.0+.055*(1-math.exp(-fr*9))+.022*fr
+    if fr is not None: z=1.0+(.055 if sc!='s6' else .022)*(1-math.exp(-fr*9))+(.022 if sc!='s6' else .012)*fr
     elif sc!='s1' and u<.24: z=1+.10*(1-u/.24)**2
     if z>1.0005: w2,h2=W/z,H/z; im=im.resize((W,H),Image.BICUBIC,box=((W-w2)/2,(H-h2)/2,(W+w2)/2,(H+h2)/2))
     a=np.asarray(im).astype(np.float32)
@@ -128,7 +128,7 @@ def over(c,now):
     a=T(16.18); b=P['s4']
     if a<=now<b:
         t1=T(17.45); y=round(1961+65*ss(a-.25,t1,now)); k=ss(a,a+.12,now)
-        if now<t1: put(c,txt(str(y),'A',230),W/2,1250,k)
+        if now<t1: put(c,txt(str(y),'A',230),W/2,1345,k)
         else: put(c,txt('MÁS DE 65 AÑOS','A',142,box=RED,pad=(34,20)),W/2,1330,1,pop(now-t1)*(1+.02*(now-t1)))
     # trump / diaz-canel
     card(c,'Trump',CROP['Trump'],'Donald Trump',('presidente de','Estados Unidos'),P['s4']+.05,P['s5'],now)
