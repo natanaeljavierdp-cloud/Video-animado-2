@@ -21,11 +21,11 @@ def put(c,im,x,y,a=1.,s=1.):
     if a<.99: im=im.copy(); im.putalpha(im.getchannel('A').point(lambda v:int(v*a)))
     c.paste(im,(round(x-im.width/2),round(y-im.height/2)),im)
 # ---- subtitulos: texto del guion (no el de Whisper) con los tiempos de Whisper
-GUION="""¿Esa canción que te hace llorar el treinta y uno de diciembre? | Seguro que no es de tu país. | Y alguien se va a enojar. |
-Empecemos por México. | El año viejo, | la que suena en todas las fiestas. | La canta un mexicano, sí, | Tony Camargo. | Pero la escribió un colombiano: | Crescencio Salcedo. | México puso la voz... | y Colombia puso la canción. |
-Colombia, | no celebres tanto. | Porque Faltan cinco pa' las doce, | esa que ustedes lloran | abrazados a la mamá, | no es colombiana. | ¡Es venezolana! | La escribió Oswaldo Oropeza | y la cantó Néstor Zavarce. |
+GUION="""¿Esa canción | que te hace llorar | el treinta y uno de diciembre? | Seguro que no es de tu país. | Y alguien se va a enojar. |
+Empecemos por México. | El año viejo, | la que suena | en todas las fiestas. | La canta un mexicano, sí, | Tony Camargo. | Pero la escribió un colombiano: | Crescencio Salcedo. | México puso la voz... | y Colombia puso la canción. |
+Colombia, | no celebres tanto. | Porque | Faltan cinco pa' las doce, | esa que ustedes lloran | abrazados a la mamá, | no es colombiana. | ¡Es venezolana! | La escribió | Oswaldo Oropeza | y la cantó Néstor Zavarce. |
 Y ahora, dominicanos, | agárrense. | Volvió Juanita, | el himno del que regresa | a su tierra en diciembre. | La voz es de | Milly Quezada, | la reina del merengue. | ¿Pero quién la escribió? | Una colombiana: | Esther Forero. |
-O sea: | Colombia le escribió la fiesta | a medio continente... | y Venezuela | la puso a llorar a ella. |
+O sea: | Colombia le escribió | la fiesta | a medio continente... | y Venezuela | la puso a llorar a ella. |
 Entonces dime: | ¿quién manda en la música | de fin de año, | Colombia, | Venezuela, | México | o República Dominicana? | ¿Y cuál no puede faltar | en tu casa?"""
 w0=json.load(open(f'{R}/assets/palabras.json')); GR=[g.split() for g in GUION.replace('\n',' ').split('|')]; toks=[x for g in GR for x in g]; 
 i31=toks.index('treinta'); a,b,_=w0[i31]; k=(b-a)/3; w0=w0[:i31]+[[a,a+k*1.25,'treinta'],[a+k*1.25,a+k*1.6,'y'],[a+k*1.6,b,'uno']]+w0[i31+1:]
@@ -66,7 +66,7 @@ def seal(t):
     f=F('Anton',148); l,a,r,b=f.getbbox(t); bh=f.getbbox('H'); w,h=r-l+110,bh[3]-bh[1]+90; m=70; im=Image.new('L',(w+2*m,h+2*m)); d=ImageDraw.Draw(im); d.rounded_rectangle((m,m,m+w,m+h),26,fill=255); d.rounded_rectangle((m+12,m+12,m+w-12,m+h-12),17,outline=0,width=7); tm=Image.new('L',im.size); ImageDraw.Draw(tm).text((m+w/2,m+h/2-(bh[1]+bh[3])/2),t,font=f,fill=255,anchor='ma') if 0 else ImageDraw.Draw(tm).text((m+55-l,m+45-bh[1]),t,font=f,fill=255)
     r_=np.random.default_rng(3); n=r_.random((im.height//5+1,im.width//5+1)).astype(np.float32); n=np.asarray(Image.fromarray((n*255).astype(np.uint8)).resize(im.size,Image.BICUBIC),np.float32)/255; g=np.asarray(im,np.float32)/255; tx=np.asarray(tm,np.float32)/255; al=g*np.clip((n-.13)*9,.55,1); ln=(g<.5)&(np.asarray(im.filter(ImageFilter.MaxFilter(17)),np.float32)>200); col=np.zeros((*g.shape,4),np.float32); col[...,:3]=np.array(RED); inner=np.zeros_like(g); ii=Image.new('L',im.size); ImageDraw.Draw(ii).rounded_rectangle((m+12,m+12,m+w-12,m+h-12),17,outline=255,width=7); inner=np.asarray(ii,np.float32)/255
     k=np.clip(tx+inner,0,1)[...,None]; col[...,:3]=col[...,:3]*(1-k)+255*k; bx=Image.new('L',im.size); ImageDraw.Draw(bx).rounded_rectangle((m,m,m+w,m+h),26,fill=255); col[...,3]=np.asarray(bx,np.float32)*np.clip((n-.10)*9,.72,1); o=Image.fromarray(col.astype(np.uint8),'RGBA'); sh=Image.new('RGBA',im.size); sh.paste((3,9,20,190),(0,8),bx); sh=sh.filter(ImageFilter.GaussianBlur(16)); sh.alpha_composite(o); return sh.rotate(7,Image.BICUBIC,expand=True)
-SEALS=[(plan.ST[0],P['s6'],'COLOMBIANA',1135),(plan.ST[1],T(33.0)+1.35,'VENEZOLANA',1240),(plan.ST[2],P['s13'],'COLOMBIANA',1150)]
+SEALS=[(plan.ST[0],P['s6'],'COLOMBIANA',1135),(plan.ST[1],T(32.86)+.04,'VENEZOLANA',1240),(plan.ST[2],P['s13'],'COLOMBIANA',1150)]
 def sello(c,now):
     for a,b,t,y in SEALS:
         if a-.10<=now<b: u=now-a; s=1+1.3*max(0,-u/.10)**1.2+.05*math.exp(-max(u,0)*9)*math.cos(u*40)+.008*math.sin(now*3); put(c,seal(t),540,y,min(1,(u+.10)/.06)*(1-ss(b-.12,b,now)),s)
