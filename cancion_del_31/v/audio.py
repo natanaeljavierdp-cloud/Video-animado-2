@@ -70,6 +70,12 @@ def fit(x,target,duck):
     y=x*(10**(-(duck*act)/20))[:,None]; a=np.abs(y).max(1); ww=w&(g1(a,2400)>.02*a.max()); y*=10**((vo+target-R(y.mean(1),ww))/20); return y
 m=fit(m,-16,8); S=fit(S,-18,9)
 def soft(x,l,r=.12): a=np.abs(x); return np.where(a>l,np.sign(x)*(l+r*np.tanh((a-l)/r)),x)
-S=soft(S,.42); print('musica dB vs voz',round(R(m.mean(1),w)-vo,2),'efectos',round(R(S.mean(1),w)-vo,2)); [print(n,'pico hablando',round(np.abs(x[w]).max(),3),'pico',round(np.abs(x).max(),3)) for n,x in(('musica',m),('fx',S))]
-bed=m+S; room=.97-np.abs(v); print('voz pico',np.abs(v).max())
+# el limitador baja los golpes; se compensa hasta quedar en -18
+for _ in range(6): S=soft(S*10**((vo-18-R(S.mean(1),w))/20*.8),.40)
+print('musica dB vs voz',round(R(m.mean(1),w)-vo,2),'efectos',round(R(S.mean(1),w)-vo,2)); [print(n,'pico hablando',round(np.abs(x[w]).max(),3),'pico',round(np.abs(x).max(),3)) for n,x in(('musica',m),('fx',S))]
+bed=m+S
+# picos: la voz no se toca; se agacha solo el fondo donde la suma pasaria de -1 dB
+from scipy.ndimage import minimum_filter1d as mn1
+LIM=.89; pv=np.abs(v); print('voz pico',pv.max(),'muestras de voz sobre el limite',int((pv>LIM).sum()))
+room=np.maximum(LIM-pv,.0); gb=np.minimum(1,room/(np.abs(bed).max(1)+1e-9)); gb=g1(mn1(gb,int(.012*SR)),SR*.002); bed=bed*np.minimum(gb,1)[:,None]
 os.makedirs(OD,exist_ok=True); mix=v[:,None]+bed; print('mezcla LUFS',round(M.integrated_loudness(mix),2),'pico',round(np.abs(mix).max(),3)); sf.write(OD+'/voz.wav',v,SR,'FLOAT'); sf.write(OD+'/bed.wav',bed,SR,'FLOAT'); sf.write(OD+'/mix_raw.wav',mix,SR,'FLOAT')
