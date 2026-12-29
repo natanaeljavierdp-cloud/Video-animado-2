@@ -35,7 +35,7 @@ def build():
         fl.data.energy=38*sum(math.exp(-(k-x)*5) for x in(.25,.9,1.5,2.1,2.7,3.3,3.9,4.5,5.1) if k>x)
         for i,(e,p) in enumerate(zip(B,POS)):
             v=t-F0-.14-.09*i; s_=0 if v<=0 else 1+2.0*math.exp(-v*9)*math.sin(v*16)*.10-(1-min(1,v/.12))**2; e.scale=(max(s_,1e-4),)*3; e.location=(p[0],p[1],p[2]-.18*(1-min(1,max(0,v)/.12)))
-        u=out(0,1.55,t); v=ss(1.4,5.6,t); f=out(F0,F0+.55,t); g=max(0,t-F0)
-        L=np.array((lerp(.50,.16,u),lerp(-1.95,-.72,u),lerp(1.02,.50,u)))+np.array((-.34,.07,.03))*v; Tg=np.array((lerp(-.03,.02,u),lerp(.4,.0,u),lerp(.50,.14,u)))
+        u=ss(.10,1.75,t); v=ss(1.4,5.6,t); f=out(F0,F0+.55,t); g=max(0,t-F0)
+        L=np.array((lerp(.10,.16,u),lerp(-1.80,-.72,u),lerp(.92,.50,u)))+np.array((-.34,.07,.03))*v; Tg=np.array((lerp(.04,.02,u),lerp(.0,.0,u),lerp(.36,.14,u)))
         L=lerp(L,np.array((.03-.05*g,-1.72+.07*g,.98)),f); Tg=lerp(Tg,np.array((.0,.0,.235)),f); sh=shake(t,.0022)+shake(t*4,.012*math.exp(-g*6)*(t>F0)); look(cam,L+sh,Tg,.03*math.sin(t*.9)*(1-f)); fd=float(np.linalg.norm(L-np.array((.03,-.03,.12)))); cam.data.dof.focus_distance=fd if f<.5 else 1.72; cam.data.dof.aperture_fstop=lerp(3.2,7.,f)
     return up

@@ -15,14 +15,14 @@ def build():
     fireworks([(-7,40,17,t0-.2,1),(6,42,20,t0+.8,2),(-4,40,22,t0+1.6,0),(8,41,17,t0+2.4,3)],7,18.,150); confetti(220,(0,-1.4,1.7),(3.,2.2,3.4),.013,9,.35,None,.2); cam=camera(38,5,3.4)
     G=.150; ANG={}
     def base(d,t=0.):
-        P={}; P['spine05']=rx(.10 if d>0 else .02); P['spine03']=rx(.07 if d>0 else .03); P['neck01']=rx(.12)@rz(.18*(1 if d>0 else -1)); P['head']=rx(.24 if d>0 else .10)@ry(.20 if d>0 else -.14); return grip(P,.22,-.22)
+        P={}; P['spine05']=rx(.10 if d>0 else .02); P['spine03']=rx(.07 if d>0 else .03); P['neck01']=rx(.12)@rz(.18*(1 if d>0 else -1)); P['head']=rx(.24 if d>0 else .10)@ry(.20 if d>0 else -.14); return grip(P,.10,-.10)
     ground(A_,base(-1),-G,.02,.10,math.pi/2+.10); ground(B_,base(1),G,.02,.10,-math.pi/2+.10); za=A_.Tg[0][2]-A_.head[0][2]; zb=B_.Tg[0][2]-B_.head[0][2]
-    for d,H,rt,yw,x,z in((1,B_,(G,.02,zb),-math.pi/2+.10,-G-.135,1.22),(-1,A_,(-G,.02,za),math.pi/2+.10,G+.15,1.17)):
+    for d,H,rt,yw,x,z in((1,B_,(G,.02,zb),-math.pi/2+.10,-G-.035,1.22),(-1,A_,(-G,.02,za),math.pi/2+.10,G+.045,1.17)):
         for q,g in(('L',1),('R',-1)):
-            wy=(H.head[H.ix['upperarm01.'+q]]@rz(yw).T)[1]; tg=np.array((x,.02+.075*np.sign(wy),z+(.07 if q=='L' else -.05))); ANG[d,q],er=reach(H,q,rt,yw,base(d),tg,(-1.15 if d>0 else -.95,g*.35,g*1.2,0.)); print('abrazo',d,q,np.round(ANG[d,q],2),'error m',round(er,3))
+            wy=(H.head[H.ix['upperarm01.'+q]]@rz(yw).T)[1]; tg=np.array((x,.02+.115*np.sign(wy),z+(.07 if q=='L' else -.05))); ANG[d,q],er=reach(H,q,rt,yw,base(d),tg,(-1.15 if d>0 else -.95,g*.35,g*1.2,0.)); print('abrazo',d,q,np.round(ANG[d,q],2),'error m',round(er,3))
     def hug(d,t,op):
         P=base(d); b=.012*math.sin(t*2.1+d)
-        for q,g in(('L',1),('R',-1)): a=ANG[d,q]; P['upperarm01.'+q]=rx(a[0]+b-.05*op)@ry(a[1]+g*.35*op); P['lowerarm01.'+q]=ry(a[2]*(1-.45*op))@rx(a[3]); P['wrist.'+q]=ry(g*.30)
+        for q,g in(('L',1),('R',-1)): a=ANG[d,q]; P['upperarm01.'+q]=rx(a[0]+b-.05*op)@ry(a[1]+g*.35*op); P['lowerarm01.'+q]=ry(a[2]*(1-.45*op))@rx(a[3]); P['wrist.'+q]=ry(g*.55)
         return P
     def up(t):
         u=t-t0; sw=.018*math.sin(u*1.5); k=ss(-.2,.55,u); gp=lerp(.27,G,k); ground(A_,hug(-1,t,1-k),-gp+sw,.02,.10,math.pi/2+.10); ground(B_,hug(1,t,1-k),gp+sw,.02,.10,-math.pi/2+.10)

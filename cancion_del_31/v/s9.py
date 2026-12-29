@@ -4,11 +4,11 @@ def build():
     # El Avila: cresta larga detras de Caracas
     q=M('avila'); P=q.coord('Object'); nz=q.noise(P,.06,9.,.65); q.bsdf(Base_Color=q.ramp(nz,(.3,(.012,.036,.028)),(.7,(0.07,.15,.08))),Roughness=.95,Normal=q.bump(nz,1.,3.)); hills(430,1500,215,190,7,q.m,-45,[(-420,170,.70),(-150,130,.98),(60,120,1.18),(270,150,.92),(520,170,.74)],420,44)
     r=np.random.default_rng(11); mats=[winmat(i,(.30,.30,.30),3.,.50,b) for i,b in enumerate(((.05,.055,.07),(.075,.065,.06),(.04,.05,.075),(.085,.08,.08)))]; G=[Geo() for _ in mats]
-    for i in range(900):
-        y=r.uniform(120,425); x=r.uniform(-.55,.55)*(y+110); h=r.uniform(10,28)+(r.random()<.16)*r.uniform(14,38)*(y>200); w=r.uniform(9,17); d=r.uniform(9,16); G[i%4].box((x,y,h/2-45),(w,d,h)); 
+    for i in range(1200):
+        y=r.uniform(58,425); x=r.uniform(-.55,.55)*(y+110); h=r.uniform(10,28)+(r.random()<.16)*r.uniform(14,38)*(y>200); w=r.uniform(9,17); d=r.uniform(9,16); G[i%4].box((x,y,h/2-45),(w,d,h)); 
         if r.random()<.4: G[i%4].box((x,y,h-45+1.5),(w*.4,d*.4,3))
     for x in(-52,-20): G[2].box((x,330,4),(20,20,98)); G[2].box((x,330,55),(14,14,6))   # torres gemelas de Parque Central
-    [g.obj('ciudad',m) for g,m in zip(G,mats)]; plane(1600,900,pbr('suelo',(.012,.014,.02),.9),(0,300,-45)); cityglow(r,3800,(-260,260),(165,425),(-44,-38),(.35,.8),st=6.); cityglow(r,340,(-300,300),(428,450),(-40,-5),(.5,1.),st=5.); cityglow(r,26,(55,66),(560,566),(205,214),(.9,1.3),((1.,.3,.15),),8.)
+    [g.obj('ciudad',m) for g,m in zip(G,mats)]; plane(1600,900,pbr('suelo',(.012,.014,.02),.9),(0,300,-45)); cityglow(r,3800,(-260,260),(60,425),(-44,-38),(.35,.8),st=6.); cityglow(r,340,(-300,300),(428,450),(-40,-5),(.5,1.),st=5.); cityglow(r,26,(55,66),(560,566),(205,214),(.9,1.3),((1.,.3,.15),),8.)
     fogbox((0,280,-10),(1500,420,70),.0009,(.75,.55,.45),.2,16.,.30); s.eevee.volumetric_end=700
     light('SUN',(0,0,0),1.7,(1.,.66,.48),.1,(.8,.45,-.35)); light('SUN',(0,0,0),.35,(.45,.6,1.),.2,(-.4,.8,-.5)); light('AREA',(-6,-16,10),5200,(1.,.86,.68),6.,(6,4,8)); light('AREA',(16,12,3),2200,(.5,.65,1.),5.,(6,2,8))
     h=8.4; w=h*ASP['Venezuela']; e=empty((-6.1,4.,4.1)); nx,ny=170,96; U,V=np.meshgrid(np.linspace(0,1,nx),np.linspace(0,1,ny)); F_=[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)]; uv=[(U.ravel()[k],V.ravel()[k]) for f in F_ for k in f]; o=mesh('ven',np.zeros((nx*ny,3)),F_,flagmat('Venezuela',.06),True,uv,parent=e); o.data.materials[0].node_tree.nodes

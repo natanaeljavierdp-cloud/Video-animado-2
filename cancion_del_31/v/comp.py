@@ -47,7 +47,7 @@ def subs(c,now):
                 wd=f.getlength(q[1].upper())
                 if ln+wd>860 and L[-1]: L.append([]); ln=0
                 L[-1].append((q,wd)); ln+=wd+sp
-            cur=[q for q in ws if q[0]<=now]; cur=cur[-1] if cur else None; y=300-50*(len(L)-1)
+            cur=[q for q in ws if q[0]<=now]; cur=cur[-1] if cur else None; y=(300 if now<P['s14'] else 245)-50*(len(L)-1)
             for l in L:
                 x=W/2-(sum(k[1] for k in l)+sp*(len(l)-1))/2
                 for q,wd in l:
@@ -83,7 +83,7 @@ def two(c,l,now,t0,t1,y,sz):
     if t0<=now<t1:
         for i,(t,bx) in enumerate(l):
             u=now-t0-.10*i
-            if u>0: put(c,txt(t,'Anton',sz,box=bx,pad=(32,20)),W/2,y+i*(sz+74),(1-ss(t1-.14,t1,now)),pop(u)*(1+.010*math.sin(now*2.6+i)+.035*math.exp(-u*3)))
+            if u>0: put(c,txt(t,'Anton',sz,box=bx,pad=(32,20)),W/2,y+i*(sz+(74 if sz>150 else 44)),(1-ss(t1-.14,t1,now)),pop(u)*(1+.010*math.sin(now*2.6+i)+.035*math.exp(-u*3)))
 VIG=None
 def frame(f):
     global VIG
@@ -102,7 +102,7 @@ def frame(f):
     a+=np.random.default_rng(f).normal(0,1.2,(H,W,1)).astype(np.float32); c=Image.fromarray(np.clip(a+.5,0,255).astype(np.uint8)); over(c,now); return c
 def over(c,now):
     two(c,(('NO ES DE',NAVY),('TU PAÍS',RED)),now,T(3.85),plan.F0-.02,1160,190)
-    two(c,(('¿QUIÉN MANDA EN',NAVY),('LA MÚSICA DEL 31?',RED)),now,T(57.26),plan.END+1,1330,128)
+    two(c,(('¿QUIÉN MANDA EN',NAVY),('LA MÚSICA DEL 31?',RED)),now,T(57.26),plan.END+1,1385,100)
     rotulos(c,now); sello(c,now); subs(c,now)
 def fb(f): return frame(f).tobytes()
 if __name__=='__main__':
