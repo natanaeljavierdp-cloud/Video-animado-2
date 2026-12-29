@@ -1,7 +1,7 @@
 tex/*
 !tex/mapa.jpg
-models/
-mh/
+models
+mh
 fr/
 prev/
 work/
