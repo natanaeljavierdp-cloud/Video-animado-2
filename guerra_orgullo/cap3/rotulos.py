@@ -39,10 +39,11 @@ def etiquetas(im,t):
     elif e=='7': L=['do']
     elif e in('13b','14b'): L=['hn']
     al=1 if e not in('12b',) else G.sm(t,G.TNOM['ni']+.7,G.TNOM['ni']+1.1)
-    for c in L:
+    lim=936
+    for c in reversed(L):
         cerca=e not in('8','12b','15','15c'); s=G.niv(c,t); X,Y,Z=G.XC(c)-.9,G.YS(s),G.ZS(s); x,y,z=proy((X,Y,Z+(BAJ if cerca else ALT).get(c,2.0 if cerca else 5.3)),t)
         if z<1 or not(-60<x<1140 and 60<y<1800): continue
-        ancha=e in('15','15c','12b'); sz=41 if ancha else 58
+        ancha=e in('15','15c','12b'); sz=(38 if c in('hn','gt','ni') else 43) if ancha else 58
         if e=='8': sz=int(min(max(620/z,38),58)); 
         q=etiqueta(c,sz); w=q.shape[1]/2; dx=0
         if ancha: dx=DX[c]
@@ -50,6 +51,8 @@ def etiquetas(im,t):
         cx=min(max(x+dx,w+24),1056-w); cy=y-q.shape[0]*.62
         if cerca: cy=min(max(y,390),1500)
         if ancha: cy=max(cy,360)
+        if cy>780: cx=min(cx,936-w)
+        if ancha and c in('hn','gt','ni'): cx=min(cx,lim-w); lim=cx-w-8
         pon(im,q,cx,cy,1.,al*min(1,(t-a)*8+.3))
 ALT=dict(do=10.1); BAJ=dict(do=3.9); DX=dict(do=60,pr=-60,pa=70,cu=30,hn=-45,gt=112,ni=90)
 def dibuja(im,t):
