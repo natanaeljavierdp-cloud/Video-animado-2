@@ -1,0 +1,9 @@
+tex/*
+!tex/mapa.jpg
+models/
+mh/
+fr/
+prev/
+work/
+__pycache__/
+blender/
