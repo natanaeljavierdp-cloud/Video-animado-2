@@ -14,7 +14,7 @@ def build():
     FT=[t0-.3+.42*i for i in range(26)]; rr=random.Random(3); spots=[(rr.choice((-1,1))*rr.uniform(5,17),52+rr.uniform(-4,4),rr.uniform(17,33),x,i%5) for i,x in enumerate(FT)]; fireworks(spots,7.5,24.,170,2.2); confetti(1500,(0,1.5,6),(9,11,13),.028,5,.9,None,.25); cam=camera(33,10,5.)
     def up(t):
         u=t-t0; m=min(0,(t-T(57.0))*1.0); set_(-1 if t<T(57.30) else -1+ss(T(57.30),T(57.30)+.22,t),0 if t<T(57.3) else (t-T(57.3))); k=ss(T(58.75),T(59.62),t); e=(t-T(59.6))/8.
-        A0=np.array((lerp(-1.6,.8,ss(-.3,3,u)),lerp(-.6,.8,ss(0,2.6,u)),lerp(7.4,8.9,ss(0,2.8,u)))); B0=np.array((lerp(-.75,.75,ss(0,1,e)),-10.6+1.0*max(0,e),lerp(3.6,4.5,ss(0,1,e)))); L=lerp(A0,B0,k)+shake(t,.02); T_=lerp(np.array((0,Y,Z-.35)),np.array((0,.6,4.50)),k); f=np.zeros(3)
+        A0=np.array((lerp(-1.6,.8,ss(-.3,3,u)),lerp(-.6,.8,ss(0,2.6,u)),lerp(7.4,8.9,ss(0,2.8,u)))); B0=np.array((lerp(-.75,.75,ss(0,1,e)),-10.6+1.0*max(0,e),lerp(3.6,4.5,ss(0,1,e)))); L=lerp(A0,B0,k)+shake(t,.02); T_=lerp(np.array((0,Y,Z-.35)),np.array((0,.6,4.28)),k); f=np.zeros(3)
         look(cam,L,T_,.03*math.sin(u*.8)*(1-k)); cam.data.dof.focus_distance=lerp(float(np.linalg.norm(L-np.array((0,Y,Z)))),float(abs(L[1])),k); cam.data.dof.aperture_fstop=lerp(3.,8.,k); 
         for l,a,b in zip(SP,TM,EN): l.data.energy=300+1300*ss(a-.08,a+.10,t)*(1-ss(b,b+.25,t))
         fl.data.energy=1500*sum(math.exp(-(t-x)*5) for x in FT if t>x)
