@@ -161,8 +161,8 @@ def motor(res=(1080,1920),pct=100,smp=64,gpu=False):
     c.max_bounces=6; c.diffuse_bounces=2; c.glossy_bounces=3; c.transmission_bounces=4; c.transparent_max_bounces=24; c.volume_bounces=0; c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.use_light_tree=True; c.film_exposure=1
     r.use_persistent_data=True; s.view_settings.view_transform='Khronos PBR Neutral'; r.film_transparent=False; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=10
     q=bpy.data.cameras.new('cam'); o=bpy.data.objects.new('cam',q); s.collection.objects.link(o); s.camera=o; q.sensor_fit='VERTICAL'; q.sensor_height=36; q.clip_end=6000; q.clip_start=.05; return s
-def cielo(f='/tmp/w3/hdr/kloppenheim_06_puresky.hdr',rot=0.,k=1.,sol=(-125,24),ks=4.5,cs=(1,.70,.44),ang=1.2):
+def cielo(f='/tmp/w3/hdr/kloppenheim_06_puresky.hdr',rot=0.,k=1.,sol=(-125,24),ks=4.5,cs=(1,.76,.52),ang=1.2):
     """cielo de atardecer real (Poly Haven CC0) + sol dorado. sol = azimut de donde viene la luz y altura"""
     s=bpy.context.scene; w=bpy.data.worlds.new('cielo'); s.world=w; w.use_nodes=True; nt=w.node_tree; nt.nodes.clear(); L=nt.links.new; o=N(nt,'OutputWorld'); b=N(nt,'Background'); L(b.outputs[0],o.inputs[0]); e=N(nt,'TexEnvironment'); e.image=bpy.data.images.load(f,check_existing=True); mp=N(nt,'Mapping'); mp.inputs['Rotation'].default_value[2]=radians(rot); L(N(nt,'TexCoord').outputs['Generated'],mp.inputs[0]); L(mp.outputs[0],e.inputs[0])
-    L(tinte(nt,e.outputs[0],(1.18,.97,.80)),b.inputs[0]); b.inputs[1].default_value=k
+    L(tinte(nt,e.outputs[0],(1.12,1.0,.88)),b.inputs[0]); b.inputs[1].default_value=k
     l=bpy.data.lights.new('sol','SUN'); l.energy=ks; l.color=cs; l.angle=radians(ang); q=bpy.data.objects.new('sol',l); s.collection.objects.link(q); a,h=radians(sol[0]),radians(sol[1]); d=np.array([cos(a)*cos(h),sin(a)*cos(h),sin(h)]); from mathutils import Matrix; q.matrix_world=Matrix(look((0,0,50),d).tolist()); return w,q

@@ -17,7 +17,7 @@ def carril(c):
         L(sp.outputs[0],ra.inputs[0]); nv=N(nt,'Value'); nv.name='nivel'; fu=N(nt,'Value'); fu.name='fuerza'; fu.outputs[0].default_value=1
         d=N(nt,'Math',operation='SUBTRACT'); L(nv.outputs[0],d.inputs[0]); L(sp.outputs[1],d.inputs[1]); on=N(nt,'MapRange'); on.inputs[1].default_value=0; on.inputs[2].default_value=.6; L(d.outputs[0],on.inputs[0])
         fr=N(nt,'MapRange'); fr.inputs[1].default_value=3; fr.inputs[2].default_value=.4; fr.inputs[3].default_value=0; fr.inputs[4].default_value=1; L(d.outputs[0],fr.inputs[0]); fm=N(nt,'Math',operation='MULTIPLY'); L(fr.outputs[0],fm.inputs[0]); L(on.outputs[0],fm.inputs[1])
-        mx=N(nt,'Mix',data_type='RGBA'); a=N(nt,'Math',operation='MULTIPLY'); a.inputs[1].default_value=.95; L(on.outputs[0],a.inputs[0]); L(a.outputs[0],mx.inputs[0]); L(mar,mx.inputs[6]); L(tinte(nt,mar,(1,1,1),0),mx.inputs[6]); mu=N(nt,'Mix',data_type='RGBA',blend_type='MULTIPLY'); mu.inputs[0].default_value=.6; L(ra.outputs[0],mu.inputs[6]); L(mar,mu.inputs[7]); L(mu.outputs[2],mx.inputs[7]); L(mx.outputs[2],p.inputs['Base Color'])
+        mx=N(nt,'Mix',data_type='RGBA'); a=N(nt,'Math',operation='MULTIPLY'); a.inputs[1].default_value=.95; L(on.outputs[0],a.inputs[0]); L(a.outputs[0],mx.inputs[0]); L(mar,mx.inputs[6]); L(tinte(nt,mar,(1,1,1),0),mx.inputs[6]); mu=N(nt,'Mix',data_type='RGBA',blend_type='MULTIPLY'); mu.inputs[0].default_value=.6; L(ra.outputs[0],mu.inputs[6]); L(mar,mu.inputs[7]); L(mu.outputs[2],mx.inputs[7]); ge=N(nt,'NewGeometry'); se=N(nt,'SeparateXYZ'); L(ge.outputs['True Normal'],se.inputs[0]); cr=N(nt,'MapRange'); cr.inputs[1].default_value=-.3; cr.inputs[2].default_value=-.9; L(se.outputs[1],cr.inputs[0]); hu=N(nt,'Mix',data_type='RGBA',blend_type='MULTIPLY'); L(cr.outputs[0],hu.inputs[0]); L(mx.outputs[2],hu.inputs[6]); hu.inputs[7].default_value=(.70,.60,.52,1); L(hu.outputs[2],p.inputs['Base Color'])
         L(ra.outputs[0],p.inputs['Emission Color']); s1=N(nt,'Math',operation='MULTIPLY_ADD'); L(fm.outputs[0],s1.inputs[0]); s1.inputs[1].default_value=.7; s1.inputs[2].default_value=.34; s2=N(nt,'Math',operation='MULTIPLY'); L(s1.outputs[0],s2.inputs[0]); L(on.outputs[0],s2.inputs[1]); s3=N(nt,'Math',operation='MULTIPLY'); L(s2.outputs[0],s3.inputs[0]); L(fu.outputs[0],s3.inputs[1]); L(s3.outputs[0],p.inputs['Emission Strength'])
         q=img(nt,f+'Roughness.jpg',True); q.projection='BOX'; L(mp.outputs[0],q.inputs[0]); mr=N(nt,'MapRange'); mr.inputs[3].default_value=.12; mr.inputs[4].default_value=.5; L(q.outputs[0],mr.inputs[0]); L(mr.outputs[0],p.inputs['Roughness']); p.inputs['Coat Weight'].default_value=.25; m.cycles.emission_sampling='NONE'; return m
     return mk
@@ -34,7 +34,7 @@ def triplanar(a,t,sc,gan=1.,nor=.6,ro=(.15,.5)):
         L(tinte(nt,q[0],tuple(gan*np.array(t))),p.inputs['Base Color']); mr=N(nt,'MapRange'); mr.inputs[3].default_value=ro[0]; mr.inputs[4].default_value=ro[1]; L(q[1],mr.inputs[0]); L(mr.outputs[0],p.inputs['Roughness']); L(bump(nt,q[0],.02,nor),p.inputs['Normal']); p.inputs['Coat Weight'].default_value=.15; return m
     return mk
 for c in ORD: EXTRA['carril_'+c]=carril(c)
-EXTRA.update({'marmol':triplanar('Marble021',(.86,.81,.74),.16),'marmolA':triplanar('Marble012',(1.35,1.12,.86),.12,1.1),'roca':triplanar('Rock030',(1.5,1.35,1.15),.10,1.3,1.,(.6,1)),'luzP':luzmat((1,.72,.36),0.),'farol':luzmat((1,.70,.34),9.)})
+EXTRA.update({'marmol':triplanar('Marble021',(.86,.81,.74),.16),'marmolA':triplanar('Marble012',(1.35,1.12,.86),.12,1.1),'roca':triplanar('Rock030',(1.5,1.35,1.15),.10,1.3,1.,(.6,1)),'luzP':luzmat((1,.72,.36),0.),'luzfoso':luzmat((1,.40,.07),3.2,True),'farol':luzmat((1,.70,.34),9.)})
 def nube_mat(i):
     def mk(name):
         m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=N(nt,'OutputMaterial'); t=img(nt,G.NUB+f'nube{i}.png'); t.extension='CLIP'; e=N(nt,'Emission'); L(tinte(nt,t.outputs[0],(1.0,.94,.90)),e.inputs[0]); e.inputs[1].default_value=G.KNUB; tr=N(nt,'BsdfTransparent'); mx=N(nt,'MixShader'); cd=N(nt,'CameraData'); r=N(nt,'MapRange'); r.inputs[1].default_value=2.5; r.inputs[2].default_value=14; L(cd.outputs[2],r.inputs[0]); a=N(nt,'Math',operation='MULTIPLY'); L(t.outputs[1],a.inputs[0]); L(r.outputs[0],a.inputs[1]); L(a.outputs[0],mx.inputs[0]); L(tr.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); m.cycles.emission_sampling='NONE'; return m
@@ -64,7 +64,7 @@ class Arena(mundo.Olimpo):
         for sg in(-1,1):
             m=MB(); w=XT+.5; x0,x1=(0,w) if sg>0 else (-w,0); xs=np.linspace(x0,x1,12); ys=np.linspace(Y0-.5,23,40); Xg,Yg=np.meshgrid(xs,ys,indexing='ij'); m.grid(np.stack([Xg,Yg,0*Xg],-1),'arena',smooth=False); uv(m); q=m.obj('losa%d'%sg); s.losa.append((q,sg))
             m=MB(); m.box(w,23.5-Y0,.5,'marmolA',T((x0+x1)/2,(Y0+22.5)/2,-.26)); r=m.obj('losab%d'%sg); s.losa.append((r,sg))
-        m=MB(); m.box(2*XT+1.2,34,.2,'negro',T(0,Y0+16,-7)); m.obj('foso')
+        m=MB(); [m.box(.4,34.4,13.5,'roca',T(sg*(XT+.75),Y0+16.3,-7.3)) for sg in(-1,1)]; [m.box(2*XT+1.6,.4,13.5,'roca',T(0,y,-7.3)) for y in(Y0-.75,23.2)]; m.obj('foso'); m=MB(); m.box(2*XT+1.2,34,.1,'luzfoso',T(0,Y0+16.2,-13.6)); s.luz=m.obj('luzfoso'); s.bancos()
         # arena abierta por el sur: sin columnas ni cornisa delante de la escalera
         import bmesh; bm=bmesh.new(); bm.from_mesh(s.o.data); q=[]
         for f in bm.faces:
@@ -75,6 +75,17 @@ class Arena(mundo.Olimpo):
         m.obj('remates')
         for c in NAMES:
             if abs((ang(c)+90+180)%360-180)<44: ver(s.cols[c],False)
+    def bancos(s):
+        """asientos de marmol: la grada vacia se ve vacia"""
+        m=MB(); k=0
+        for i,(r,z) in enumerate(s.tiers):
+            n=int(2*pi*r/.98)
+            for j in range(n):
+                x=(j+.5)/n*360
+                if min(abs((x-g+180)%360-180) for g in np.arange(0,360,22.5))*r*pi/180<.62: continue
+                if any(abs((x-g+180)%360-180)*r*pi/180<5.4 for g in(11.25,191.25)) and z<12.5: continue
+                M=R('z',x)@T(r+.42,0,z); m.box(.36,.80,.10,'marmol',M@T(0,0,.34)); m.box(.26,.66,.29,'marmolA',M@T(.02,0,.145))
+        m.obj('bancos')
     def abre(s,k):
         for o,sg in s.losa: setm(o,T(sg*k*(XT+.8),0,.03*min(k*20,1))); ver(o,k<1)
 # ------------------------------------------------------------ escalera
@@ -152,6 +163,21 @@ class Cima:
         for h,sg in s.hojas: setm(h,s.F@T(sg*G.PW,5.9,0)@R('z',-sg*op*100))
         bpy.data.materials['luzP'].node_tree.nodes['fuerza'].outputs[0].default_value=k*4; s.L.energy=k*9000; ver(s.Lo,k>0)
 # ------------------------------------------------------------ nubes: volumenes reales prerrenderizados
+class Polvo:
+    """polvareda que sale del suelo al abrirse"""
+    def __init__(s,n=30):
+        rg=np.random.RandomState(5); me=[]
+        for i in range(G.NNUB): m=MB(); m.add([(-.5,0,-.25),(.5,0,-.25),(.5,0,.25),(-.5,0,.25)],[[0,1,2,3]],f'nubeM{i}',[(0,0),(1,0),(1,1),(0,1)],False); me.append(m.obj('polv%d'%i))
+        s.o=[]
+        for k in range(n):
+            o=copia(me[k%G.NNUB],'pol%d'%k); s.o.append((o,-1 if k%2 else 1,rg.rand(),rg.uniform(4.5,8.5),rg.uniform(0,.8),rg.choice([-1,1])))
+            for a in('visible_shadow','visible_diffuse','visible_glossy','visible_transmission'): setattr(o,a,False)
+        for q in me: bpy.data.objects.remove(q)
+    def update(s,cam,u,k):
+        """u = segundos desde que empieza; k = apertura"""
+        for o,sg,y,w,d,f in s.o:
+            a=(u-d*.9)/2.6; v=0<a<1; ver(o,v)
+            if v: g=(1-(1-a)**2); q=np.array([sg*(k*(XT+.8)+.5+3.0*g),Y0-1.5+y*20,.3+2.4*g]) if d<.45 else np.array([sg*(.5+y*11),Y0-1.2-1.6*g,.2+1.6*g]); e=cam-q; S_=w*(.35+.9*g)*min(1,(1-a)*3); setm(o,T(*q)@R('z',degrees(atan2(e[1],e[0])+pi/2))@S(S_*f,1,S_*1.3))
 class Nubes:
     def __init__(s):
         s.o=[]; me=[]
@@ -162,6 +188,7 @@ class Nubes:
             for a in('visible_shadow','visible_diffuse','visible_glossy','visible_transmission'): setattr(o,a,False)
         for q in me: bpy.data.objects.remove(q)
     def update(s,cam,t):
+        s.cam=cam
         for o,p,w,f in s.o:
             q=p+np.array([.35*t*(1 if w>25 else .5),0,0]); d=cam-q; a=atan2(d[1],d[0])+pi/2; el=atan2(d[2],hypot(d[0],d[1])); setm(o,T(*q)@R('z',degrees(a))@R('x',-degrees(el)*.8)@S(w*f,1,w))
 # ------------------------------------------------------------ telas al viento
@@ -259,18 +286,18 @@ class Publico:
             n=int(2*pi*r/.80); a=(np.arange(n)+rg.uniform(-.2,.2,n)+(i%2)*.5)/n*360
             for x in a:
                 p=np.array([r*cos(radians(x)),r*sin(radians(x)),z]); 
-                if abs(p[0])<XT+2.4 and p[1]>0: continue
                 if any(abs((x-g+180)%360-180)*r*pi/180<5.4 for g in(11.25,191.25)) and z<12.5: continue
                 if abs((x-270+180)%360-180)*r*pi/180<6.5 and i<1: continue
                 s.P.append((p,x,rg.randint(8),rg.randint(nF),rg.rand(),rg.randint(7)))
         s.ob=[]
         for j,(p,x,v,f,q,c) in enumerate(s.P):
             o=bpy.data.objects.new('pu%d'%j,s.M[v][0]); bpy.context.scene.collection.objects.link(o); b=bpy.data.objects.new('pb%d'%j,s.F['do'][0]); bpy.context.scene.collection.objects.link(b); s.ob.append((o,b))
-        s.modo=None; print('publico',len(s.P))
+        s.modo=None; s.tras=False; print('publico',len(s.P))
     def update(s,fr,modo,cam,fwd,ctd=None):
         """modo: None vacio | 'do' una sola grada dominicana | 'todos'"""
         for (o,b),(p,x,v,f0,q,c) in zip(s.ob,s.P):
             on=modo=='todos' or (modo=='do' and abs((x-G.ADO+180)%360-180)<G.DDO)
+            if on and modo!='todos4' and abs(p[0])<XT+2.4 and p[1]>0 and not s.tras: on=False
             if on: d=p-cam; on=(d@fwd)>-3 and hypot(d[0],d[1])<140
             if o.hide_render==on: o.hide_render=not on
             if not on:

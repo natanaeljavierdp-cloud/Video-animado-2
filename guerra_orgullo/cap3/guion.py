@@ -42,7 +42,7 @@ def nubes():
     for i in range(10): a=radians(rg.uniform(20,160)); o.append(((230*cos(a),230*sin(a),rg.uniform(30,95)),rg.uniform(90,150),rg.randint(NNUB),rg.choice([-1,1])))
     return o
 ADO=46.; DDO=15.; AZP=0.
-CIELO=-110.; SOLES=dict(arena=(-124,58,4.8),alto=(-133,22,3.6),bajo=(-128,46,4.4)); SOL=SOLES['alto'][:2]; KSOL=3.6; KCIELO=.62; EXPO=-.25
+CIELO=-110.; SOLES=dict(arena=(-118,50,5.2),alto=(-133,22,3.6),bajo=(-128,46,4.4)); SOL=SOLES['alto'][:2]; KSOL=3.6; KCIELO=.80; EXPO=-.05
 def zona(x):
     for a,c in((-118,'hn'),(-90,'gt'),(-62,'ni')):
         if abs((x-a+180)%360-180)<14: return c
@@ -54,7 +54,7 @@ def cam(t):
     if e=='2':
         r=sm5(t,a+.05,a+.62); az=radians(-90+(ADO+90)*r); az0=radians(100); p=mz((0,-8,2.0),(3.0,9.5,3.6),sm5(t,a,a+.9)); d0=V(0,1,.10); A=radians(100-(100-ADO)*r); d=V(cos(A),sin(A),.12+.10*r); push=.9*max(u-.6,0); f=52-12*sm5(t,a+.3,a+1.0); return p+d*push+h,p+d*30,f,3*sin(pi*r),22 if r>.5 else 12.,8
     if e=='3': return mz((0,-19.5,3.0),(0,-18.3,2.8),k)+h*.4,V(0,0,5.4),52,-1.5+1.5*k,18,8
-    if e=='4': k2=outc(k); p=mz((-7,-24,2.0),(-5.4,-21.5,3.0),ks); return p+h,V(0,0,.8+1.2*k),50,0,22,8
+    if e=='4': p=mz((-4.5,-21.5,1.7),(-1.5,-20.0,2.5),ks); return p+h,mz((0,-2,2.6),(0,1,2.4),ks),60,0,17,8
     if e=='4b': k2=sm(k)*.6+k*.4; p=V(-3+8*k2,-22-21*k2**1.6,2.6+30*k2); q=mz((0,-4,4),(0,14,18.5),sm(k)); return p+h,q,54+14*k2,0,40,11
     if e=='5': s=sm(k)*.55+k*.45; n=2+80*s; p=V(-3.2+4.2*s+.8*sin(k*5),YS(n)-7.5+2*s,ZS(n)+2.4+1.1*sin(k*4)); q=V(0,p[1]+14,p[2]+9.6-1.6*s); return p+h,q,62-6*s,4*sin(k*6.3),14,8
     if e=='6':
@@ -74,9 +74,9 @@ def cam(t):
     if e=='13b': p=mz((-12.2,-19.0,3.0),(-9.6,-17.6,2.4),ks); return p+h,V(XC('hn')+.5,YS(2),2.9),50,0,11,5.6
     if e=='14': p=mz((-8,-19.5,5.0),(-6.4,-17.6,4.2),ks); return p+h,V(-6.0,-6.5,4.6),58,0,13,8
     if e=='14b': p=mz((-12.4,-16.4,2.7),(-10.6,-15.4,2.3),sm(k)); return p+h,V(XC('hn')+.2,YS(2.5),2.2-.1*k),48,0,8,5.6
-    if e=='15': p=mz((7,-35.5,22),(2,-39,26),ks); return p+h,V(0,11.5,12.6),71,0,52,16
+    if e=='15': p=mz((7,-35.5,22),(2,-39,26),ks); return p+h,V(0,11.5,13.3),74,0,52,16
     if e=='15b': s=niv('do',t); p=mz((-4.6,YT+1.6,ZT+10.5),(-5.8,YT+2.4,ZT+13.),ks); return p+h,V(-1.4,15,16+1.5*k),64,0,16,11
-    if e=='15c': p=mz((-5,-36,23),(0,-40,27),ks); return p+h,V(0,11.5,12.9+.3*k),71,0,52,16
+    if e=='15c': p=mz((-5,-36,23),(0,-40,27),ks); return p+h,V(0,11.5,13.6+.3*k),74,0,52,16
     p=mz((0,YT-15.5,ZT-1.4),(0,YT-3.5,ZT+4.6),sm(lin(t,a,TF-.4))); return p+h*.3,V(0,YT+14,ZT+8.6),58,0,24,11
 TEL=V(-8.6,-15.2,1.34)       # centro del telefono (escena 13)
 TENV=w(123)+.05

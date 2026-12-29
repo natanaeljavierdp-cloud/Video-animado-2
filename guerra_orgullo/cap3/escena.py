@@ -3,7 +3,7 @@ from mundo3 import *; import guion as G
 class Escena:
     def __init__(s,publico=True):
         texgen.make(); mundo.textures(); mundo.more_tex(); from cap3tex import extra; extra()
-        s.arena=Arena(); s.esc=Escalera(); s.cima=Cima(); s.nub=Nubes(); s.pub=Publico(s.arena.tiers) if publico else None
+        s.arena=Arena(); s.esc=Escalera(); s.cima=Cima(); s.nub=Nubes(); s.pol=Polvo(); s.pub=Publico(s.arena.tiers) if publico else None
         s.ab={c:Abanderado(c) for c in ORD}; [a.show(False) for a in s.ab.values()]
         s.ma={}
         for c in('mx','ve'): s.ma[c]=(asta(7.0,.07).obj('asta_'+c),Tela(c,3.95),pie().obj('pie_'+c))
@@ -19,6 +19,9 @@ class Escena:
         baja=e in('1','2','3'); s.esc.show(not baja); s.arena.abre(0 if baja else (G.sm(t,G.w(17)+.1,G.TSUBE+.1) if e=='4' else 1)); s.esc.sube(G.TSUBE if e=='4b' else (99 if e=='4' else None),t)
         if e=='4': s.esc.show(False)
         s.nub.update(p,t); 
+        s.pol.update(p,t-(G.w(17)+.1),1. if e=='4b' else G.sm(t,G.w(17)+.1,G.TSUBE+.1)) if e in('4','4b') else [ver(x[0],False) for x in s.pol.o]
+        lf=G.sm(t,G.w(17)+.1,G.w(17)+.7)*(1-G.sm(t,G.TSUBE+.3,G.TSUBE+1.6)) if e in('4','4b') else 0; ver(s.arena.luz,lf>0); bpy.data.materials['luzfoso'].node_tree.nodes['fuerza'].outputs[0].default_value=2.6*lf
+        if s.pub: s.pub.tras=e in('4','4b')
         if s.pub: s.pub.update(fr,None if e in('1','3') else 'do' if e=='2' else 'todos',p,fwd)
         fi=e=='16'; op=G.sm5(t,G.T16+.15,G.T16+1.7) if fi else 0; s.cima.puerta(op,.25+.75*G.sm(t,G.T16,G.T16+.8) if fi else .12)
         # quien se ve en la escalera
@@ -56,7 +59,8 @@ class Escena:
         # Mexico y Venezuela
         for c,sg in(('mx',-1),('ve',1)):
             o,te,pi_=s.ma[c]; v=e in('1','2','3','4'); [ver(x,v) for x in(o,te.o,pi_)]
-            if v: M=T(sg*4.4,0 if e!='4' else -12.,0); sh=.06*sin(t*60)*G.lin(t,G.w(17),G.T4b)*(e=='4'); M=M@R('y',sh*20+sg*2*sin(t*1.3)*(e=='4')); setm(o,M@T(0,0,.3)); setm(pi_,M); te.update(M@T(0,0,7.15),0 if sg<0 else 180,t+(sg>0)*1.1,cae=.10,wind=.8)
+            if v and e=='4': [ver(x,False) for x in(o,te.o,pi_)]
+            elif v: M=T(sg*4.4,0 if e!='4' else -12.,0); sh=.06*sin(t*60)*G.lin(t,G.w(17),G.T4b)*(e=='4'); M=M@R('y',sh*20+sg*2*sin(t*1.3)*(e=='4')); setm(o,M@T(0,0,.3)); setm(pi_,M); te.update(M@T(0,0,7.15),0 if sg<0 else 180,t+(sg>0)*1.1,cae=.10,wind=.8)
         # planta rodadora
         v=e in('1','3'); ver(s.planta,v)
         if v: x=-7.5+(t-.35)*3.4 if e=='1' else 2.5+(t-a)*2.0; bz=.55*abs(sin(x*1.15)); setm(s.planta,T(x,-7.5+.5*sin(x*.5) if e=='1' else -9,.62+bz)@R('y',degrees(x/.62))@R('z',30))
