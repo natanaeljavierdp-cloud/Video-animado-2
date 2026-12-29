@@ -61,13 +61,16 @@ def cam(t):
         s=niv('do',t); k1=outc(lin(u,0,1.0)); p=mz((-1.6,YS(s)-10.5,ZS(s)-.6),(1.8,YS(s)-15.5,ZS(s)-1.0),k1)+V(1.4*sm(u,1.0,b-a),0,0); q=V(3.3,YS(s),ZS(s)+3.7); return p+h,q,60,0,15,8
     if e=='7': s=niv('do',t); p=mz((5.8,YS(s)-14.0,ZS(s)+1.6),(4.0,YS(s)-16,ZS(s)-.6),ks); return p+h,V(3.3,YS(s),ZS(s)+3.2),63,0,14,8
     if e=='8': s=80-58*(.45*k+.55*sm(k)); p=V(-4.6+6.2*sm(k),YS(s)+6.5,ZS(s)+10.5-1.5*k); q=V(-2.6+4.0*sm(k),YS(s)-9.5,ZS(s)-2.5); return p+h,q,60,-5+10*k,12,8
-    P=lambda c,dx,dy,dz,qx=0,qz=2.6: (V(XC(c)+dx,YS(niv(c,t))+dy,ZS(niv(c,t))+dz),V(XC(c)+qx,YS(niv(c,t)),ZS(niv(c,t))+qz))
+    def P(c,dx,dy,dz,qx=0,qz=2.6):
+        s=niv(c,t)
+        if e in('9b','10b','11b'): s=.35*s+.65*niv(c,(a+b)/2)
+        return V(XC(c)+dx,YS(s)+dy,ZS(s)+dz),V(XC(c)+qx,YS(s),ZS(s)+qz)
     if e=='9': p0,q=P('pr',5.0-1.3*ks,4.2-.2*ks,5.5-.4*ks,.35,2.6); return p0+h,q+V(0,.9,0),62,0,6.0,4
-    if e=='9b': p0,q=P('pr',-1.4+1.6*ks,-9.8-.5*ks,1.1+.3*ks,-.75,2.35); return p0+h,q,60,0,9.6,5.6
+    if e=='9b': p0,q=P('pr',-1.5+.6*ks,-10.4-.9*ks,1.1+.3*ks,-.75,2.35); return p0+h,q,60,0,9.6,5.6
     if e=='10': p0,q=P('pa',-5.0+1.3*ks,4.4-.3*ks,5.6-.4*ks,.1,2.6); return p0+h,q+V(0,-.9,0),62,0,6.2,4
-    if e=='10b': p0,q=P('pa',2.6-1.8*ks,-9.8-.6*ks,1.1+.3*ks,1.65,2.35); return p0+h,q,58,0,9.6,5.6
+    if e=='10b': p0,q=P('pa',2.7-.7*ks,-10.4-.9*ks,1.1+.3*ks,1.65,2.35); return p0+h,q,58,0,9.6,5.6
     if e=='11': p0,q=P('cu',-1.2+1.0*ks,-8.2-.4*ks,1.0+.4*ks,-.2,3.3); return p0+h,q,50,0,8.3,5.6
-    if e=='11b': p0,q=P('cu',-4.4+1.6*ks,-10.4,1.2+.2*ks,-1.35,2.5); return p0+h,q,62,0,9.2,5.6
+    if e=='11b': p0,q=P('cu',-4.4+.7*ks,-10.4-.6*ks,1.2+.2*ks,-1.35,2.5); return p0+h,q,62,0,9.2,5.6
     if e=='12': p=mz((3.4,-9.0,3.6),(1.0,-10.0,4.0),ks); return p+h,V(0,-24,4.6),60,0,11.5,5.6
     if e=='12b': x=float(np.interp(t,[a,TNOM['hn']+.18,TNOM['gt']-.02,TNOM['gt']+.18,TNOM['ni']-.02,TNOM['ni']+.30],[-8.6,-8.0,-2.4,-1.9,6.8,7.2])); m=sm5(t,TNOM['ni']+.35,TNOM['ni']+1.5); p=mz((x*.92,-20.5,1.9),(-1.2,-36.5+1.0*k,13.6),m); q=mz((x,-9.4,3.0),(-1.4,-7.5,4.6),m); return p+h,q,54+10*m,0,11.+18*m,5.6
     if e=='13': k1=sm(k); p=mz(TEL+V(.10,-.50,.40),TEL+V(.03,-.40,.27),k1); return p+h*.1,TEL+V(.02,.16,.085+.03*k1),56,0,float(np.linalg.norm(p-TEL)),5.6

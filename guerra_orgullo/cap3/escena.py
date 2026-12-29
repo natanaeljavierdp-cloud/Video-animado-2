@@ -27,6 +27,7 @@ class Escena:
         # quien se ve en la escalera
         vis=dict.fromkeys(ORD,False); n={c:G.niv(c,t) for c in ORD}
         if e in('8','15','15c','15b','9','9b','10','10b','11','11b'): vis=dict.fromkeys(ORD,True)
+        if e=='8': vis['do']=False
         if e in('9','9b','10','10b','11','11b'): 
             for c in('hn','gt','ni'): vis[c]=False
         if e in('6','7'): vis['do']=True
@@ -67,7 +68,7 @@ class Escena:
         # bailes
         for c,d in s.dz.items():
             v=(c=='do' and e in('6','7','15b')) or (c=='pr' and e=='9b') or (c=='pa' and e=='10b') or (c=='cu' and e in('11','11b')); d.show(v); ver(s.bal[c],v)
-            if v: dx,dy,dz=dict(do=(3.3,-7.2,-2.75),pr=(-2.7,-3.6,-1.45),pa=(2.75,-3.6,-1.45),cu=(-3.1,-3.6,-1.45))[c]; n0=87 if c=='do' else G.BASE[c]+sum(x[2] for x in G.SUB_[c][:-1]); M=T(G.XC(c)+dx,G.YS(n0)+dy,G.ZS(n0)+dz)@S(1.0); setm(s.bal[c],M); d.update(M@R('z',180 if e=='15b' else 0),t)
+            if v: dx,dy,dz=dict(do=(3.3,-7.2,-2.75),pr=(-2.7,-3.6,-1.45),pa=(2.75,-3.6,-1.45),cu=(-3.1,-3.6,-1.45))[c]; n0=87 if c=='do' else G.niv(c,(a+b)/2)-.3; M=T(G.XC(c)+dx,G.YS(n0)+dy,G.ZS(n0)+dz)@S(1.0); setm(s.bal[c],M); d.update(M@R('z',180 if e=='15b' else 0),t)
         # lluvia de comentarios dominicanos
         for i,o in enumerate(s.lluvia):
             v=e=='7'; h1=(i*.618034)%1; h2=(i*.414214+.3)%1; h3=(i*.732051+.1)%1; ta=a-.25+h1*1.9; k=(t-ta)/.95; v=v and 0<k<1; ver(o,v)

@@ -31,7 +31,7 @@ AF=dict(do=9.6)          # altura del asta
 def etiquetas(im,t):
     e,a,b=G.esc(t); L=[]
     if e in('15','15c'): L=list(G.ORD)
-    elif e=='8': L=['pa','cu','hn','gt','ni']
+    elif e=='8': L=['pr','pa','cu']
     elif e=='12b' and t>G.TNOM['ni']+.7: L=['hn','gt','ni']
     elif e in('9','9b'): L=['pr'] if t>G.fin(66)+.35 else []
     elif e in('10','10b'): L=['pa'] if t>G.fin(75)+.35 else []
@@ -43,7 +43,7 @@ def etiquetas(im,t):
         cerca=e not in('8','12b','15','15c'); s=G.niv(c,t); X,Y,Z=G.XC(c)-.9,G.YS(s),G.ZS(s); x,y,z=proy((X,Y,Z+(BAJ if cerca else ALT).get(c,2.0 if cerca else 5.3)),t)
         if z<1 or not(-60<x<1140 and 60<y<1800): continue
         ancha=e in('15','15c','12b'); sz=41 if ancha else 58
-        if e=='8': sz=int(min(max(520/z,26),58)); 
+        if e=='8': sz=int(min(max(620/z,38),58)); 
         q=etiqueta(c,sz); w=q.shape[1]/2; dx=0
         if ancha: dx=DX[c]
         elif cerca: dx=w+22
