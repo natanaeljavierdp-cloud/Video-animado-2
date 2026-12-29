@@ -254,7 +254,7 @@ class Abanderado:
 # ------------------------------------------------------------ publico: personas de verdad, aligeradas e instanciadas
 def aligera(V,F,Mi,h=.030,cabeza=None):
     """agrupa vertices en celdas; devuelve grupo de cada vertice, caras nuevas y material"""
-    hh=np.where(V[:,2]>cabeza-.02,h*.55,h)[:,None]; k=np.floor(V/hh).astype(np.int64)+500; key=(k[:,0]*1000003+k[:,1])*1000003+k[:,2]+np.where(V[:,2]>cabeza-.02,7,0); u,g=np.unique(key,return_inverse=True); f=np.where(F<0,-1,g[np.maximum(F,0)]); o=[];mo=[]
+    hh=np.where(V[:,2]>cabeza-.02,h*.55,h)[:,None]; k=np.floor(V/hh).astype(np.int64)+500; key=(k[:,0]*1000003+k[:,1])*1000003+k[:,2]+np.where(V[:,2]>cabeza-.02,7,0); vm=np.zeros(len(V),np.int64); [vm.__setitem__(np.maximum(F[:,c],0),np.asarray(Mi)) for c in range(F.shape[1])]; key=key*64+vm; u,g=np.unique(key,return_inverse=True); f=np.where(F<0,-1,g[np.maximum(F,0)]); o=[];mo=[]
     for q,m in zip(f,Mi):
         a=[]; [a.append(x) for x in q if x>=0 and x not in a]
         if len(a)>=3: o.append((a+[-1])[:4] if len(a)<4 else a); mo.append(m)
@@ -265,7 +265,7 @@ class Publico:
         cs=[('female','caucasian','b','#c8202c','long'),('male','caucasian','c','#f2eee4','short'),('male','african','d','#1c48b0','short'),('female','caucasian','c','#f2eee4','braids'),('male','caucasian','a','#d8b040','short'),('female','african','d','#e8e0d0','bun'),('male','caucasian','b','#c8202c','short'),('female','caucasian','f','#2a78c8','long')]
         s.M=[];s.H=[]; s.cel=MB(); nF=s.NF
         for i,(g,r,sk,c,h) in enumerate(cs):
-            p=Person('pub%d'%i,g=g,race=r,skin=paises.SK[sk],hair=h,top=(c,.016,.75,.0,-.06),bottom=paises.pants(['#22304e','#38302a','#1c2434','#4a5a74'][i%4])); o=p.obj; me=o.data; n=len(me.vertices); F=np.concatenate(p.mb.f); Mi=np.concatenate(p.mb.m); nu,gr,FF,Mm=aligera(p.V,F,Mi,cabeza=p.B.head['head'][2]); cnt=np.bincount(gr,minlength=nu)[:,None]; UV=np.zeros((nu,2)); uv=np.concatenate(p.mb.uv); UV[gr]=uv; ms=[];hs=[]
+            p=Person('pub%d'%i,g=g,race=r,skin=paises.SK[sk],hair=h,top=(c,.034,.75,.0,-.07),bottom=paises.pants(['#22304e','#38302a','#1c2434','#4a5a74'][i%4])); o=p.obj; me=o.data; n=len(me.vertices); F=np.concatenate(p.mb.f); Mi=np.concatenate(p.mb.m); nu,gr,FF,Mm=aligera(p.V,F,Mi,cabeza=p.B.head['head'][2]); cnt=np.bincount(gr,minlength=nu)[:,None]; UV=np.zeros((nu,2)); uv=np.concatenate(p.mb.uv); UV[gr]=uv; ms=[];hs=[]
             for f in range(nF):
                 t=f/nF; q=2*pi*t; j=abs(sin(q+i))
                 def pose(_,q=q,j=j,i=i):

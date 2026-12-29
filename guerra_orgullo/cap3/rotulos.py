@@ -52,7 +52,7 @@ def etiquetas(im,t):
         if cerca: cy=min(max(y,390),1500)
         if ancha: cy=max(cy,360)
         if cy>780: cx=min(cx,936-w)
-        if ancha and c in('hn','gt','ni'): cx=min(cx,lim-w); lim=cx-w-8
+        if ancha and c in('hn','gt','ni'): cx=min(max(cx,(18 if c!='gt' else 26+etiqueta('hn',sz).shape[1])+w),lim-w); lim=cx-w-8
         pon(im,q,cx,cy,1.,al*min(1,(t-a)*8+.3))
 ALT=dict(do=10.1); BAJ=dict(do=3.9); DX=dict(do=60,pr=-60,pa=70,cu=30,hn=-45,gt=112,ni=90)
 def dibuja(im,t):
