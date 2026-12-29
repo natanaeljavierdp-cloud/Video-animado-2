@@ -28,7 +28,7 @@ def flowers(c,w,d,n,h=.4,cols=((.8,.05,.12),(.9,.35,.02),(.85,.1,.4)),seed=0):
         g.obj('flor',pbr('pet%d'%k,cc,.55),True)
 def facade(x0,w,h,y,col,parent=None,seed=0,side=0,lit=True,floors=2,balc=True,trimc=(.85,.82,.74),d=.5):
     "fachada colonial: portada, ventanas con marco y luz, balcon de madera, zocalo y tejas. mira a -Y"
-    e=empty((x0,y,0),parent); r=random.Random(seed); wall=tx('PaintedPlaster017',.6,col=col,rough=1.); tr=tx('PaintedPlaster017',.8,col=trimc); wd=tx('PaintedWood007A',1.,col=r.choice([(.10,.22,.16),(.24,.09,.04),(.05,.14,.24),(.35,.04,.04)])); gl=[glow('v%d'%i,c,s) for i,(c,s) in enumerate((((1.,.58,.22),5.),((1.,.70,.36),3.),((.08,.07,.06),.6)))]
+    e=empty((x0,y,0),parent); r=random.Random(seed); wall=tx('PaintedPlaster017',.6,col=col,rough=1.); tr=tx('PaintedPlaster017',.8,col=trimc); wd=tx('PaintedWood007A',1.,col=r.choice([(.10,.22,.16),(.24,.09,.04),(.05,.14,.24),(.35,.04,.04)])); gl=[glow('v%d'%i,c,s) for i,(c,s) in enumerate((((1.,.50,.16),2.2),((1.,.62,.28),1.5),((.08,.07,.06),.6)))]
     box((0,d/2,h/2),(w,d,h),wall,0,e); box((0,-.03,.45),(w,.06,.9),tx('PaintedPlaster017',.8,col=tuple(np.array(col)*.35)),.01,e); box((0,-.08,h-.05),(w+.1,.20,.16),tr,.02,e); fh=h/floors; n=max(2,int(w/1.5)); st=w/n; door=r.randrange(n)
     for f in range(floors):
         for i in range(n):
@@ -112,7 +112,7 @@ def casa_rd(parent=None,col=(.05,.50,.52),col2=(.80,.16,.28)):
     for x in(-.58,.58): box((x,-.04,z0+1.06),(.13,.20,2.16),tr,.008,e)
     box((0,-.04,z0+2.16),(1.32,.20,.13),tr,.008,e); d=empty((-.52,.02,z0),e); d.rotation_euler=(0,0,1.95); box((.52,0,1.04),(1.02,.05,2.06),dc,.006,d); [box((.52,-.03,z_),(.70,.02,.46),dc,.01,d) for z_ in(.42,1.05,1.66)]
     for x in(-1.9,1.9):
-        box((x,-.05,z0+1.42),(1.12,.18,1.34),tr,.008,e); box((x,-.07,z0+1.42),(.92,.17,1.16),glow('vl',(1.,.60,.24),4.),0,e)
+        box((x,-.05,z0+1.42),(1.12,.18,1.34),tr,.008,e); box((x,-.07,z0+1.42),(.92,.17,1.16),glow('vl',(1.,.50,.16),1.7),0,e)
         for s in(1,-1):
             g=Geo(); [g.box((0,0,-.52+k*.088),(.42,.012,.075)) for k in range(13)]; g.box((-.22,0,0),(.05,.05,1.2)); g.box((.22,0,0),(.05,.05,1.2)); o=g.obj('persiana',dc,parent=e,loc=(x+s*.70,-.13,z0+1.42)); o.rotation_euler=(0,0,-s*.25)
         for k in(-.23,0,.23): box((x+k,-.165,z0+1.42),(.03,.02,1.16),tr,0,e)

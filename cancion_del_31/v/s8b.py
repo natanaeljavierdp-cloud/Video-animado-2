@@ -10,13 +10,13 @@ def build():
     r=np.random.default_rng(3); g=Geo(); [g.tube((.0,0,.25+k*.24),(0,0,.62+k*.24),.42*(1-k/7.5),.05*(1-k/8),18) for k in range(7)]; tree=g.obj('arbol',tx('Grass004',2.,mul=(.25,.6,.3)),loc=(1.45,3.3,.1)); 
     for k in range(60): z=r.uniform(.3,2.0); a=r.uniform(0,6.28); rr=.44*(1-(z-.2)/2.0); ball(.022,glow('lz',[(1.,.3,.1),(1.,.8,.3),(.3,.6,1.)][k%3],18.),(1.45+rr*math.cos(a),3.3+rr*math.sin(a),z+.1),None,8)
     light('AREA',(0,2.4,2.8),210,(1.,.62,.28),2.2,(0,2.,0)); light('AREA',(0,3.6,1.5),95,(1.,.60,.26),1.6,(0,-1.,1.)); light('SUN',(0,0,0),.16,(.4,.55,1.),.2,(.3,1,-.7)); light('AREA',(-3.,-4.,3.2),26,(.40,.55,1.),2.,(0,0,1.))
-    gltf('potted_plant_01',(-1.32,-.42,0),.4,h=.72); gltf('potted_plant_01',(1.36,-.40,0),1.6,h=.60); bulbs((-3.4,-.25,3.1),(3.4,-.25,3.1),.28,19,.032,st=16.)
+    gltf('potted_plant_01',(-1.32,-.42,0),.4,h=.72); gltf('potted_plant_01',(1.36,-.40,0),1.6,h=.60); bulbs((-3.4,-.25,3.1),(3.4,-.25,3.1),.28,19,.032,st=7.)
     A_=person('female','old',1.56,(.42,.10,.16),(.1,.08,.1),hair=(.16,.15,.15),skirt=(.14,.10,.22)); B_=person('male','young',1.75,(.10,.22,.34),(.04,.05,.09)); sil=[]
     fireworks([(-7,40,17,t0-.2,1),(6,42,20,t0+.8,2),(-4,40,22,t0+1.6,0),(8,41,17,t0+2.4,3)],7,18.,150); confetti(220,(0,-1.4,1.7),(3.,2.2,3.4),.013,9,.35,None,.2); cam=camera(38,5,3.4)
     def hug(d,t,ph):   # d>0 hijo (brazos por encima), d<0 madre (brazos por la cintura)
         b=.02*math.sin(t*2.1+ph); P={}
         for q,g in(('L',1),('R',-1)): 
-            P['upperarm01.'+q]=rx((-1.05 if d>0 else -1.00)+b)@ry(g*.66); P['lowerarm01.'+q]=rz(g*-(1.05 if d>0 else .95))@rx(-.30)
+            P['upperarm01.'+q]=rx((-1.22 if d>0 else -.92)+b)@ry(g*.66); P['lowerarm01.'+q]=ry(g*(1.02 if d>0 else 1.0))@rx(.05)
         P['spine05']=rx(.10 if d>0 else .02); P['spine03']=rx(.07 if d>0 else .03); P['neck01']=rx(.12)@rz(.18*(1 if d>0 else -1)); P['head']=rx(.24 if d>0 else .10)@ry(.20 if d>0 else -.14); return grip(P,.3,-.3)
     def up(t):
         u=t-t0; sw=.018*math.sin(u*1.5); k=ss(-.2,.55,u); gp=lerp(.27,.145,k); ground(A_,hug(-1,t,0),-gp+sw,.02,.10,math.pi/2+.10); ground(B_,hug(1,t,1),gp+sw,.02,.10,-math.pi/2+.10)

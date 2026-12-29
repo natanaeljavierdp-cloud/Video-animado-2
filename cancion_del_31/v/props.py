@@ -29,7 +29,7 @@ def vinyl(R=.15,lines=(('CAPITAL',-.58,.085),('CURIOSO',.58,.085)),parent=None,b
     g=Geo(); g.lathe([(R*.03,0),(R*.03,R*.05),(R*.02,R*.06),(1e-4,R*.062)],n=20); g.obj('eje',chrome(),True,parent=e); return e
 def turntable(parent=None):
     "tocadiscos de maleta de los anos 50. Centro del plato en (0,0,.115)"
-    e=empty(parent=parent); wood=tx('Wood049',3.2,rough=.55,Coat_Weight=.6,Coat_Roughness=.12); lea=tx('Leather026',4.,col=(.42,.05,.035),rough=.8)
+    e=empty(parent=parent); wood=tx('Wood049',3.2,rough=.55,Coat_Weight=.6,Coat_Roughness=.12); lea=tx('Leather026',4.,col=(.30,.022,.018),rough=1.,bump=.35)
     box((.03,0,.045),(.50,.40,.09),lea,.012,e); box((.03,0,.094),(.485,.385,.012),wood,.004,e)
     for y in(-.199,): 
         g=Geo(); [g.box((-.17+i*.0125,y,.045),(.005,.006,.055)) for i in range(20)]; g.obj('rejilla',brass(),True,.001,e)
@@ -100,7 +100,7 @@ def _pauta(im,d,seed=0,notes=True,title=None):
         y+=165
 def notebook(parent=None,W=.17,H=.24,title=None,notes=True,cover=(.20,.05,.035),seed=0):
     "cuaderno de musica; bisagra en x=0, tapa hacia +x. devuelve raiz, tapa (rot Y 0 cerrado, -pi abierto)"
-    e=empty(parent=parent); lea=tx('Leather026',6.,col=cover,rough=.75); pg=paper('pag%d'%seed,lambda i,d:_pauta(i,d,seed,notes)); pg2=paper('pagb%d'%seed,lambda i,d:_pauta(i,d,seed+9,notes)); ed=pbr('canto',(.72,.64,.48),.85)
+    e=empty(parent=parent); lea=tx('Leather026',4.,col=cover,rough=1.1,bump=.25); pg=paper('pag%d'%seed,lambda i,d:_pauta(i,d,seed,notes)); pg2=paper('pagb%d'%seed,lambda i,d:_pauta(i,d,seed+9,notes)); ed=pbr('canto',(.72,.64,.48),.85)
     box((W/2,0,.0025),(W,H,.005),lea,.002,e); box((W/2-.001,0,.0135),(W-.012,H-.010,.017),ed,.0015,e); plane(W-.014,H-.012,pg,(W/2-.001,0,.0224),parent=e)
     g=Geo(); g.tube((0,-H/2,.0135),(0,H/2,.0135),.0135,.0135,24); g.obj('lomo',lea,True,parent=e)
     c=empty((0,0,.0245),e); box((W/2,0,.0025),(W,H,.005),lea,.002,c); 
@@ -120,7 +120,7 @@ def vueltiao(parent=None,R=.20):
     pr=[(R,.026),(R*.99,.021),(R*.90,.012),(R*.72,.004),(R*.56,.004),(R*.505,.012),(R*.49,.03),(R*.475,.065),(R*.455,.098),(R*.42,.112),(R*.36,.116),(R*.28,.108),(R*.15,.100),(1e-4,.098)]
     n=128; a=np.arange(n)*2*np.pi/n; V=[];
     for rr,z_ in pr:
-        w=max(0,(rr/R-.56)/.44); V.append(np.c_[rr*np.cos(a)*.96,rr*np.sin(a)*1.06,z_+w*w*.040*(np.cos(2*a)*1.0)+(0 if rr>R*.44 else -.010*np.exp(-(rr*np.cos(a)/(R*.12))**2)*(rr<R*.40))])
+        w=max(0,(rr/R-.56)/.44); V.append(np.c_[rr*np.cos(a)*.96,rr*np.sin(a)*1.06,z_*(1 if rr<R*.8 else .5)+w*w*.030*(1.05+np.cos(2*a))+(0 if rr>R*.44 else -.010*np.exp(-(rr*np.cos(a)/(R*.12))**2)*(rr<R*.40))])
     g=Geo(); g.loft([x[::-1] for x in V],False); o=g.obj('vueltiao',q.m,True,parent=e); m=o.modifiers.new('s','SUBSURF'); m.levels=m.render_levels=1; so=o.modifiers.new('t','SOLIDIFY'); so.thickness=.0035
     g=Geo(); g.lathe([(R*.508,.012),(R*.502,.020),(R*.494,.034),(R*.490,.034)],n=96); b=g.obj('cinta',pbr('cinta',(.015,.012,.012),.6),True,parent=e); b.scale=(.965,1.065,1); return e
 def flute(parent=None,L=.42):
@@ -168,17 +168,17 @@ def acordeon(parent=None):
 PAPEL=[(.85,.03,.10),(.95,.45,.02),(.02,.35,.12),(.02,.10,.50),(.60,.03,.35),(.90,.70,.05),(.85,.82,.75)]
 def _picado(k):
     def fn(im,d):
-        W,H=im.size; d.rectangle((0,0,W,H),fill=255)
+        W,H=im.size; d.rectangle((0,0,W,H),fill=(255,)*3)
         r=random.Random(k); c=W/2
-        for i in range(6): x=W*(i+.5)/6; d.polygon([(x-26,H),(x+26,H),(x,H-44)],fill=0)
+        for i in range(6): x=W*(i+.5)/6; d.polygon([(x-26,H),(x+26,H),(x,H-44)],fill=(0,)*3)
         for y in(26,H-92):
-            for i in range(11): x=W*(i+.5)/11; d.ellipse((x-9,y-9,x+9,y+9),fill=0)
+            for i in range(11): x=W*(i+.5)/11; d.ellipse((x-9,y-9,x+9,y+9),fill=(0,)*3)
         for i in range(8+2*(k%3)):
-            n=8+2*(k%3); a=i*2*math.pi/n; x,y=c+92*math.cos(a),H*.42+92*math.sin(a); u=(math.cos(a),math.sin(a)); p=(-u[1],u[0]); d.polygon([(x-u[0]*42,y-u[1]*42),(x+p[0]*17,y+p[1]*17),(x+u[0]*42,y+u[1]*42),(x-p[0]*17,y-p[1]*17)],fill=0)
-        d.ellipse((c-26,H*.42-26,c+26,H*.42+26),fill=0); d.ellipse((c-14,H*.42-14,c+14,H*.42+14),fill=255)
+            n=8+2*(k%3); a=i*2*math.pi/n; x,y=c+92*math.cos(a),H*.42+92*math.sin(a); u=(math.cos(a),math.sin(a)); p=(-u[1],u[0]); d.polygon([(x-u[0]*42,y-u[1]*42),(x+p[0]*17,y+p[1]*17),(x+u[0]*42,y+u[1]*42),(x-p[0]*17,y-p[1]*17)],fill=(0,)*3)
+        d.ellipse((c-26,H*.42-26,c+26,H*.42+26),fill=(0,)*3); d.ellipse((c-14,H*.42-14,c+14,H*.42+14),fill=(255,)*3)
         for sx in(.14,.86):
-            for sy in(.18,.66): x,y=W*sx,H*sy; d.polygon([(x,y-26),(x+20,y),(x,y+26),(x-20,y)],fill=0)
-        for i in range(9): x=W*(i+.5)/9; d.ellipse((x-13,H*.80-20,x+13,H*.80+20),fill=0) if i%2 else d.rectangle((x-8,H*.80-16,x+8,H*.80+16),fill=0)
+            for sy in(.18,.66): x,y=W*sx,H*sy; d.polygon([(x,y-26),(x+20,y),(x,y+26),(x-20,y)],fill=(0,)*3)
+        for i in range(9): x=W*(i+.5)/9; d.ellipse((x-13,H*.80-20,x+13,H*.80+20),fill=(0,)*3) if i%2 else d.rectangle((x-8,H*.80-16,x+8,H*.80+16),fill=(0,)*3)
     return canvas('pic%d'%k,480,400,fn)
 _pm={}
 def papelm():

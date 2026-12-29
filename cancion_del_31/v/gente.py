@@ -1,7 +1,7 @@
 from lib import *; from human import *
 def cm(c,r=.85): return tx('Fabric030',6.,col=tuple(c),rough=r)
 def person(sex='female',age='young',h=1.65,top=(.6,.1,.1),legs=(.05,.08,.18),skin=(.36,.20,.12),hair=(.02,.014,.01),shoes=(.05,.04,.04),skirt=None,race='caucasian',puff=.012,**k):
-    T=[(f'{race}-{sex}-{age}',1.),(f'universal-{sex}-{age}-averagemuscle-averageweight',1.)]; o=dict(top=cm(top),legs=cm(legs),skin=pbr('piel',skin,.5,Subsurface_Weight=.08),shoes=pbr('zap',shoes,.45),hair=pbr('pelo',hair,.5),hem=.52,hairz=.86 if sex=='male' else .82)
+    T=[(f'{race}-{sex}-{age}',1.),(f'universal-{sex}-{age}-averagemuscle-averageweight',1.)]; o=dict(top=cm(top),legs=cm(legs),skin=pbr('piel',skin,.5,Subsurface_Weight=.08),shoes=pbr('zap',shoes,.45),hair=pbr('pelo',hair,.7),hem=.52,hairz=.925 if sex=='male' else .85,eye=pbr('ojo',(.7,.68,.64),.2),iris=pbr('iris',(.03,.015,.01),.1))
     if skirt: o['skirt']=cm(skirt)
     o.update(k); H=Human(T,o,h,puff=puff); d=H.v[:,2]<.12*h; H.foot=np.where(d)[0]; return H
 def longhair(H,L=.30,col=(.02,.014,.010)):
@@ -12,7 +12,7 @@ def longhair(H,L=.30,col=(.02,.014,.010)):
         rr=R*(.80+.28*th)
         for k in range(8): u=k/7; p.append((rr*1.0*math.cos(a)*(1+.10*u),cy+.01+rr*1.12*math.sin(a)*(1-.10*u)+.035*u*max(0,math.sin(a)),z0-L*u*(1-.15*abs(math.cos(a)))+.006*math.sin(9*u+i)))
         for u,v in zip(p[:-1],p[1:]): g.tube(u,v,.0095,.0085,6,False)
-    return g.obj('melena',pbr('melena',col,.38,Sheen_Weight=.3),True)
+    return g.obj('melena',pbr('melena',col,.62),True)
 def attach(o,H,b='head'):
     i=H.ix[b];R_=H.Rg[i];T_=H.Tg[i]-R_@H.head[i];m=Matrix.Identity(4)
     for a in range(3):

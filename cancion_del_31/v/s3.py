@@ -19,17 +19,17 @@ def build():
     for i in range(4):
         for s_ in(-1,1): e=facade(0,6.2,5.6,0,col[(i+(s_>0))%4],seed=i*2+(s_>0)); e.location=(s_*7.2,3+i*6.3,0); e.rotation_euler=(0,0,-s_*math.pi/2)
     for i,y in enumerate((-1.2,1.8,5.,9.,13.5)): papel((-6.2,y,5.0+.2*i),(6.2,y,5.0+.2*i),.75,17,.42,.52,i)
-    for i,y in enumerate((0,3.2,7.,11.,16.)): bulbs((-6.4,y,5.7),(6.4,y,5.7),.55,17,.055,st=16.)
+    for i,y in enumerate((0,3.2,7.,11.,16.)): bulbs((-6.4,y,5.7),(6.4,y,5.7),.55,17,.055,st=7.)
     light('AREA',(0,18,1.),1900,(1.,.55,.22),6.,(0,26,7)); light('AREA',(0,3,9),900,(1.,.66,.36),8.,(0,6,0)); light('SUN',(0,0,0),.25,(.4,.55,1.),.2,(.4,.6,-1)); light('AREA',(-3,-5,4),520,(1.,.78,.55),2.,(0,2.4,3.)); light('AREA',(3.5,5,5.),260,(.5,.65,1.),2.,(0,2,3.))
-    fb=flag('Mexico',2.05,(-1.75,3.,2.15),.0,6.4,.4,1.15,.05,freq=1.1)
+    fb=flag('Mexico',2.05,(-1.75,3.,2.55),.0,6.8,.4,1.15,.05,freq=1.1)
     ks=[person('male','young',1.74,(.7,.68,.6),(.04,.05,.09)),person('female','young',1.60,(.62,.06,.20),(.05,.05,.1),skirt=(.55,.05,.16)),person('male','young',1.70,(.12,.25,.40),(.10,.07,.05)),person('female','young',1.62,(.85,.55,.08),(.1,.1,.1),skirt=(.10,.32,.25)),person('male','child',1.25,(.7,.1,.08),(.05,.06,.1))]
     PP=[(-2.2,11,.2),(-1.3,11.4,-.3),(1.9,12.2,.5),(2.7,11.8,-.2),(-.2,14.5,.1)]
     confetti(900,(0,4,3.2),(8,12,6.5),.022,5,.55); fireworks([(-5,46,20,t0-.4,1),(5,48,22,t0+.5,0),(-1,46,24,t0+1.3,3),(6,46,19,t0+2.0,2),(-6,47,22,t0+2.7,4),(1,46,22,t0+3.4,1)],7.5,22.,180)
-    vn=vinyl(.62,(('EL AÑO',-.52,.19),('VIEJO',.52,.19)),bg=(188,28,30)); 
+    vn=vinyl(.56,(('EL AÑO',-.52,.19),('VIEJO',.52,.19)),bg=(188,28,30)); 
     light('AREA',(1.6,-3.6,3.2),70,(1.,.85,.65),.7,(0,-1.2,1.6)); cam=camera(33,6,2.8)
     def up(t):
         u=t-t0; 
         for H,(x,y,a),i in zip(ks,PP,range(9)): ground(H,cheer(i*1.7,t,.55+.4*(i%2)) if i%2 else walk(t*.9+i*.3,.6),x,y-(u*.5 if i%2==0 else 0),0,math.pi+a)
-        k=out(1.30,1.95,u); vn.location=(.03+.02*math.sin(u*1.7),-1.55,lerp(-.4,1.63,k)+.015*math.sin(u*2.2)); tilt=Matrix.Rotation(math.radians(82-5*math.sin(u*1.1)),4,'X'); sw=Matrix.Rotation(lerp(-1.6,.10*math.sin(u*1.4),k),4,'Z'); vn.rotation_euler=(sw@tilt@Matrix.Rotation(-.55*math.sin((u-2.4)*.55),4,'Z')).to_euler()
-        L=np.array((lerp(1.5,.0,ss(0,1.9,u)),lerp(-6.8,-4.6,ss(0,4.7,u)),lerp(1.2,1.72,ss(0,1.8,u))))+shake(t,.012); T_=np.array((0,lerp(3.,-1.55,ss(.9,2.,u)),lerp(3.35,2.0,ss(.9,2.,u)))); look(cam,L,T_,.02*math.sin(u)); cam.data.dof.focus_distance=lerp(9.6,float(np.linalg.norm(L-np.array(vn.location)))-.02,ss(1.2,1.9,u)); cam.data.dof.aperture_fstop=lerp(4.,1.4,ss(1.2,1.9,u))
+        k=out(1.30,1.95,u); vn.location=(.03+.02*math.sin(u*1.7),-1.55,lerp(-.4,1.36,k)+.015*math.sin(u*2.2)); vn.location.z+=-9*(k<=.01); tilt=Matrix.Rotation(math.radians(82-5*math.sin(u*1.1)),4,'X'); sw=Matrix.Rotation(lerp(-1.6,.10*math.sin(u*1.4),k),4,'Z'); vn.rotation_euler=(sw@tilt@Matrix.Rotation(-.55*math.sin((u-2.4)*.55),4,'Z')).to_euler()
+        L=np.array((lerp(1.5,.0,ss(0,1.9,u)),lerp(-6.8,-4.6,ss(0,4.7,u)),lerp(1.2,1.72,ss(0,1.8,u))))+shake(t,.012); T_=np.array((0,lerp(3.,-1.55,ss(.9,2.,u)),lerp(3.45,1.98,ss(.9,2.,u)))); look(cam,L,T_,.02*math.sin(u)); cam.data.dof.focus_distance=lerp(9.6,float(np.linalg.norm(L-np.array(vn.location)))-.02,ss(1.2,1.9,u)); cam.data.dof.aperture_fstop=lerp(4.,1.4,ss(1.2,1.9,u))
     return up

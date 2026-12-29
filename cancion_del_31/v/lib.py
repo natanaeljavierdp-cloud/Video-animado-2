@@ -15,7 +15,7 @@ def reset(exposure=0.,volume=False):
     e=s.eevee; e.taa_render_samples=48; e.use_raytracing=True; e.ray_tracing_method='SCREEN'; e.ray_tracing_options.resolution_scale='2'; e.ray_tracing_options.use_denoise=True
     e.use_shadows=True; e.shadow_ray_count=2; e.shadow_step_count=6
     e.volumetric_tile_size='8'; e.volumetric_samples=64; e.volumetric_start=.1; e.volumetric_end=2000; e.use_volume_custom_range=True; e.use_volumetric_shadows=False
-    s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; s.view_settings.exposure=exposure
+    s.view_settings.view_transform=os.environ.get('VT','Khronos PBR Neutral'); s.view_settings.exposure=exposure
     s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.compression=15
     return s
 def bloom(s,strength=.35,threshold=1.,size=.6):
@@ -221,6 +221,12 @@ def fogbox(c,d,density,col=(.55,.67,.93),aniso=.25,zfall=None,emi=0.):
     q.t.links.new(v.outputs[0],q.o.inputs[1]); g=Geo(); g.box(c,d); return g.obj('neblina',q.m)
 
 # ---- anadidos para "La cancion del 31"
+_L={}
+def lum(name):
+    if name not in _L:
+        from PIL import Image
+        a=np.asarray(Image.open(A('tex',name+'_Color.jpg')).convert('RGB').resize((128,128)),float)/255; a=np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4).mean((0,1)); _L[name]=float(a@[.2126,.7152,.0722])
+    return _L[name]
 def tx(name,scale=1.,col=None,rough=1.,bump=1.,metal=0.,proj='box',mul=None,sat=1.,**k):
     "material PBR de ambientCG (CC0) por proyeccion de caja en coordenadas de objeto"
     q=M(name); P=q.coord('Object' if proj=='box' else 'UV'); mp=q.n('ShaderNodeMapping',ins={'Vector':P,'Scale':(scale,)*3}).outputs[0]
@@ -233,7 +239,7 @@ def tx(name,scale=1.,col=None,rough=1.,bump=1.,metal=0.,proj='box',mul=None,sat=
     c=im('Color')
     if sat!=1: c=q.n('ShaderNodeHueSaturation',ins={'Saturation':sat,'Color':c}).outputs[0]
     if mul is not None: c=q.mix(1.,c,mul,'MULTIPLY')
-    if col is not None: g=q.n('ShaderNodeRGBToBW',ins={0:c}).outputs[0]; g=q.math('MULTIPLY',g,2.); c=q.mix(1.,q.n('ShaderNodeCombineColor',ins={0:g,1:g,2:g}).outputs[0],col,'MULTIPLY')
+    if col is not None: g=q.n('ShaderNodeRGBToBW',ins={0:c}).outputs[0]; g=q.math('MULTIPLY',g,1./lum(name)); c=q.mix(1.,q.n('ShaderNodeCombineColor',ins={0:g,1:g,2:g}).outputs[0],col,'MULTIPLY')
     r=im('Roughness','Non-Color'); h=im('Displacement','Non-Color')
     ins=dict(Base_Color=c,Metallic=metal,**k)
     ins['Roughness']=q.math('MULTIPLY',r,rough) if r is not None else .6*rough
@@ -275,20 +281,20 @@ def confetti(n,c,d,size=.012,seed=0,speed=.5,stop=None,em=.25):
         a=ph[:,0]+w[:,0]*t; b=ph[:,1]+w[:,1]*t; U=np.c_[np.cos(a),np.sin(a),.0*a]*sz; V=np.c_[-np.sin(a)*np.cos(b),np.cos(a)*np.cos(b),np.sin(b)]*sz*.7; put(q+np.array(c),U,V)
     HAND.append(up); return o
 FWC=[(1.,.30,.10),(1.,.72,.25),(.35,.6,1.),(1.,.95,.85),(1.,.12,.12)]
-def fireworks(spots,size=6.,st=14.,n=150,dur=2.2,cam=None,stop=None):
+def fireworks(spots,size=6.,st=6.,n=150,dur=2.2,cam=None,stop=None):
     "spots: (x,y,z,t0,color). Chispas con estela que se abren, caen y se apagan"
     for k,(x,y,z,t0,ci) in enumerate(spots):
         r=np.random.default_rng(k+5); d=r.normal(0,1,(n,3)); d/=np.linalg.norm(d,axis=1)[:,None]; d*=r.uniform(.80,1.,(n,1))*size; q=M('fw',True); T_=q.driver(); sp=q.n('ShaderNodeObjectInfo'); q.emit(FWC[ci%5],T_); m2=M('fw2',True); T2=m2.driver(); m2.emit((1.,.9,.7),T2)
         m=11; o,put=cloud('fuego',n*m,None,[q.m,m2.m] if ci%2 else [q.m]); o.visible_shadow=False
         def up(t,o=o,put=put,d=d,t0=t0,T_=T_,T2=T2,p=np.array((x,y,z),float),r=np.random.default_rng(k)):
-            u=(t if stop is None else min(t,stop))-t0; o.hide_render=not 0<u<dur
+            u=(t if stop is None else min(t,stop))-t0; o.hide_render=not .04<u<dur
             if o.hide_render: return
             C=[];U=[];W_=[]
             for j in range(m):
                 v=max(0,u-j*.035); e=1-math.exp(-v*2.6); c=p+d*e+np.array((0,0,-.10*size*v*v)); C.append(c); f=(1-j/m)*(1-u/dur)**.4; s=size*.013*f; U.append(np.tile((s,0,0),(n,1))); W_.append(np.tile((0,0,s),(n,1)))
-            C=np.stack(C,1).reshape(-1,3); put(C,np.stack(U,1).reshape(-1,3),np.stack(W_,1).reshape(-1,3)); a=st*math.exp(-u*1.5)*(1.+.25*math.sin(u*47)); T_.default_value=a; T2.default_value=a*1.2
+            C=np.stack(C,1).reshape(-1,3); put(C,np.stack(U,1).reshape(-1,3),np.stack(W_,1).reshape(-1,3)); a=.36*st*math.exp(-u*1.2)*(1.+.25*math.sin(u*47)); T_.default_value=a; T2.default_value=a*1.2
         HAND.append(up)
-def bulbs(a,b,sag=.3,n=12,r=.03,col=(1.,.55,.20),st=18.,cable=True,parent=None,sway=0.):
+def bulbs(a,b,sag=.3,n=12,r=.03,col=(1.,.50,.16),st=7.,cable=True,parent=None,sway=0.):
     p=catenary(a,b,sag,n*2+1); m=glow('bomb',col,st)
     if cable: curve(p,.004+r*.1,pbr('cable',(.01,.01,.01),.6),parent)
     g=Geo(); [g.lathe([(1e-4,-r*1.3),(r*.8,-r*.8),(r,0),(r*.6,r*.8),(r*.35,r*1.3)],p[i]-np.array((0,0,r*1.4)),12) for i in range(1,len(p),2)]; return g.obj('bombillos',m,True,parent=parent)

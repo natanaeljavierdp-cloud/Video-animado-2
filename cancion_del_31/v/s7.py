@@ -4,7 +4,7 @@ def build():
     plane(60,80,tx('PavingStones128',.45,rough=.42,mul=(.7,.6,.52)),(0,25,0)); cs=[(.72,.38,.02),(.04,.26,.50),(.68,.10,.06),(.08,.38,.28),(.70,.18,.34),(.80,.62,.36)]
     for i in range(6):
         for sg in(-1,1): e=facade(0,5.6,5.8+.5*((i*7+sg)%3),0,cs[(i+(sg>0)*3)%6],seed=20+i*2+(sg>0)); e.location=(sg*3.7,1.+i*5.7,0); e.rotation_euler=(0,0,-sg*math.pi/2)
-    for i in range(8): y=.5+i*3.2; bulbs((-3.3,y,4.5),(3.3,y+.6,4.6),.5,13,.05,st=15.,col=[(1.,.55,.2),(1.,.75,.35),(1.,.35,.15)][i%3])
+    for i in range(8): y=.5+i*3.2; bulbs((-3.3,y,4.5),(3.3,y+.6,4.6),.5,13,.05,st=7.,col=[(1.,.55,.2),(1.,.75,.35),(1.,.35,.15)][i%3])
     for i in range(3): # guirnaldas de banderines amarillo, azul y rojo
         y=2.+i*4.5; p=catenary((-3.3,y,4.0),(3.3,y,4.0),.45,21); curve(p,.006,pbr('h',(.6,.6,.6),.8))
         for k in range(20): 
@@ -16,7 +16,7 @@ def build():
     for i,(sx,h,tp,lg) in enumerate(kinds):
         p=person(sx,'young',h,tp,lg); q=None
         if sx=='female': q=longhair(p,.28)
-        if i in(0,4): e=empty(); vh=vueltiao(e,.185); vh.location=(0,p.V[p.V[:,2]>p.h-.2][:,1].mean(),p.h-.115); q=e
+        if i in(0,4): e=empty(); vh=vueltiao(e,.195); vh.location=(0,p.V[p.V[:,2]>p.h-.2][:,1].mean(),p.h-.085); q=e
         H.append((p,q))
     confetti(1500,(0,3.5,2.6),(6,9,5.4),.017,5,.7,F,.3); fireworks([(-2.,60,30,t0-.3,1),(3,62,34,t0+.5,0),(-3,60,36,t0+1.1,3),(2,60,30,F-.35,1)],10,20.,180,2.6,None,F)
     for h_ in HAND[:]: pass
