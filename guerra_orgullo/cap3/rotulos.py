@@ -51,6 +51,7 @@ def etiquetas(im,t):
         cx=min(max(x+dx,w+24),1056-w); cy=y-q.shape[0]*.62
         if cerca: cy=min(max(y,390),1500)
         if ancha: cy=max(cy,360)
+        if e=='8' and c=='cu': cy-=q.shape[0]+4
         if cy>780: cx=min(cx,936-w)
         if ancha and c in('hn','gt','ni'): cx=min(max(cx,(18 if c!='gt' else 26+etiqueta('hn',sz).shape[1])+w),lim-w); lim=cx-w-8
         pon(im,q,cx,cy,1.,al*min(1,(t-a)*8+.3))
