@@ -11,5 +11,5 @@ def build():
     for z,sg,y in((2.85,.35,1.9),(3.2,.45,2.2)): bulbs((-3,y,z),(3,y,z),sg,19,.034,st=7.)
     confetti(420,(0,.5,1.7),(3.4,2.6,3.2),.012,4,.4,None,.25); cam=camera(36,2.,2.6); ta=T(21.0)-t0
     def up(t):
-        u=t-t0; k=ss(ta-.15,ta+.65,u); z=ss(2.35,3.5,u); L=lerp(np.array((-.05-.30*ss(0,1.6,u),-1.62,1.32)),np.array((.12+.28*ss(ta,3.3,u),-1.62,1.42)),k); T_=lerp(np.array((-.58,.2,1.42)),np.array((.58,.2,1.40)),k); L=lerp(L,np.array((0,-3.55,1.60)),z)+shake(t,.004); T_=lerp(T_,np.array((0,.4,1.45)),z); look(cam,L,T_,.02*math.sin(u*1.3)); cam.data.dof.focus_distance=lerp(1.5,3.8,z); cam.data.dof.aperture_fstop=lerp(3.4,6.,z)
+        u=t-t0; k=ss(ta-.15,ta+.65,u); z=ss(2.10,3.05,u); L=lerp(np.array((-.05-.30*ss(0,1.6,u),-1.62,1.32)),np.array((.12+.28*ss(ta,3.3,u),-1.62,1.42)),k); T_=lerp(np.array((-.58,.2,1.42)),np.array((.58,.2,1.40)),k); L=lerp(L,np.array((0,-3.95-.25*max(0,u-2.6),1.60)),z)+shake(t,.004); T_=lerp(T_,np.array((0,.4,1.45)),z); look(cam,L,T_,.02*math.sin(u*1.3)); cam.data.dof.focus_distance=lerp(1.5,4.3,z); cam.data.dof.aperture_fstop=lerp(3.4,6.,z)
     return up

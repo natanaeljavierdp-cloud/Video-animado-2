@@ -19,6 +19,20 @@ def attach(o,H,b='head'):
         for c in range(3):m[a][c]=R_[a,c]
         m[a][3]=T_[a]
     o.matrix_world=m
+def reach(H,side,root,yaw,base,target,x0):
+    "cinematica inversa del brazo: angulos (hombro rx, hombro ry, codo ry, codo rx) para llevar la muneca a un punto"
+    from scipy.optimize import minimize
+    names=H.names; chain=[]; i=H.ix['wrist.'+side]
+    while i>=0: chain.append(i); i=H.par[i]
+    chain=chain[::-1]
+    def fk(a):
+        P=dict(base); P['upperarm01.'+side]=rx(a[0])@ry(a[1]); P['lowerarm01.'+side]=ry(a[2])@rx(a[3]); R=T=None
+        for i in chain:
+            L=P.get(names[i],np.eye(3)); p=H.par[i]
+            if p<0: R=rz(yaw)@L; T=np.array(root,float)+rz(yaw)@H.head[i]
+            else: T=T+R@(H.head[i]-H.head[p]); R=R@L
+        return T
+    x0=np.array(x0,float); r=minimize(lambda a:np.sum((fk(a)-target)**2)*60+.02*np.sum((a-x0)**2),x0,method='Nelder-Mead',options=dict(maxiter=500)); return r.x,float(np.linalg.norm(fk(r.x)-target))
 def cheer(ph,t,amp=1.):
     "celebra con los brazos arriba, saltando un poco"
     P={}; b=math.sin(t*7.5+ph)

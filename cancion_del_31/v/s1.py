@@ -1,7 +1,7 @@
 from deco import *; import plan
 def build():
     s=reset(.25); bloom(s,.45,1.6,.55); world(.55,'wooden_lounge',(.30,.38,.62),1.2); F0=plan.F0
-    wd=tx('WoodFloor040',1.6,rough=.55,mul=(.75,.62,.5),Coat_Weight=.3,Coat_Roughness=.2); box((0,.10,-.03),(2.4,1.35,.06),wd,.01)
+    wd=tx('WoodFloor040',1.6,rough=.55,mul=(.75,.62,.5),Coat_Weight=.3,Coat_Roughness=.2); box((0,-.55,-.03),(2.6,2.7,.06),wd,.01)
     # pared con ventana a la noche
     W=tx('PaintedPlaster017',1.1,col=(.045,.13,.20)); Y=.86; a,b,c,d=-.62,.20,.30,1.42
     for q,w in(((-1.6,Y,.8),(1.96,.12,3.)),((1.1,Y,.8),(1.8,.12,3.)),(((a+b)/2,Y,-.35),(b-a,.12,1.3)),(((a+b)/2,Y,2.0),(b-a,.12,1.16))): box(q,w,W,0)
@@ -25,8 +25,8 @@ def build():
     for i in range(4): box((-.47+.006*i,-.06-.012*i,.004+.0045*i),(.31,.31,.0035),imgmat(label((('FIESTA',0.,.16),),[(20,60,110),(200,140,40),(150,30,35),(30,90,70)][i]),.6),.0006,None,.2+.16*i)
     light('POINT',(-.42,.24,.36),5.,(1.,.48,.16),.02); light('AREA',(.75,-.7,1.15),26,(1.,.70,.42),.35,(0,0,.1)); light('AREA',(-1.1,-.3,.8),9,(.35,.55,1.),.6,(0,0,.15)); light('AREA',(-.2,Y-.2,1.3),12,(.55,.70,1.),.7,(0,0,.1)); fl=light('AREA',(-.2,Y+.5,1.0),0,(1.,.6,.35),.8,(0,0,.1))
     confetti(420,(0,.25,.75),(1.5,1.1,1.5),.0062,3,.22,F0,.5)
-    B=[flag(n,.165,(0,0,0),0,[.26,.26,.21,.21][i],i*1.3,.9,.14) for i,n in enumerate(('Mexico','Colombia','Venezuela','Republica_Dominicana'))]
-    POS=[(-.315,-.02,.445),(.045,-.02,.445),(-.285,-.36,.035),(.03,-.36,.035)]
+    B=[flag(n,.165,(0,0,0),0,[.64,.64,.21,.21][i],i*1.3,.9,.14) for i,n in enumerate(('Mexico','Colombia','Venezuela','Republica_Dominicana'))]
+    POS=[(-.335,.31,.455),(.045,.31,.455),(-.30,-.47,.035),(.035,-.47,.035)]
     cam=camera(38,.8,4.)
     def up(t):
         k=min(t,F0); jit=(math.sin(k*2*math.pi*.555)*.004); a_=-.33-.018*k+jit; w=k*2*math.pi*.62
@@ -37,5 +37,5 @@ def build():
             v=t-F0-.14-.09*i; s_=0 if v<=0 else 1+2.0*math.exp(-v*9)*math.sin(v*16)*.10-(1-min(1,v/.12))**2; e.scale=(max(s_,1e-4),)*3; e.location=(p[0],p[1],p[2]-.18*(1-min(1,max(0,v)/.12)))
         u=out(0,1.55,t); v=ss(1.4,5.6,t); f=out(F0,F0+.55,t); g=max(0,t-F0)
         L=np.array((lerp(.50,.16,u),lerp(-1.95,-.72,u),lerp(1.02,.50,u)))+np.array((-.34,.07,.03))*v; Tg=np.array((lerp(-.03,.02,u),lerp(.4,.0,u),lerp(.50,.14,u)))
-        L=lerp(L,np.array((.03-.05*g,-1.80+.07*g,.70)),f); Tg=lerp(Tg,np.array((.0,.0,.300)),f); sh=shake(t,.0022)+shake(t*4,.012*math.exp(-g*6)*(t>F0)); look(cam,L+sh,Tg,.03*math.sin(t*.9)*(1-f)); fd=float(np.linalg.norm(L-np.array((.03,-.03,.12)))); cam.data.dof.focus_distance=fd if f<.5 else 1.72; cam.data.dof.aperture_fstop=lerp(3.2,7.,f)
+        L=lerp(L,np.array((.03-.05*g,-1.72+.07*g,.98)),f); Tg=lerp(Tg,np.array((.0,.0,.235)),f); sh=shake(t,.0022)+shake(t*4,.012*math.exp(-g*6)*(t>F0)); look(cam,L+sh,Tg,.03*math.sin(t*.9)*(1-f)); fd=float(np.linalg.norm(L-np.array((.03,-.03,.12)))); cam.data.dof.focus_distance=fd if f<.5 else 1.72; cam.data.dof.aperture_fstop=lerp(3.2,7.,f)
     return up

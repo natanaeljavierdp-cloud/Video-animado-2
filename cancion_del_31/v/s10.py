@@ -1,6 +1,6 @@
 from deco import *; import plan
 def build():
-    s=reset(.25); bloom(s,.42,1.7,.6); world(.95,'the_sky_is_on_fire',(1.12,.84,.66),math.radians(200)); t0=plan.S['s10']
+    s=reset(.25); bloom(s,.42,1.7,.6); world(.85,'the_sky_is_on_fire',(1.02,.92,.78),math.radians(200)); t0=plan.S['s10']
     sea(900,(0,430,-1.2),11,90,.55,7.,(.010,.045,.06),.10,.8,.35); sd=tx('Ground048',.4,mul=(1.25,.95,.7)); n=80; X,V=np.meshgrid(np.linspace(-90,90,n),np.linspace(0,1,24)); Yb=lerp(7.,34.,V)+2.5*np.sin(X*.05)*V; Zb=.0-2.4*V**1.7; mesh('playa',np.c_[X.ravel(),Yb.ravel(),Zb.ravel()],[(j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i) for j in range(23) for i in range(n-1)],sd,True)
     plane(200,26,tx('Asphalt026C',.35,rough=.7),(0,-6,.0)); 
     # pista paralela a la costa, mas atras

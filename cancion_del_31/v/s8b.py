@@ -13,12 +13,18 @@ def build():
     gltf('potted_plant_01',(-1.32,-.42,0),.4,h=.72); gltf('potted_plant_01',(1.36,-.40,0),1.6,h=.60); bulbs((-3.4,-.25,3.1),(3.4,-.25,3.1),.28,19,.032,st=7.)
     A_=person('female','old',1.56,(.42,.10,.16),(.1,.08,.1),hair=(.16,.15,.15),skirt=(.14,.10,.22)); B_=person('male','young',1.75,(.10,.22,.34),(.04,.05,.09)); sil=[]
     fireworks([(-7,40,17,t0-.2,1),(6,42,20,t0+.8,2),(-4,40,22,t0+1.6,0),(8,41,17,t0+2.4,3)],7,18.,150); confetti(220,(0,-1.4,1.7),(3.,2.2,3.4),.013,9,.35,None,.2); cam=camera(38,5,3.4)
-    def hug(d,t,ph):   # d>0 hijo (brazos por encima), d<0 madre (brazos por la cintura)
-        b=.02*math.sin(t*2.1+ph); P={}
-        for q,g in(('L',1),('R',-1)): 
-            P['upperarm01.'+q]=rx((-1.22 if d>0 else -.92)+b)@ry(g*.66); P['lowerarm01.'+q]=ry(g*(1.02 if d>0 else 1.0))@rx(.05)
-        P['spine05']=rx(.10 if d>0 else .02); P['spine03']=rx(.07 if d>0 else .03); P['neck01']=rx(.12)@rz(.18*(1 if d>0 else -1)); P['head']=rx(.24 if d>0 else .10)@ry(.20 if d>0 else -.14); return grip(P,.3,-.3)
+    G=.150; ANG={}
+    def base(d,t=0.):
+        P={}; P['spine05']=rx(.10 if d>0 else .02); P['spine03']=rx(.07 if d>0 else .03); P['neck01']=rx(.12)@rz(.18*(1 if d>0 else -1)); P['head']=rx(.24 if d>0 else .10)@ry(.20 if d>0 else -.14); return grip(P,.22,-.22)
+    ground(A_,base(-1),-G,.02,.10,math.pi/2+.10); ground(B_,base(1),G,.02,.10,-math.pi/2+.10); za=A_.Tg[0][2]-A_.head[0][2]; zb=B_.Tg[0][2]-B_.head[0][2]
+    for d,H,rt,yw,x,z in((1,B_,(G,.02,zb),-math.pi/2+.10,-G-.135,1.22),(-1,A_,(-G,.02,za),math.pi/2+.10,G+.15,1.17)):
+        for q,g in(('L',1),('R',-1)):
+            wy=(H.head[H.ix['upperarm01.'+q]]@rz(yw).T)[1]; tg=np.array((x,.02+.075*np.sign(wy),z+(.07 if q=='L' else -.05))); ANG[d,q],er=reach(H,q,rt,yw,base(d),tg,(-1.15 if d>0 else -.95,g*.35,g*1.2,0.)); print('abrazo',d,q,np.round(ANG[d,q],2),'error m',round(er,3))
+    def hug(d,t,op):
+        P=base(d); b=.012*math.sin(t*2.1+d)
+        for q,g in(('L',1),('R',-1)): a=ANG[d,q]; P['upperarm01.'+q]=rx(a[0]+b-.05*op)@ry(a[1]+g*.35*op); P['lowerarm01.'+q]=ry(a[2]*(1-.45*op))@rx(a[3]); P['wrist.'+q]=ry(g*.30)
+        return P
     def up(t):
-        u=t-t0; sw=.018*math.sin(u*1.5); k=ss(-.2,.55,u); gp=lerp(.27,.145,k); ground(A_,hug(-1,t,0),-gp+sw,.02,.10,math.pi/2+.10); ground(B_,hug(1,t,1),gp+sw,.02,.10,-math.pi/2+.10)
+        u=t-t0; sw=.018*math.sin(u*1.5); k=ss(-.2,.55,u); gp=lerp(.27,G,k); ground(A_,hug(-1,t,1-k),-gp+sw,.02,.10,math.pi/2+.10); ground(B_,hug(1,t,1-k),gp+sw,.02,.10,-math.pi/2+.10)
         e=ss(-.3,3.9,u); L=np.array((lerp(-1.15,.42,e),lerp(-6.0,-4.1,e),lerp(1.15,1.50,e)))+shake(t,.008); look(cam,L,(0,0,lerp(1.62,1.52,e)),.015*math.sin(u)); cam.data.dof.focus_distance=float(np.linalg.norm(L-np.array((0,0,1.3)))); cam.data.dof.aperture_fstop=1.8; set_(-5+u/60,20+u)
     return up
