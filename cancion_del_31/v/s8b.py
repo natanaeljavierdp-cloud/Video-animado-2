@@ -22,8 +22,17 @@ def build():
             wy=(H.head[H.ix['upperarm01.'+q]]@rz(yw).T)[1]; tg=np.array((x,.02+.115*np.sign(wy),z+(.07 if q=='L' else -.05))); ANG[d,q],er=reach(H,q,rt,yw,base(d),tg,(-1.15 if d>0 else -.95,g*.35,g*1.2,0.)); print('abrazo',d,q,np.round(ANG[d,q],2),'error m',round(er,3))
     def hug(d,t,op):
         P=base(d); b=.012*math.sin(t*2.1+d)
-        for q,g in(('L',1),('R',-1)): a=ANG[d,q]; P['upperarm01.'+q]=rx(a[0]+b-.05*op)@ry(a[1]+g*.35*op); P['lowerarm01.'+q]=ry(a[2]*(1-.45*op))@rx(a[3]); P['wrist.'+q]=ry(g*.55)
+        for q,g in(('L',1),('R',-1)): a=ANG[d,q]; P['upperarm01.'+q]=rx(a[0]+b-.05*op)@ry(a[1]+g*.35*op); P['lowerarm01.'+q]=ry(a[2]*(1-.45*op))@rx(a[3]); P['wrist.'+q]=WR[d,q]
         return P
+    WR={}
+    for d,H,x0,yw in((1,B_,G,-math.pi/2+.10),(-1,A_,-G,math.pi/2+.10)):
+        for q in 'LR':
+            best=None
+            for a in np.linspace(-1.3,1.3,9):
+                for b in np.linspace(-1.3,1.3,9):
+                    WR[d,'L']=WR.get((d,'L'),np.eye(3)); WR[d,'R']=WR.get((d,'R'),np.eye(3)); WR[d,q]=ry(a)@rx(b); ground(H,hug(d,t0,0),x0,.02,.10,yw); f=H.at('finger3-3.'+q); w=H.at('wrist.'+q); bx=-d*G; c=(f[0]-(bx-d*.10))**2+((f[1]-.02)*.7)**2+.35*(f[2]-w[2]+.02)**2+.004*(a*a+b*b)
+                    if best is None or c<best[0]: best=(c,a,b,f,w)
+            WR[d,q]=ry(best[1])@rx(best[2]); print('abrazo mano',d,q,[np.round(z,3).tolist() for z in best])
     def up(t):
         u=t-t0; sw=.018*math.sin(u*1.5); k=ss(-.2,.55,u); gp=lerp(.27,G,k); ground(A_,hug(-1,t,1-k),-gp+sw,.02,.10,math.pi/2+.10); ground(B_,hug(1,t,1-k),gp+sw,.02,.10,-math.pi/2+.10)
         e=ss(-.3,3.9,u); L=np.array((lerp(-1.15,.42,e),lerp(-6.0,-4.1,e),lerp(1.15,1.50,e)))+shake(t,.008); look(cam,L,(0,0,lerp(1.62,1.52,e)),.015*math.sin(u)); cam.data.dof.focus_distance=float(np.linalg.norm(L-np.array((0,0,1.3)))); cam.data.dof.aperture_fstop=1.8; set_(-5+u/60,20+u)
