@@ -292,10 +292,10 @@ class Publico:
         s.ob=[]
         for j,(p,x,v,f,q,c) in enumerate(s.P):
             o=bpy.data.objects.new('pu%d'%j,s.M[v][0]); bpy.context.scene.collection.objects.link(o); b=bpy.data.objects.new('pb%d'%j,s.F['do'][0]); bpy.context.scene.collection.objects.link(b); s.ob.append((o,b))
-        s.modo=None; s.tras=False; print('publico',len(s.P))
+        s.modo=None; s.tras=False; s.MP=[T(*p)@R('z',x-90) for p,x,*_ in s.P]; s.cb={}; s.ul=[None]*len(s.P); [setm(o,M) for (o,_),M in zip(s.ob,s.MP)]; print('publico',len(s.P))
     def update(s,fr,modo,cam,fwd,ctd=None):
         """modo: None vacio | 'do' una sola grada dominicana | 'todos'"""
-        for (o,b),(p,x,v,f0,q,c) in zip(s.ob,s.P):
+        for j,((o,b),(p,x,v,f0,q,c)) in enumerate(zip(s.ob,s.P)):
             on=modo=='todos' or (modo=='do' and abs((x-G.ADO+180)%360-180)<G.DDO)
             if on and modo!='todos4' and abs(p[0])<XT+2.4 and p[1]>0 and not s.tras: on=False
             if on: d=p-cam; on=(d@fwd)>-3 and hypot(d[0],d[1])<140
@@ -303,9 +303,15 @@ class Publico:
             if not on:
                 if not b.hide_render: b.hide_render=True
                 continue
-            f=(fr//2+f0)%s.NF; o.data=s.M[v][f]; M=T(*p)@R('z',x-90); setm(o,M)
-            cc='do' if modo=='do' else (G.zona(x) or ORD[c]); bf=q<(.62 if modo=='do' else .52); b.hide_render=not bf
-            if bf: b.data=s.F[cc][f]; h=s.H[v][f]; az=G.AZP if modo=='do' else x-90; w=(M@np.array([*h,1]))[:3]; e=T(*w)@R('z',az)@R('y',10*sin(2*pi*f/s.NF)); setm(b,e@(S(1.) if modo!='do' else S(1.05)))
+            f=(fr//2+f0)%s.NF; bf=q<(.62 if modo=='do' else .52); k=(f,modo)
+            if b.hide_render==bf: b.hide_render=not bf
+            if s.ul[j]==k: continue
+            s.ul[j]=k; o.data=s.M[v][f]; M=s.MP[j]
+            cc='do' if modo=='do' else (G.zona(x) or ORD[c])
+            if bf:
+                b.data=s.F[cc][f]; kk=(j,f,modo=='do'); e=s.cb.get(kk)
+                if e is None: h=s.H[v][f]; az=G.AZP if modo=='do' else x-90; w=(M@np.array([*h,1]))[:3]; e=T(*w)@R('z',az)@R('y',10*sin(2*pi*f/s.NF)); e=e@S(1. if modo!='do' else 1.05); e=s.cb[kk]=Matrix(e.tolist())
+                b.matrix_world=e
 # ------------------------------------------------------------ objetos
 def planta():
     """planta rodadora"""

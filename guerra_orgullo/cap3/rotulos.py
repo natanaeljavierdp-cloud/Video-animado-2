@@ -51,7 +51,7 @@ def etiquetas(im,t):
         if cerca: cy=min(max(y,390),1500)
         if ancha: cy=max(cy,360)
         pon(im,q,cx,cy,1.,al*min(1,(t-a)*8+.3))
-ALT=dict(do=10.1); BAJ=dict(do=3.9); DX=dict(do=60,pr=-60,pa=70,cu=30,hn=-45,gt=92,ni=66)
+ALT=dict(do=10.1); BAJ=dict(do=3.9); DX=dict(do=60,pr=-60,pa=70,cu=30,hn=-45,gt=112,ni=90)
 def dibuja(im,t):
     w=G.w; Y=262; etiquetas(im,t)
     for k,(ws,a,b,hid) in enumerate(SUB):
