@@ -227,7 +227,7 @@ class Person:
             for fg in ('index','middle','ring','pinky','thumb'):
                 pv=ha
                 for k_ in ('01','02','03'):
-                    b=f'{fg}_{k_}_{q}'; d=B.tail[b]-H[b]; ax=np.cross(d,pn); an=radians(cu if fg!='thumb' else cu*.35)
+                    b=f'{fg}_{k_}_{q}'; d=B.tail[b]-H[b]; ax=np.cross(d,pn); an=radians(p.get('curls_'+q,{}).get(fg,cu if fg!='thumb' else cu*.35))
                     Rb[b]=Rb[pv]@rotax(ax,-an if False else an*s.csg(q)); X[b]=X[pv]+Rb[pv]@(H[b]-H[pv]); pv=b
             th='thigh_'+q; ca='calf_'+q; fo='foot_'+q; ba='ball_'+q
             X[th]=X['pelvis']+Rb['pelvis']@(H[th]-H['pelvis'])
