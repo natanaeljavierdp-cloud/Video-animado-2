@@ -1,0 +1,7 @@
+#!/bin/bash
+# montaje.sh FRAMES MEZCLA.wav CIERRE.mp4 SALIDA.mp4 TRABAJO : compone por tramos, pega el cierre y exporta
+P=$(cd $(dirname $0)/..; pwd); F=$1 A=$2 C=$3 O=$4 W=$5; PY=${PY:-python3}; mkdir -p $W; N=1692; K=94; rm -f $W/l.txt
+for ((a=0;a<N;a+=K)); do b=$((a+K-1)); [ $b -ge $N ] && b=$((N-1)); p=$(printf %05d $a); echo "file '$W/c_$p.mkv'" >> $W/l.txt; [ -f $W/c_$p.ok ] || echo "$a $b $p"; done | xargs -P ${J:-3} -L1 bash -c "$PY $P/v/comp.py $P $F $W/c_\$2.mkv \$0 \$1 && touch $W/c_\$2.ok" 
+[ $(ls $W/c_*.ok | wc -l) = $(wc -l < $W/l.txt) ] || { echo "FALTAN TRAMOS"; exit 1; }
+# mismo contenido del cierre, llevado a 24 fps para que todo el archivo tenga un solo ritmo
+ffmpeg -v error -y -f concat -safe 0 -i $W/l.txt -i $C -i $A -filter_complex "[0:v]scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p,setsar=1,fps=24[a];[1:v]scale=1080:1920:flags=lanczos:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setsar=1,fps=24[b];[a][b]concat=n=2:v=1:a=0[v]" -map "[v]" -map 2:a -c:v libx264 -profile:v high -level 4.2 -preset slow -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -g 48 -c:a aac -b:a 320k -ar 48000 -movflags +faststart -t 75 $O && ffprobe -v error -show_entries stream=codec_name,profile,width,height,r_frame_rate,nb_frames,bit_rate -show_entries format=duration,size -of default=nw=1 $O
