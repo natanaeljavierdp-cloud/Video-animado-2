@@ -127,7 +127,7 @@ def folds(p0,p1,h,mat,n=None,amp=.07,z0=0.,seed=0,freq=9.,name='cortina',nz=9,pa
     return o,set_
 def tabernacle(ground=None,X=11.5,Y=23.,h=2.35,glow_=1.,entrance=True,lightin=True):
     "atrio de cortinas de lino (entrada en -Y) y la tienda del santuario al fondo"
-    lin=cloth('lino',(.62,.55,.43),1.6,'Fabric030',trans=.35); g=Geo(); g2=Geo(); S_=[]
+    lin=cloth('lino',(.62,.55,.43),8.,'Fabric030',trans=.35); g=Geo(); g2=Geo(); S_=[]
     def side(a,b,gap=None):
         a,b=np.array(a,float),np.array(b,float); n=int(round(np.linalg.norm(b-a)/2.3)); 
         for i in range(n+1):

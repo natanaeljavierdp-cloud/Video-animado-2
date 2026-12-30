@@ -2,13 +2,13 @@
 from world import *
 K=14.; PWm,PHm=.165*K,.233*K; HB=PHm/2
 def pz(x): a=np.abs(np.asarray(x,float))/K; return (.012+.0205*ss(-.004,.036,a)-.0075*ss(.05,.17,a))*K
-def pagemat(name,emi=True,st=1.15):
+def pagemat(name,emi=True,st=1.15,oro=(.42,.17,.015)):
     "papel con tinta; las letras marcadas se encienden en dorado de izquierda a derecha (lit 0..1)"
     q=M('pag_'+name); uv=q.n('ShaderNodeUVMap').outputs[0]; c=q.img(A('t',name+'.jpg'),uv).outputs[0]; q.lit=q.driver(0.); q.k=q.driver(st); fib=q.noise(uv,180.,4.,.6); wav=q.noise(uv,3.,3.)
     k={}
     if emi and os.path.exists(A('t',name+'_e.jpg')):
         e=q.n('ShaderNodeSeparateColor',ins={0:q.img(A('t',name+'_e.jpg'),uv,cs='Non-Color').outputs[0]}).outputs; g=q.math('MULTIPLY',q.math('SUBTRACT',q.math('MULTIPLY',q.lit,1.5),e[1]),4.); g=q.math('MINIMUM',q.math('MAXIMUM',g,0.),1.); sh=q.math('ADD',.8,q.math('MULTIPLY',q.noise(uv,6.,2.),.45))
-        em=q.math('MULTIPLY',g,q.math('ADD',q.math('MULTIPLY',q.math('MULTIPLY',e[0],sh),1.),q.math('MULTIPLY',e[2],.055))); c=q.mix(q.math('MULTIPLY',q.math('MULTIPLY',e[0],g),.95),c,(.62,.27,.03)); k=dict(Emission_Color=(1.,.46,.075),Emission_Strength=q.math('MULTIPLY',em,q.k))
+        em=q.math('MULTIPLY',g,q.math('ADD',q.math('MULTIPLY',q.math('MULTIPLY',e[0],sh),1.),q.math('MULTIPLY',e[2],.055))); c=q.mix(q.math('MULTIPLY',q.math('MULTIPLY',e[0],g),.95),c,oro); k=dict(Emission_Color=(1.,.46,.075),Emission_Strength=q.math('MULTIPLY',em,q.k))
     b=q.bsdf(Base_Color=c,Roughness=.78,Normal=q.bump(q.math('ADD',q.math('MULTIPLY',fib,.35),wav),.22,.03),Specular_IOR_Level=.25,Subsurface_Weight=.0,**k); q.b=b; return q
 def uvs(U,F): return np.asarray(U)[np.asarray(F).ravel()]
 def qg(nv,nu): i=np.arange(nv-1)[:,None]*nu+np.arange(nu-1); return np.stack([i,i+1,i+nu+1,i+nu],-1).reshape(-1,4)

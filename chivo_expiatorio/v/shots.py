@@ -125,7 +125,7 @@ def s3b():
         u=(t-21.6)/1.5; cam(c,t,(lerp(-.75,.35,u),Yb-lerp(2.05,1.72,u),lerp(1.55,1.38,u)),(0,Yb-.55,lerp(1.12,1.20,k)),lerp(1.65,1.22,ss(0,.6,u)),.004)
     return up
 def _s3c():
-    sk,h,g,g2,S_=_taber(70000,110000); c=camera(40,4,1.6); lin=cloth('lino2',(.66,.58,.45),1.8,'Fabric087',trans=.35); Y=-29.; A_=folds((.35,Y),(1.95,Y),2.5,lin,n=90,amp=.06,freq=13.,nz=26); B=folds((3.35,Y),(1.95,Y),2.5,lin,n=70,amp=.06,freq=13.,seed=2,nz=20); D=folds((-6.,Y+.15),(.35,Y),2.5,lin,n=150,amp=.07,seed=4); q=Geo(); [q.tube((x,Y,0),(x,Y,2.62),.06,.055,12) for x in(-5.9,-3.8,-1.7,.35,3.4)]; q.tube((-6,Y,2.55),(3.4,Y,2.55),.03,.03,10); q.obj('postes2',pbr('bronce_q',(.23,.13,.06),.45,.6),True); fillsky(230,(-2,-35.5,4),(0,-30,.7),(.80,.78,.95)); motes(130,(0,-31.5,1.),(4,4,2),.0045); dust(36,(0,-29,0),(14,10,.6),1.2,(.60,.27,.10),.04,1,(.8,0,0)); fogify(sk,.006); lib.SUN=None
+    sk,h,g,g2,S_=_taber(70000,110000); c=camera(40,4,1.6); lin=cloth('lino2',(.66,.58,.45),8.,'Fabric030',trans=.35); Y=-29.; A_=folds((.35,Y),(1.95,Y),2.5,lin,n=90,amp=.06,freq=13.,nz=26); B=folds((3.35,Y),(1.95,Y),2.5,lin,n=70,amp=.06,freq=13.,seed=2,nz=20); D=folds((-6.,Y+.15),(.35,Y),2.5,lin,n=150,amp=.07,seed=4); q=Geo(); [q.tube((x,Y,0),(x,Y,2.62),.06,.055,12) for x in(-5.9,-3.8,-1.7,.35,3.4)]; q.tube((-6,Y,2.55),(3.4,Y,2.55),.03,.03,10); q.obj('postes2',pbr('bronce_q',(.23,.13,.06),.45,.6),True); fillsky(230,(-2,-35.5,4),(0,-30,.7),(.80,.78,.95)); motes(130,(0,-31.5,1.),(4,4,2),.0045); dust(36,(0,-29,0),(14,10,.6),1.2,(.60,.27,.10),.04,1,(.8,0,0)); fogify(sk,.006); lib.SUN=None
     def st(t):
         d=(t-22.9)*.92; y=-30.6+d; k=1.; g2.pose((1.15,y,0),math.pi+.02,d/.62,1.,t); cl=ss(23.75,24.55,t); A_[1](t,.6,lerp(.24,1.,cl)); B[1](t,.6,lerp(.30,1.,cl)); D[1](t,.5)
         g.pose((-.55,-31.35,0),-.25,t=t,head=(lerp(.55,.12,ss(24.4,25.3,t)),.02,0),neck=(.12*(1-ss(24.4,25.3,t)),0),ear=(.3,.1),blink=float(abs(t-25.5)<.07))
@@ -218,7 +218,7 @@ def s7b():
 def s7c():
     reset(.35); sk=sunset(sun=(-1.,.35,.22),fogk=.6); lib.SUN=None; h=lambda x,y:dunes(x,y,4.2,8,9.)*1.; q=sand(ripple=1.6); terrain(h,q.m,r0=.35,nr=260); sk.sunlight(6.,(1.,.66,.38),.02,.22); g=goat.Goat('claro',20000); T=Puffs(420,(.012,.010,.013),(.05,.035,.03),seed=4); r=np.random.default_rng(1); ph=r.random(420); jt=r.normal(0,1,(420,3)); c=camera(34,30,8.); dust(40,(0,0,1.5),(60,60,4),6.,(.75,.42,.20),.07,1,(3,0,0))
     # la arena se vuelve pagina: cita que se enciende sobre el suelo
-    w,hh=17.*1.,24.; X,Y=np.meshgrid(np.linspace(-w/2,w/2,160),np.linspace(-hh/2,hh/2,220)); oy=-6.2; m=pagemat('v22',st=2.2); uv=m.n('ShaderNodeUVMap').outputs[0]; s_=m.n('ShaderNodeSeparateXYZ',ins={0:uv}).outputs; e=m.math('MINIMUM',m.math('MINIMUM',s_[0],m.math('SUBTRACT',1.,s_[0])),m.math('MINIMUM',s_[1],m.math('SUBTRACT',1.,s_[1]))); cv=m.driver(0.); al=m.math('ADD',m.math('MULTIPLY',e,2.4),m.math('SUBTRACT',m.math('MULTIPLY',cv,1.7),m.math('ADD',.75,m.math('MULTIPLY',m.noise(uv,5.,6.,.65),1.1)))); a1=m.n('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP',ins={0:al,1:0.,2:.22,4:.93}).outputs[0]
+    w,hh=17.*1.,24.; X,Y=np.meshgrid(np.linspace(-w/2,w/2,160),np.linspace(-hh/2,hh/2,220)); oy=-6.2; m=pagemat('v22',st=.42,oro=(.22,.075,.006)); uv=m.n('ShaderNodeUVMap').outputs[0]; s_=m.n('ShaderNodeSeparateXYZ',ins={0:uv}).outputs; e=m.math('MINIMUM',m.math('MINIMUM',s_[0],m.math('SUBTRACT',1.,s_[0])),m.math('MINIMUM',s_[1],m.math('SUBTRACT',1.,s_[1]))); cv=m.driver(0.); al=m.math('ADD',m.math('MULTIPLY',e,2.4),m.math('SUBTRACT',m.math('MULTIPLY',cv,1.7),m.math('ADD',.75,m.math('MULTIPLY',m.noise(uv,5.,6.,.65),1.1)))); a1=m.n('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP',ins={0:al,1:0.,2:.22,4:.93}).outputs[0]
     im=next(n for n in m.t.nodes if n.type=='TEX_IMAGE' and n.image.name.startswith('v22_e')); gl=m.n('ShaderNodeSeparateColor',ins={0:im.outputs[0]}).outputs; m.set(m.b.inputs['Alpha'],m.math('MAXIMUM',a1,m.math('MULTIPLY',gl[0],m.math('MINIMUM',m.math('MULTIPLY',m.lit,2.),1.)))); m.m.surface_render_method='DITHERED'; F=qg(220,160); mesh('pagina_s',np.stack([X,Y+oy,h(X,Y+oy)+.10],-1).reshape(-1,3),F,m.m,True,uvs(np.stack([X/w+.5,Y/hh+.5],-1).reshape(-1,2),F)); fogify(sk,.002)
     def up(t):
         d=(t-44.9)*.95; y=5.2+d; gx=.6+d*.15; g.pose((gx,y,float(h(gx,y))),math.pi-.15,d/.66,1.,t,stride=.66,ground=lambda a,b:float(h(a,b))); u=(ph+t*.3)%1; C=np.stack([gx-u*1.2+jt[:,0]*.35*u,y-.3-u*3.4+jt[:,1]*.2,float(h(gx,y))+.7+u*.7+jt[:,2]*.15],-1)+swirl(jt,t,.12); T.put(C,.14+.5*u,.26*(1-u)*ss(0,.1,u),t); v=ss(44.8,46.95,t); cv.default_value=ss(45.3,46.9,t)*.95; m.lit.default_value=ss(45.35,46.1,t); cam(c,t,(lerp(3.5,-.2,v),lerp(-9.,-7.6,v),lerp(17,33,v)),(0,lerp(2.5,-1.8,v),0),lerp(19,33,v),.002,lerp(-.12,.03,v))
@@ -286,8 +286,8 @@ def s9c():
     return up
 # ------------------------------------------------------------ 10 y 11
 def s10():
-    b,C=_page('base_R',(0,1,2,5)); d=Diorama(.62,5,mount=.75,flat=.5); g=goat.Goat('claro',60000); mn=Mini(g,1.3); c=camera(41,8,3.6); light('SPOT',(1.6,4.4,5.4),5200,(1.,.62,.28),.25,(0,0,1.),spot_size=.62,spot_blend=.8); light('AREA',(-2.6,-4.2,4.2),260,(1.,.80,.58),1.4,(0,0,1.)); mg=M('oro_t'); I=mg.driver(0.); mg.bsdf(Base_Color=(.80,.46,.13),Metallic=.75,Roughness=.38,Emission_Color=(1.,.45,.09),Emission_Strength=I); X=[]
-    for i,(s_,z,sz) in enumerate((('¿CUÁNDO TE',.06,.70),('TOCÓ A TI?',.06,.62))): o=text(s_,sz*.86,mg.m,'fonts/Mont800.ttf',.055,(0,-HB-(.65,2.45)[i],z),(math.pi/2-.42,0,0),bevel=.012); X.append((o,z,sz))
+    b,C=_page('base_R',(0,1,2,5)); d=Diorama(.62,5,mount=.75,flat=.5); g=goat.Goat('claro',60000); mn=Mini(g,1.3); c=camera(41,8,3.6); light('SPOT',(1.6,4.4,5.4),5200,(1.,.62,.28),.25,(0,0,1.),spot_size=.62,spot_blend=.8).data.specular_factor=.2; light('AREA',(-2.6,-4.2,4.2),260,(1.,.80,.58),1.4,(0,0,1.)); mg=M('oro_t'); I=mg.driver(0.); mg.bsdf(Base_Color=(.80,.46,.13),Metallic=.75,Roughness=.38,Emission_Color=(1.,.45,.09),Emission_Strength=I); X=[]
+    for i,(s_,z,sz) in enumerate((('¿CUÁNDO TE',.06,.70),('TOCÓ A TI?',.06,.62))): o=text(s_,sz*1.62,mg.m,'fonts/Anton.ttf',.055,(0,-HB-(.95,3.15)[i],z),(math.pi/2-.55,0,0),bevel=.007); o.data.space_character=1.07; X.append((o,z,sz))
     dust(50,(0,0,.6),(5,3.4,.5),.5,(.80,.42,.18),.08,3,(.25,0,0))
     def up(t):
         u=(t-59.3)/4.45; k=ss(59.3,60.5,t); d.set(k,ss(59.2,60.2,t),1.8*(1-ss(59.6,60.8,t))); mn.e.scale=(1.3*max(k,.02),)*3; y=-.25; mn.e.location=(0,y,d.z(0,y)-.02); g.pose((0,0,0),lerp(.35,-.10,ss(0,1,u)),t=t,head=(lerp(-.2,.08,u),.02,0),ear=(.2*math.sin(t*3),.2),blink=float(abs(t-61.6)<.07 or abs(t-63)<.07))
@@ -295,7 +295,7 @@ def s10():
         I.default_value=.42+.75*math.exp(-max(0,t-60.9)*2.2)*ss(60.3,60.9,t); v=ss(-.05,1.08,u); a=lerp(-.42,.12,v); r=lerp(7.6,9.6,ss(0,.55,u)); T=np.array((0,-1.0,lerp(1.0,.95,v))); P=T+np.array((r*math.sin(a),-r*math.cos(a),lerp(3.0,3.5,v))); cam(c,t,P,T,lerp(r-.7,r-1.4,ss(.3,.6,u)),.002)
     return up
 def s11():
-    b,C=_page('base_R',(0,1,2,5),fill=1.); c=camera(36,6,3.2); d=Diorama(.55,5,mount=.6,flat=.5); T0=68.55; k=C[5]; tip=k['p']; n=520; r=np.random.default_rng(3); ph=r.random(n); W=Puffs(n,(.42,.47,.58),(.42,.47,.58),seed=5,st=.75); lf=Leaf('base_R',b.e); amb=[l for l in bpy.data.objects if l.type=='LIGHT' and l.data.type=='AREA']; e0=[l.data.energy for l in amb]
+    b,C=_page('base_R',(0,1,2,5),fill=1.); c=camera(36,6,3.2); d=Diorama(.55,5,mount=.6,flat=.5); T0=68.55; k=C[5]; tip=k['p']; n=260; r=np.random.default_rng(3); ph=r.random(n); W=Puffs(n,(.42,.47,.58),(.42,.47,.58),seed=5,st=.75); lf=Leaf('base_R',b.e); amb=[l for l in bpy.data.objects if l.type=='LIGHT' and l.data.type=='AREA']; e0=[l.data.energy for l in amb]
     for q in(0,1,2): C[q]['on']=1.
     def up(t):
         z=ss(63.5,64.4,t); d.set(1-z,1-z,1.5*math.sin(math.pi*z)); lf.set(ss(64.6,65.8,t))
@@ -304,6 +304,6 @@ def s11():
         if t>T0-.45: f=1-.35*ss(T0-.45,T0-.1,t)*abs(math.sin(t*31))
         k['on']=f*(1-ss(T0,T0+.22,t)); k['f'].rotation_euler.y=0; g_=lerp(1.,.42,ss(T0,T0+.4,t))
         for l,e in zip(amb,e0): l.data.energy=e*g_
-        b0=np.clip(t-T0-.05,0,9); u=ph*min(1.,b0/1.55); h=u*3.1; C_=tip+np.stack([.16*u*np.sin(h*2.3-t*2.2)+.10*u*u*np.sin(h*5.1-t*3.1),.10*u*np.cos(h*2.0-t*1.8),h+.02],-1); W.put(C_,.035+.17*u**1.3,.09*(b0>0)*(1-u)**.8*ss(0,.04,u+.02),t)
+        b0=np.clip(t-T0-.05,0,9); u=ph*min(1.,b0/1.55); h=u*3.1; C_=tip+np.stack([.16*u*np.sin(h*2.3-t*2.2)+.10*u*u*np.sin(h*5.1-t*3.1),.10*u*np.cos(h*2.0-t*1.8),h+.02],-1); W.put(C_,(.03+.24*u**1.1)*np.minimum(1,.4+b0),.075*(b0>0)*(1-u)**.8*ss(0,.04,u+.02),t)
         v=ss(63.0,70.8,t); w=ss(65.5,69.,t); T=L3((.25,.5,.65),(1.2,3.,2.05),w); P=L3((-1.1,-3.7,2.6),(.35,-8.4,4.0),v); cam(c,t,P,T,lerp(np.linalg.norm(P-np.array((.2,.3,.4))),np.linalg.norm(P-tip),ss(66.2,67.8,t)),.002)
     return up
