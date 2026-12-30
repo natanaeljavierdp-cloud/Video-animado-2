@@ -260,8 +260,9 @@ def fire(loc,s=1.,lightk=1.,seed=0,stones=True,shadow=True):
     g.obj('lena',bpy.data.materials.get('lena') or pbr('lena',(.03,.018,.012),.95),True)
     if stones:
         g=Geo()
-        for i in range(10): a=i*.628; g.lathe([(1e-3,.0),(.13*s,.02),(.15*s,.09*s),(.08*s,.16*s),(1e-3,.17*s)],(x+.62*s*math.cos(a),y+.62*s*math.sin(a),z),7)
-        g.obj('piedras',bpy.data.materials.get('piedra') or tx('Rock061',1.),False)
+        for i in range(10):
+            a=i*.628+r.normal(0,.06); u_=np.linspace(-.42*np.pi,.5*np.pi,10); w_=np.arange(18)*2*np.pi/18; U_,W_=np.meshgrid(u_,w_,indexing='ij'); q_=np.stack([np.cos(U_)*np.cos(W_),np.cos(U_)*np.sin(W_),np.sin(U_)],-1); p1,p2=r.uniform(0,9,2); q_=q_*(1+.10*np.sin(q_[...,0]*3.1+p1)+.09*np.sin(q_[...,1]*3.7+p2)+.07*np.sin(q_[...,2]*4.3+p1*2)+.035*np.sin(q_[...,0]*9+q_[...,1]*8+p2))[...,None]*np.array((.15,.12,.095))*s*r.uniform(.8,1.2); th=r.uniform(0,6.28); q_=q_@np.array(((math.cos(th),math.sin(th),0),(-math.sin(th),math.cos(th),0),(0,0,1.))); q_=q_+np.array((x+.62*s*math.cos(a),y+.62*s*math.sin(a),z+.06*s)); g.loft([k for k in q_],True)
+        g.obj('piedras',bpy.data.materials.get('piedra') or tx('Rock061',2.2,mul=(.55,.42,.32),bump=2.5),True)
     if lightk: l=light('POINT',(x,y,z+.6*s),240*s*s*lightk,(1.,.42,.13),.25*s); l.data.use_shadow=shadow; flick(l,240*s*s*lightk,seed)
 # ---------- humo / polvo
 def puffatlas():

@@ -90,7 +90,7 @@ def s2d():
         u=(t-17)/2.4; P=bowed(.55+.08*math.sin(t*1.5)); a=lerp(-.75,.35,ss(-.1,1.1,u)); p.set(P,t,.15,(0,0,0),-.6); rr=lerp(3.1,2.35,u); cam(c,t,(rr*math.sin(a),-rr*math.cos(a),lerp(1.05,1.3,u)),(.05,.1,1.22),rr,.004); R.up(t); R2.up(t)
     return up
 # ------------------------------------------------------------ 3 dos chivos
-def _page(R='v21',cands=(0,1,2,5),st=1.05,L='base_L',**k): reset(.35); night_room(); b=Bible(L,R,st); C=room(cands,**k); motes(130,(0,0,1.8),(6,6,3.4),.011); return b,C
+def _page(R='v21',cands=(0,1,2,5),st=.62,L='base_L',**k): reset(.35); night_room(); b=Bible(L,R,st); C=room(cands,**k); motes(130,(0,0,1.8),(6,6,3.4),.011); return b,C
 def _cite(R,a,b,l0,l1,flip=1,turn=None):
     bb,C=_page(R); c=camera(42,4,4.); lf=Leaf('base_R',bb.e) if turn else None
     def up(t):

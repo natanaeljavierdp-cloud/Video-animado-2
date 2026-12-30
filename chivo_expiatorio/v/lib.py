@@ -107,6 +107,9 @@ class Geo:
         if cap: f+=[tuple(range(n))[::-1],tuple(range(n,2*n))]
         s.add(np.vstack([p0+ring*r0,p1+ring*r1]),f)
     def lathe(s,prof,c=(0,0,0),n=24,m=None):
+        if n>=56:
+            from scipy.interpolate import PchipInterpolator as PC
+            q=np.array(prof,float); k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; prof=PC(k,q)(np.linspace(0,k[-1],70)); n=96
         a=np.arange(n)*2*np.pi/n; v=np.array([[r*math.cos(t),r*math.sin(t),z] for r,z in prof for t in a]); k=len(prof)
         v=v if m is None else xf(v,m); s.add(v+np.array(c),[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(k-1) for i in range(n)])
     def loft(s,rings,cap=True):
