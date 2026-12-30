@@ -1,0 +1,6 @@
+tex/*.jpg
+models/
+mh/
+blender/
+__pycache__/
+out/
