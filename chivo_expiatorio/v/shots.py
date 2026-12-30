@@ -260,7 +260,11 @@ def _modern():
             for j in(1,2,3): B[f'finger{f}-{j}.{sd}']=np.eye(3) if f==2 else hm.ry(1.25*(1 if sd=='L' else -1))
         a.pose(B,(x,y,0),yaw); H.append((a,B,x,y,yaw,sd,xx)); a.o.visible_shadow=False
         if sx=='female': hr=gente.longhair(a); gente.attach(hr,a); hr.visible_shadow=False; HR.append(hr)
-    q=M('silueta'); q.bsdf(Base_Color=(.0035,.004,.006),Roughness=.8,Specular_IOR_Level=.10); sil=q.m
+    q=M('silueta'); q.emit((.0045,.0050,.0075),1.); sil=q.m
+    for a,x,y,yaw,sx in [(C,0,0,0,'male')]+[(q_[0],q_[2],q_[3],q_[4],'female' if A[i][2]=='female' else 'male') for i,q_ in enumerate(H)]:
+        h_=a.h; lo=.27 if sx=='female' else .40; g_=Geo(); n_=40; w_=np.arange(n_)*2*np.pi/n_; R_=[]
+        for v_ in np.linspace(0,1,9): z_=lerp(.66,lo,v_)*h_; k_=h_*(lerp(.082,.118,ss(0,.5,v_))+.022*v_)*(1+.05*v_*np.sin(w_*7+x*9)); R_.append(np.stack([k_*np.cos(w_),k_*.80*np.sin(w_)+.004,np.full(n_,z_)],-1))
+        g_.loft(R_,False); o=g_.obj('abrigo',sil,True); o.location=(x,y,0); o.rotation_euler=(0,0,yaw); o.visible_shadow=False
     for a in [C]+[q[0] for q in H]:
         for o in [a.o]+list(a.o.children_recursive):
             if o.type=='MESH':
@@ -286,7 +290,12 @@ def s9c():
     return up
 # ------------------------------------------------------------ 10 y 11
 def s10():
-    b,C=_page('base_R',(0,1,2,5)); d=Diorama(.62,5,mount=.75,flat=.5); g=goat.Goat('claro',60000); mn=Mini(g,1.3); c=camera(41,8,3.6); light('SPOT',(1.6,4.4,5.4),5200,(1.,.62,.28),.25,(0,0,1.),spot_size=.62,spot_blend=.8).data.specular_factor=.2; light('AREA',(-2.6,-4.2,4.2),260,(1.,.80,.58),1.4,(0,0,1.)); mg=M('oro_t'); I=mg.driver(0.); mg.bsdf(Base_Color=(.80,.46,.13),Metallic=.75,Roughness=.38,Emission_Color=(1.,.45,.09),Emission_Strength=I); X=[]
+    b,C=_page('base_R',(0,1,2,5))
+    for o in bpy.data.objects:
+        if o.name.startswith('cinta'):
+            for v_ in o.data.vertices:
+                if v_.co.y<-HB+.05: v_.co.y=-HB+.05; v_.co.z=float(pz(v_.co.x))-.02
+    d=Diorama(.62,5,mount=.75,flat=.5); g=goat.Goat('claro',60000); mn=Mini(g,1.3); c=camera(41,8,3.6); light('SPOT',(1.6,4.4,5.4),5200,(1.,.62,.28),.25,(0,0,1.),spot_size=.62,spot_blend=.8).data.specular_factor=.2; light('AREA',(-2.6,-4.2,4.2),260,(1.,.80,.58),1.4,(0,0,1.)); mg=M('oro_t'); I=mg.driver(0.); mg.bsdf(Base_Color=(.80,.46,.13),Metallic=.75,Roughness=.38,Emission_Color=(1.,.45,.09),Emission_Strength=I); X=[]
     for i,(s_,z,sz) in enumerate((('¿CUÁNDO TE',.06,.70),('TOCÓ A TI?',.06,.62))): o=text(s_,sz*1.62,mg.m,'fonts/Anton.ttf',.055,(0,-HB-(.95,3.15)[i],z),(math.pi/2-.55,0,0),bevel=.007); o.data.space_character=1.07; X.append((o,z,sz))
     dust(50,(0,0,.6),(5,3.4,.5),.5,(.80,.42,.18),.08,3,(.25,0,0))
     def up(t):
