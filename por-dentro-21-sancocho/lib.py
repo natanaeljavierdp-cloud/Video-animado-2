@@ -246,7 +246,7 @@ ITEMS={ # nombre,escala,x,y,rot,hundido  (igual de cargadas las tres)
  'pr':[('yuca',.115,.19,.12,(1.4,.2,-.5),.012),('yuca',.10,-.18,-.18,(1.5,.1,.9),.012),('maiz',.145,-.21,.09,(.45,-.3,.2),.018),('maiz',.135,.10,-.24,(1.35,.2,.2),.022),('auyama',.12,.02,.24,(.3,.3,.8),.018),('auyama',.11,.27,-.10,(.3,.5,.1),.018),('cerdo',.12,-.05,.02,(.3,.2,.6),.02),('platano',.12,-.29,-.05,(1.4,.2,1.4),.016)],
  'cu':[('yuca',.115,-.16,.18,(1.4,.2,1.5),.012),('yuca',.10,.24,-.12,(1.5,.1,.3),.012),('platano',.13,-.22,-.12,(1.35,.0,-.6),.016),('maiz',.145,.03,-.23,(.5,.1,.2),.018),('maiz',.135,.22,.13,(1.35,.2,2.6),.022),('auyama',.12,.01,.05,(.3,.3,.2),.018),('auyama',.10,-.02,.29,(.4,.2,.1),.018),('cerdo',.115,-.31,.06,(.4,.2,1.3),.02)]}
 MEAT={'rd':[('res',.105,.10,.07,(.35,.2,.4),.012),('pollo',.12,-.12,-.05,(.2,.1,2.2),.010),('longaniza',.10,-.13,.24,(.2,0,1),.006)],'pr':[('maduro',.10,.06,.08,(.25,.1,.4),.006),('maduro',.095,-.10,-.09,(.2,-.2,1.6),.006),('res',.105,.16,-.02,(.3,.2,2.4),.012)],'cu':[('pollo',.12,.10,.0,(.2,.1,.4),.010),('res',.105,-.10,.02,(.3,.1,1.4),.012),('costilla',.085,-.05,-.12,(.3,0,.5),.008)]}
-def pot(k,loc,items=None,seed=0,st=4,dens=.30,fuego=True,boil=1.):
+def pot(k,loc,items=None,seed=0,st=4,dens=.22,fuego=True,boil=1.):
     R=empty('olla_'+k,loc); 
     if fuego:
         fire(R,seed)
@@ -334,7 +334,7 @@ class Pig:
         s.R=empty('puerco',loc,(0,0,rot),sc); mt=M.c.get('piel')
         if not mt:
             mt,n,l,b=M.new('pielpuerco'); a0=n.new('ShaderNodeVertexColor'); a0.layer_name='Col'; a=n.new('ShaderNodeGamma'); a.inputs[1].default_value=1.7; l.new(a0.outputs[0],a.inputs[0]); c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=5; q.inputs['Detail'].default_value=4; l.new(c.outputs['Object'],q.inputs['Vector']); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=.35; r.inputs[2].default_value=.7; r.inputs[3].default_value=.86; r.inputs[4].default_value=1.05; l.new(q.outputs[0],r.inputs[0]); x=n.new('ShaderNodeVectorMath'); x.operation='SCALE'; l.new(a.outputs[0],x.inputs[0]); l.new(r.outputs[0],x.inputs['Scale']); l.new(x.outputs[0],b.inputs['Base Color'])
-            mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(18,75,75); l.new(c.outputs['Object'],mp.inputs[0]); h=n.new('ShaderNodeTexNoise'); h.inputs['Scale'].default_value=1.6; l.new(mp.outputs[0],h.inputs['Vector']); u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.22; u.inputs['Distance'].default_value=.012; l.new(h.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.35; b.inputs['Subsurface Radius'].default_value=(1,.35,.25); b.inputs['Subsurface Scale'].default_value=.05; b.inputs['Sheen Weight'].default_value=.35; M.c['piel']=mt
+            mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(18,75,75); l.new(c.outputs['Object'],mp.inputs[0]); h=n.new('ShaderNodeTexNoise'); h.inputs['Scale'].default_value=1.6; l.new(mp.outputs[0],h.inputs['Vector']); u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.10; u.inputs['Distance'].default_value=.006; l.new(h.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.35; b.inputs['Subsurface Radius'].default_value=(1,.35,.25); b.inputs['Subsurface Scale'].default_value=.05; b.inputs['Sheen Weight'].default_value=.35; M.c['piel']=mt
         s.B=empty('cuerpo',(0,0,.86),parent=s.R); obj('cuerpo',food('pig_body',mt),parent=s.B); s.H=empty('cabeza',(.62,0,.20),parent=s.B); obj('cabeza',food('pig_head',mt),parent=s.H); s.L=[obj('pata',food('pig_leg',mt),None,(x,y,-.29),parent=s.B) for x in(.42,-.46) for y in(-.25,.25)]; sv,sf=ico(3); e=bpy.data.meshes.get('ojo') or mesh('ojo',sv,sf); s.E=[]
         for sd in(-1,1):
             obj('blanco',e.copy(),M.solid((.92,.90,.86),.12,0,'blanco',.05,.8),(.485,.165*sd,.185),(0,0,.32*sd),(.075,.082,.098),s.H); s.E.append(obj('iris',bpy.data.meshes.get('ojo2') or (lambda q:(setattr(q,'name','ojo2'),q)[1])(e.copy()),M.solid((.035,.014,.006),.04,0,'iris',0,1),(.533,.178*sd,.185),(0,0,.32*sd),(.040,.050,.062),s.H)); obj('brillo',bpy.data.meshes.get('ojo3') or (lambda q:(setattr(q,'name','ojo3'),q)[1])(e.copy()),M.solid((1,1,1),.2,0,'brillo',3),(.572,.170*sd,.213),sc=.012,parent=s.H)
@@ -345,8 +345,8 @@ class Pig:
     def walk(s,t,sp=9):
         for i,l in enumerate(s.L): l.rotation_euler=(0,.55*math.sin(t*sp+(0,math.pi,math.pi,0)[i]),0)
         s.B.location.z=.86+.035*abs(math.sin(t*sp)); s.B.rotation_euler=(.04*math.sin(t*sp),0,.05*math.sin(t*sp)); s.H.rotation_euler=(0,.06*math.sin(t*sp*2),.05*math.sin(t*sp))
-    def idle(s,t,look=0,tilt=0,nod=0):
-        s.B.location.z=.86+.008*math.sin(t*3+s.ph); s.H.rotation_euler=(tilt+.05*math.sin(t*1.7+s.ph),nod+.05*math.sin(t*2.3+s.ph*2),look+.06*math.sin(t*1.1+s.ph*3))
+    def idle(s,t,look=0,tilt=0,nod=0,sit=0):
+        s.B.location.z=.86+.008*math.sin(t*3+s.ph)+.12*sit; s.B.rotation_euler=(0,-sit,0); s.H.rotation_euler=(tilt+.05*math.sin(t*1.7+s.ph),sit*.95+nod+.05*math.sin(t*2.3+s.ph*2),look+.06*math.sin(t*1.1+s.ph*3))
 _CH={}
 def person(name,loc,rot=0,sc=1.):
     if name not in _CH:

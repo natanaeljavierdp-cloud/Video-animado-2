@@ -114,7 +114,7 @@ bake('hombre',all_of(b,rig),rig); wipe()
 # familia para la foto
 FA=[('fam1',dict(gender=1,age=.6,weight=.6,race=dict(asian=.1,caucasian=.4,african=.5)),'middleage_caucasian_male',(.66,.5,.42),'sys/hair/short04/*.mhclo',((.5,.5,.45),(1,1,1)),[('sys/clothes/male_casualsuit03/*.mhclo',((.35,1,2),(1,1,1)))]),
  ('fam2',dict(gender=0,age=.5,weight=.5,race=dict(asian=.2,caucasian=.5,african=.3)),'young_caucasian_female',(.80,.64,.54),'sys/hair/long01/*.mhclo',((.5,.8,.6),(1,1,1)),[(DR,((.95,1.2,2.2),(1,1,1)))]),
- ('fam3',dict(gender=1,age=.3,weight=.5,height=.35),'young_caucasian_male',(.70,.55,.45),'sys/hair/short02/*.mhclo',((.5,.6,.5),(1,1,1)),[('sys/clothes/male_casualsuit06/*.mhclo',((.5,1,1),(1,1,1)))])]
+ ('fam3',dict(gender=1,age=.3,weight=.5,height=.35),'young_caucasian_male',(.70,.55,.45),'sys/hair/short02/*.mhclo',((.5,.6,.5),(1,1,1)),[('sys/clothes/male_casualsuit03/*.mhclo',((.12,1.1,2.2),(1,1,1)))])]
 for n,mac,sk,ti,h,hm,c in FA:
     sm=[('expression/units/caucasian/mouth-corner-puller',.9),('expression/units/caucasian/mouth-part-later',.3)]
     b,rig,cl=human(n,mac,sk,ti,h,hm,c,exprs=sm,brow=(.5,1,.7)); pose(rig,{'upperarm':('y',38)}); bake(n,all_of(b,rig),rig); wipe()

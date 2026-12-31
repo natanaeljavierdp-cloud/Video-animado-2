@@ -15,7 +15,7 @@ def patio(far=False):
     for p,s in [((2.0,3.5,0),1),((3.3,3.9,0),2),((-2.2,4.4,0),3),((.7,6.6,0),4),((4.4,5.3,0),5)]: banana(p,1.9+.2*s%.5,s,8,.9)
     scatter(PLANTS,[(1.2,4.2,0),(-1.4,4.9,0),(-.5,5.2,0),(2.6,2.6,0),(-3.0,3.2,0),(.4,4.9,0),(3.4,2.2,0),(-3.8,2.4,0),(1.9,5.4,0),(-1.9,3.5,0)],(.7,1.0),2); scatter(SMALL,[(1.7,2.7,0),(-1.8,2.8,0),(2.3,1.9,0),(-2.5,1.7,0),(.8,3.6,0),(-.7,3.9,0),(2.7,.8,0),(-2.8,.5,0)],(.7,1.1),4)
     tufts(850,3.0,12,1,avoid=lambda x,y:y<.0 and abs(x)<2.2)
-    bunting((-3.6,3.0,2.9),(3.7,3.2,3.0)); world('kloofendal_48d_partly_cloudy_puresky',.8,rad(150),(-.62,-.58,.55),(1,.80,.55),4.2); arealight((1.8,-4.5,3.4),(0,0,.7),3,120,(1,.83,.62))
+    bunting((-3.6,3.0,2.9),(3.7,3.2,3.0)); world('kloofendal_48d_partly_cloudy_puresky',1.05,rad(150),(-.62,-.58,.55),(1,.80,.55),4.2); arealight((1.8,-4.5,3.4),(0,0,.7),3,120,(1,.83,.62))
 def photo_scene():
     """retrato de la familia inventada (se renderiza aparte y luego se usa como textura)"""
     patio(); 
@@ -46,7 +46,7 @@ def broken_photo(loc):
     anim(u); return R
 def world_A():
     patio(); F=[]; X=[-1.1,0,1.1]; K=['rd','pr','cu']
-    pots=[pot(k,(x,0,0),seed=i) for i,(k,x) in enumerate(zip(K,X))]; fl=[flag(k,(x,1.45,0),pole=2.62,area=.50,seed=i) for i,(k,x) in enumerate(zip(K,X))]
+    pots=[pot(k,(x,0,0),seed=i,dens=.17) for i,(k,x) in enumerate(zip(K,X))]; fl=[flag(k,(x,1.45,0),pole=2.62,area=.50,seed=i) for i,(k,x) in enumerate(zip(K,X))]
     for k,x in zip(K,X): e=empty('n'+k,(x,-.62,.10)); anch('nombre_'+k,e)
     # cucharones como espadas
     L=[]
@@ -63,7 +63,7 @@ def world_A():
     v,f=ico(0); sp=[]; rng=np.random.RandomState(4)
     for h in(8.74,9.04,9.30):
         for i in range(26):
-            o=obj('chispa',bpy.data.meshes.get('chispa') or mesh('chispa',v,f),M.solid((1,.55,.12),.5,0,'chispa',22)); a=rng.rand(4)
+            o=obj('chispa',bpy.data.meshes.get('chispa') or mesh('chispa',v,f),M.solid((1,.55,.12),.5,0,'chispa',5)); a=rng.rand(4)
             def u(t,o=o,a=a,h=h):
                 d=t-h; on=0<=d<.34; o.hide_render=not on
                 if on: an=a[0]*TAU; vv=1.2+2.2*a[1]; o.location=C+Vector((math.cos(an)*vv*d,-.1-.6*a[2]*d,math.sin(an)*vv*d-3*d*d)); s=.010*(1-d/.34)*(.5+a[3]); o.scale=(s,s,s)
@@ -83,7 +83,7 @@ def world_A():
     anim(gu)
     # cámara
     wide=((0,-4.75,2.75),(0,.35,1.18),39); c=lambda x,s=0:((x*.96+s,-1.78,1.74),(x,.18,1.09),42)
-    shot(0,3.62,[(0,(0.05,-4.7,2.7),(0,.35,1.27),39),(.42,(0,-4.5,2.62),(0,.32,1.25),39),(.86,*c(-1.1)),(1.42,*c(-1.1,.07)),(1.84,*c(0,-.05)),(2.52,*c(0,.05)),(2.96,*c(1.1,-.05)),(3.62,*c(1.1,.04))],f=4.5)
+    shot(0,3.62,[(0,(0.05,-4.7,2.7),(0,.35,1.36),38),(.42,(0,-4.5,2.62),(0,.32,1.34),38),(.86,*c(-1.1)),(1.42,*c(-1.1,.07)),(1.84,*c(0,-.05)),(2.52,*c(0,.05)),(2.96,*c(1.1,-.05)),(3.62,*c(1.1,.04))],f=4.5)
     shot(3.62,4.86,[(3.62,(-1.5,-1.6,2.05),(-1.05,1.45,2.18),42),(4.86,(1.45,-1.6,2.05),(1.05,1.45,2.18),42)],f=5,ease=True)
     shot(4.86,5.62,[(4.86,(-1.05,-.62,2.55),(-1.05,-.02,.7),34),(5.62,(1.05,-.62,2.55),(1.05,-.02,.7),34)],f=5.6,ease=False)
     shot(5.62,8.20,[(5.62,(.9,-4.9,1.55),(0,.3,1.22),38),(8.2,(0,-4.0,2.2),(0,.3,1.15),40)],f=5)
@@ -354,7 +354,7 @@ def world_E():
         for b in(-1,1): box(.07,.07,TZ-.03,(a*.52,b*.52,(TZ-.03)/2),wd)
     ce=M.solid((.90,.87,.80),.16,0,'loza',0,.9); v,f=lathe([(0,.012),(.075,.010),(.08,0),(.09,.004),(.095,.02),(.13,.055),(.185,.078),(.190,.084),(.183,.086),(.13,.066),(.10,.034),(.0,.026)],80); Pt=empty('plato',(0,-.10,TZ+.006)); obj('plato',mesh('plato',v,f),ce,parent=Pt); v2,f2=lathe([(0,.0),(.12,.0),(.21,.016),(.24,.026),(.236,.032),(.2,.024),(.0,.010)],80); obj('base',mesh('base',v2,f2),ce,(0,0,-.004),parent=Pt); Pt.scale=(1.25,)*3
     # borde pintado
-    a=np.linspace(0,TAU,81); v,f=tube(np.stack([.187*np.cos(a),.187*np.sin(a),.0855+0*a],1),.0022,6,False); obj('filo',mesh('filo',v,f),M.solid((.05,.18,.55),.2,coat=.8),parent=Pt); s=Soup('cu',Pt,[],4,z=0,boil=0); s.o.scale=(.385,.385,.30); s.o.location=(0,0,.070)
+    a=np.linspace(0,TAU,81); v,f=tube(np.stack([.187*np.cos(a),.187*np.sin(a),.0855+0*a],1),.0022,6,False); obj('filo',mesh('filo',v,f),M.solid((.05,.18,.55),.2,coat=.8),parent=Pt); s=Soup('cu',Pt,[],4,z=0,boil=0); s.o.scale=(.366,.366,.22); s.o.location=(0,0,.0715)
     for n,sc,x,y,ro,z in [('maiz',.062,-.055,.045,(.4,.2,.2),.074),('yuca',.050,.06,.05,(1.4,.2,.6),.075),('pollo',.055,-.02,-.045,(.2,.1,.5),.077),('auyama',.052,.075,-.03,(.3,.3,.8),.074),('platano',.055,-.085,-.02,(1.35,.1,1.9),.074),('res',.042,.02,.095,(.3,.2,.4),.076),('longaniza',.034,.03,.005,(.2,0,1),.080)]: obj(n,food(n),None,(x,y,z),ro,sc,Pt)
     rg=np.random.RandomState(3); V=[];F=[]
     for i in range(46): rr=.12*math.sqrt(rg.rand()); a=rg.rand()*TAU; b=rg.rand()*TAU; k=len(V); q=.0045; V+=[(rr*math.cos(a)+q*math.cos(b+j*TAU/5),rr*math.sin(a)+q*math.sin(b+j*TAU/5),.0745+.012*rg.rand()+.002*(j%2)) for j in range(5)]; F.append([k+j for j in range(5)])
@@ -374,7 +374,7 @@ def world_E():
     for i,(x,y,r,s,b) in enumerate(PG): p=Pig((x*1.04,y+.08,0),r,s*1.12,bib=b,seed=i*1.3); pp.append((p,x,y,r,i)); anch(f'cerdo{i}',p.H,(.3,0,.5))
     def u(t):
         for p,x,y,r,i in pp:
-            k=ss(55.2+i*.08,55.6+i*.08,t); p.idle(t,look=.10*math.sin(t*.9+i)*k,tilt=.22*math.sin(t*2.0+i*1.7)*k,nod=.12+.10*abs(math.sin(t*4+i))*k); p.B.location.z+=.05*abs(math.sin((t-55.1)*9+i*.7))*math.exp(-max(0,t-55.1)*1.6)*(t>55.1)
+            k=ss(55.2+i*.08,55.6+i*.08,t); p.idle(t,look=.10*math.sin(t*.9+i)*k,tilt=.22*math.sin(t*2.0+i*1.7)*k,nod=.02+.10*abs(math.sin(t*4+i))*k,sit=.62 if i<4 else .25); p.B.location.z+=.05*abs(math.sin((t-55.1)*9+i*.7))*math.exp(-max(0,t-55.1)*1.6)*(t>55.1)
     anim(u); show([p.R for p,*_ in pp],54.42,99)
     world('kloofendal_48d_partly_cloudy_puresky',.95,rad(100),(-.5,-.6,.75),(1,.86,.66),3.8); arealight((1.5,-3.2,2.8),(0,0,.7),2.2,70)
     c=(0,-.10,TZ+.08)
