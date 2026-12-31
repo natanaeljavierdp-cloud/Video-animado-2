@@ -18,13 +18,13 @@ def patio(far=False):
     bunting((-3.6,3.0,2.9),(3.7,3.2,3.0)); world('kloofendal_48d_partly_cloudy_puresky',1.05,rad(150),(-.62,-.58,.55),(1,.80,.55),4.2); arealight((1.8,-4.5,3.4),(0,0,.7),3,120,(1,.83,.62))
 def photo_scene():
     """retrato de la familia inventada (se renderiza aparte y luego se usa como textura)"""
-    patio(); 
+    patio(); arealight((.3,-3.6,2.3),(0,.2,1.2),2.4,420,(1,.90,.78))
     for n,x,y,r in [('ab_rd',-.40,.18,.12),('ab_cu',.42,.2,-.12),('fam1',-.13,.48,.05),('fam2',.22,.52,-.05),('fam3',.02,-.14,0)]:
         R,h=person(n,(x,y,0),r); h(.0,0,.04 if x<0 else -.04)
     shot(0,1,[(0,(0,-3.3,1.42),(0,.2,1.12),26)],f=5.6)
 def broken_photo(loc):
     R=empty('foto',loc); W,H=.60,.75; i=M.new('foto'); m,n,l,b=i; t=n.new('ShaderNodeTexImage'); p=A+'/foto.png'
-    if os.path.exists(p): t.image=bpy.data.images.load(p); c=n.new('ShaderNodeTexCoord'); l.new(c.outputs['UV'],t.inputs[0]); h=n.new('ShaderNodeHueSaturation'); h.inputs[1].default_value=.85; l.new(t.outputs[0],h.inputs['Color']); l.new(h.outputs[0],b.inputs['Base Color'])
+    if os.path.exists(p): t.image=bpy.data.images.load(p); c=n.new('ShaderNodeTexCoord'); l.new(c.outputs['UV'],t.inputs[0]); h=n.new('ShaderNodeHueSaturation'); h.inputs[1].default_value=.85; l.new(t.outputs[0],h.inputs['Color']); l.new(h.outputs[0],b.inputs['Base Color']); l.new(h.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.35
     b.inputs['Roughness'].default_value=.35; b.inputs['Coat Weight'].default_value=.5; wood=M.tex('wood_table_worn',2.5,(.75,.45,.28),1); gold=M.solid((.80,.55,.18),.32,1,bump=.2,bs=60)
     ys=np.linspace(0,H,9); zz=np.array([.0,.035,-.03,.04,-.035,.03,-.04,.02,.0]); hv=[]
     for sd in(-1,1):
@@ -181,7 +181,7 @@ def world_B():
             else: e=t-t0; o.location=(x+.005*math.sin(t*1.3+i),y+.005*math.cos(t*1.1+i),P.z+.012-.10*math.exp(-e*5)*math.cos(e*13)+.8*float(P.h(np.array(x),np.array(y),t))*.5); o.rotation_euler=(ro[0]+.05*math.sin(t*1.7+i),ro[1]+.05*math.cos(t*1.9+i),ro[2]); o.scale=(s,)*3
         anim(u)
     # cuatro animales
-    sm=M.solid((.98,.66,.05),.35,0,'silueta',.35,.5,bump=.1); pl=[('sil_vaca',-.26,1.55,.225),('sil_chivo',.50,1.55,.225),('sil_ave',-.24,2.06,.215),('sil_puerco',.50,2.04,.215)]
+    sm=M.solid((.95,.46,.015),.4,0,'silueta',.12,.3,bump=.1); pl=[('sil_vaca',-.26,1.55,.225),('sil_chivo',.50,1.55,.225),('sil_ave',-.24,2.06,.215),('sil_puerco',.50,2.04,.215)]
     for i,(n,x,z,s) in enumerate(pl):
         E=empty('sil',(x,.35,z)); v,f,c=fdata(n); obj('sil',mesh(n,v-v.mean(0)*[1,0,1],f),sm,sc=s,parent=E); anch(n,E); t0=24.02+.17*i
         def u(t,E=E,t0=t0,i=i,z=z): k=back(t0,t0+.25,t)*(1-ss(25.18,25.34,t)); E.scale=(k+1e-5,)*3; E.rotation_euler=(0,.09*math.sin(t*7+i),.25*math.sin(t*3+i)); E.location.z=z+.03*abs(math.sin(t*7+i))
@@ -199,7 +199,7 @@ def world_B():
     shot(25.30,28.9,[(25.3,(.15,-3.55,.95),(0,-.6,.78),36),(26.4,(0,-3.3,.92),(0,-.6,.76),36),(27.55,(-.1,-3.1,.90),(.02,-.6,.76),35),(28.9,(-.15,-2.95,.9),(.05,-.6,.75),35)],f=5)
 def curtain():
     R=empty('telon',(0,.95,0)); m=M.c.get('telon')
-    m,n,l,b=M.new('telon'); b.inputs['Base Color'].default_value=(.50,.008,.012,1); b.inputs['Roughness'].default_value=.62; b.inputs['Sheen Weight'].default_value=.8; b.inputs['Sheen Tint'].default_value=(1,.25,.2,1); H=2.55; W=1.25; nx,ny=130,14; g,f=grid(nx,ny); hs=[]
+    m,n,l,b=M.new('telon'); b.inputs['Base Color'].default_value=(.36,.004,.007,1); b.inputs['Roughness'].default_value=.62; b.inputs['Sheen Weight'].default_value=.15; b.inputs['Sheen Tint'].default_value=(1,.1,.08,1); H=2.55; W=1.25; nx,ny=130,14; g,f=grid(nx,ny); hs=[]
     for sd in(-1,1): me=mesh('tel',np.zeros((nx*ny,3)),f); hs.append((me,sd)); obj('tel',me,m,parent=R)
     gold=M.solid((.85,.55,.12),.35,.8,'dorado',bump=.15); gg,ff=grid(120,12); x=(gg[:,0]-.5)*2.6; sw=.17*np.abs(np.sin(gg[:,0]*math.pi*5)); V=np.stack([x,-.10-.03*np.sin(gg[:,0]*120)*gg[:,1],H-.02-gg[:,1]*(.24+sw)],1); obj('cenefa',mesh('cen',V,ff),m,parent=R); e=gg[:,1]>.999; v,q=tube(V[e]+[0,-.01,0],.016,8); obj('fleco',mesh('fl',v,q),gold,parent=R); box(2.7,.10,.12,(0,-.04,H+.03),gold,parent=R)
     def u(t):
@@ -308,7 +308,7 @@ def world_D():
     anch('ajiaco',empty('aa',(0,-.05,1.52)))
     def ru(t):
         for i,b in enumerate(reds):
-            k=ss(41.56+i*.12,41.72+i*.12,t); c=[lerp(p,q,k) for p,q in zip((.96,.93,.85),(1.0,.02,.01))]; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Emission Color'].default_value=(1,.03,.01,1); b.inputs['Emission Strength'].default_value=.0+k*(2.6+.5*math.sin(t*9))
+            k=ss(41.56+i*.12,41.72+i*.12,t); c=[lerp(p,q,k) for p,q in zip((.96,.93,.85),(.85,.008,.004))]; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Emission Color'].default_value=(1,.02,.005,1); b.inputs['Emission Strength'].default_value=.0+k*(.55+.12*math.sin(t*9))
         td.scale=(back(41.80,42.0,t)+1e-4,)*3
     anim(ru); L=bpy.data.lights.new('rojo','POINT'); L.color=(1,.06,.02); L.shadow_soft_size=.2; obj('rojo',L,None,(-.3,-.35,1.52)); anim(lambda t:setattr(L,'energy',14*ss(41.56,41.8,t)))
     # letrero OPCIONAL
