@@ -164,7 +164,7 @@ s4bm=mast(-1.57,124.65,4.6,5.8)
 ped=lathe('pedestal',[(0,0),(.62,0),(.62,.08),(.5,.14),(.46,.95),(.58,1.02),(.58,1.1),(0,1.1)],mat('marmol',(.75,.74,.72),.25,noisec=2.5),64,None,(0,18.44,.25)); TR=trophy((0,18.44,1.35),1.05)
 s4t=[spot((-2.5,15,6),(0,18.4,1.6),1500,.4,38,(1,.92,.8)),area((2.5,16,2),(0,18.4,1.6),110,1.5,(.8,.9,1)),area((0,22,4),(0,18.4,1.6),300,2,(1,.8,.5))]; s5l=[area((-3.5,20.5,7.5),(-.2,25,4.6),700,3)]
 def s4d(t):
-    use('4d'); q=t-41.75; s=1.05*(1 if q<0 else max(.0001,1+.25*math.sin(min(q/.1,1)*math.pi/2)-1.25*ss(.08,.32,q))); TR.scale=(s,)*3; TR.location=(0,18.44,1.35+max(0,q)*1.5); TR.rotation_euler=(0,0,t*1.6); puff((0,18.1,1.5),42.0,t,.45)
+    use('4d'); q=t-41.75; s=1.05*(1 if q<0 else max(.0001,1+.25*math.sin(min(q/.1,1)*math.pi/2)-1.25*ss(.08,.32,q))); TR.scale=(s,)*3; TR.location=(0,18.44,1.35+max(0,q)*1.5); TR.rotation_euler=(0,0,t*1.6); [setattr(n.inputs[1],'default_value',.042) for n in bpy.data.materials['polvo'].node_tree.nodes if n.type=='MATH' and n.operation=='MULTIPLY']; bpy.data.materials['polvo'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.95,.86,.66,1); puff((0,18.3,1.55),42.0,t,.6)
     k=ss(40.4,42.9,t); cam((lerp(-1.9,1.1,k),lerp(14.9,14.5,k),lerp(1.3,2.5,k)),(0,18.44,lerp(1.85,1.75,k)),34,focus=(0,18.2,1.8),fstop=1.2)
 def s5d(t):
     use('5d'); TR.scale=(1.05,)*3; TR.location=(0,18.44,1.35); TR.rotation_euler=(0,0,t*.7); F['RD'].ob.location=(-2.4,25.0,3.2); F['RD'].ob.scale=(.85,)*3; F['RD'].ag=None
