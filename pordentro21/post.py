@@ -47,6 +47,8 @@ def build():
         out.append([tm[0],ab[1] if ab else W[i1][1],[(x.replace('*',''),'*' in x,u) for x,u in zip(toks,tm)]])
     for k,g in enumerate(out):
         nx=out[k+1][0] if k+1<len(out) else 99; g[1]=nx if nx-g[1]<.45 else g[1]+.3
+    for g in out:
+        if any(x[0]=='isla?' for x in g[2]): g[1]=min(g[1],9.38)  # la bandera de Cuba sube detrás del subtítulo
     return out
 CAP=build(); CY=292
 def lay(ws,size=92,maxw=880):
