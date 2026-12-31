@@ -236,9 +236,9 @@ def world_C():
             else: e=-d; dz=.45*ss(31.3,31.8,t)*0; o.location=(x+.006*math.sin(t+i),y+.006*math.cos(t*1.2+i),P.z+.006-.09*math.exp(-e*5)*math.cos(e*13)+.6*float(P.h(np.array(x),np.array(y),t))); o.rotation_euler=(ro[0]+.05*math.sin(t*2+i),ro[1],ro[2]); o.scale=(.118,)*3
         anim(u)
     # patita de cerdo cocida
-    pt=obj('patita',food('patita',M.food(.20,.85,.4,.3,'patita',1.05)),None,(0,0,9),sc=.21,parent=P.P); anch('patita',pt,(0,0,.4)); P.splash(31.72,.02,-.10,14,70); P.splash(35.55,.02,-.10,18,71)
+    pt=obj('patita',food('patita',M.food(.20,.85,.4,.3,'patita',1.05)),None,(0,0,9),sc=.225,parent=P.P); anch('patita',pt,(0,0,.4)); P.splash(31.72,.02,-.10,14,70); P.splash(35.55,.02,-.10,18,71)
     def u(t):
-        k=back(31.62,31.95,t)*(1-ss(33.0,33.35,t)); q=back(35.5,35.85,t); z=lerp(-.22,.055,k)+(.33*q if t>35.4 else 0); pt.hide_render=t<31.6; pt.location=(.02,-.10,P.z+z); pt.rotation_euler=(.10*math.sin(t*4),.22+.09*math.sin(t*5.2),.5*math.sin(t*1.3)+(t>35.5)*.25)
+        k=back(31.62,31.95,t)*(1-ss(33.0,33.35,t)); q=back(35.5,35.85,t); z=lerp(-.26,.045,k)+(.36*q if t>35.4 else 0); pt.hide_render=t<31.6; pt.location=(.02,-.10,P.z+z); pt.rotation_euler=(.06*math.sin(t*4),.92+.07*math.sin(t*5.2),.10*math.sin(t*1.3))
     anim(u)
     # cucharas
     for i,(sd,t0,t1,nm) in enumerate([(-1,32.95,35.45,'salada'),(1,34.35,35.75,'dulce')]):
