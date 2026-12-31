@@ -152,7 +152,7 @@ def metal():
 def handles(parent,mat,angs=(0,math.pi)):
     for a in angs:
         t=np.linspace(-1,1,17); P=np.stack([.395+.085*np.sqrt(np.clip(1-t**4,0,1)),t*.105,.40+0*t],1); v,f=tube(P,.0135,10); obj('asa',mesh('asa',v,f),mat,rot=(0,0,a),parent=parent)
-BROTH={'rd':((.60,.27,.045),(.86,.50,.10)),'pr':((.64,.29,.04),(.90,.53,.10)),'cu':((.62,.25,.04),(.88,.47,.09))}
+BROTH={'rd':((.44,.155,.014),(.70,.33,.040)),'pr':((.46,.165,.014),(.72,.345,.040)),'cu':((.45,.15,.013),(.71,.32,.038))}
 def broth_mat(k):
     kk='caldo'+k
     if kk in M.c: return M.c[kk]
@@ -161,7 +161,7 @@ def broth_mat(k):
     x=n.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=(*c1,1); x.inputs[7].default_value=(*c2,1); rm=n.new('ShaderNodeMapRange'); rm.inputs[1].default_value=.32; rm.inputs[2].default_value=.68; l.new(q.outputs[0],rm.inputs[0]); l.new(rm.outputs[0],x.inputs[0])
     # gotas de grasa y cilantro
     v=n.new('ShaderNodeTexVoronoi'); v.voronoi_dimensions='4D'; v.inputs['Scale'].default_value=26; v.inputs['Randomness'].default_value=1; l.new(c.outputs['Object'],v.inputs['Vector']); mw=n.new('ShaderNodeMath'); mw.operation='MULTIPLY'; mw.inputs[1].default_value=.35; l.new(w.outputs[0],mw.inputs[0]); l.new(mw.outputs[0],v.inputs['W'])
-    d=n.new('ShaderNodeMapRange'); d.inputs[1].default_value=.22; d.inputs[2].default_value=.30; d.inputs[3].default_value=1; d.inputs[4].default_value=0; l.new(v.outputs[0],d.inputs[0]); y=n.new('ShaderNodeMix'); y.data_type='RGBA'; y.inputs[7].default_value=(.95,.60,.10,1); l.new(d.outputs[0],y.inputs[0]); l.new(x.outputs[2],y.inputs[6])
+    d=n.new('ShaderNodeMapRange'); d.inputs[1].default_value=.22; d.inputs[2].default_value=.30; d.inputs[3].default_value=1; d.inputs[4].default_value=0; l.new(v.outputs[0],d.inputs[0]); y=n.new('ShaderNodeMix'); y.data_type='RGBA'; y.inputs[7].default_value=(.90,.48,.05,1); l.new(d.outputs[0],y.inputs[0]); l.new(x.outputs[2],y.inputs[6])
     g=n.new('ShaderNodeTexNoise'); g.inputs['Scale'].default_value=70; g.inputs['Detail'].default_value=1; l.new(c.outputs['Object'],g.inputs['Vector']); gr=n.new('ShaderNodeMapRange'); gr.inputs[1].default_value=.70; gr.inputs[2].default_value=.72; l.new(g.outputs[0],gr.inputs[0]); z=n.new('ShaderNodeMix'); z.data_type='RGBA'; z.inputs[7].default_value=(.06,.20,.02,1); l.new(gr.outputs[0],z.inputs[0]); l.new(y.outputs[2],z.inputs[6]); l.new(z.outputs[2],b.inputs['Base Color'])
     l.new(z.outputs[2],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.10
     u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.35; u.inputs['Distance'].default_value=.012; q2=n.new('ShaderNodeTexNoise'); q2.noise_dimensions='4D'; q2.inputs['Scale'].default_value=16; mw2=n.new('ShaderNodeMath'); mw2.operation='MULTIPLY'; mw2.inputs[1].default_value=3; l.new(w.outputs[0],mw2.inputs[0]); l.new(mw2.outputs[0],q2.inputs['W']); l.new(c.outputs['Object'],q2.inputs['Vector']); ad=n.new('ShaderNodeMath'); l.new(q2.outputs[0],ad.inputs[0]); l.new(d.outputs[0],ad.inputs[1]); l.new(ad.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
@@ -234,8 +234,8 @@ def fire(root,seed=0,power=9):
         a=i*TAU/7; r=.26 if i else 0; ww=.30+.12*rng.rand(); hh=.34+.16*rng.rand(); me=mesh('llama',np.stack([(g[:,0]-.5)*ww,0*g[:,0],g[:,1]*hh],1),f,uv=g); o=obj('llama',me,fm,(r*math.cos(a),r*math.sin(a),.06),parent=root); o.visible_shadow=False
         def u(t,o=o): c=bpy.context.scene.camera.matrix_world.translation; p=o.matrix_world.translation; o.rotation_euler=(0,0,math.atan2(c.y-p.y,c.x-p.x)+math.pi/2-root.matrix_world.to_euler().z)
         anim(u)
-    L=bpy.data.lights.new('luzfuego','POINT'); L.color=(1,.42,.12); L.shadow_soft_size=.12; o=obj('luzfuego',L,None,(0,-.42,.22),parent=root); L2=bpy.data.lights.new('luzfuego2','POINT'); L2.color=(1,.42,.12); L2.shadow_soft_size=.1; L2.use_shadow=False; obj('luzfuego2',L2,None,(0,.0,.16),parent=root)
-    def u(t): k=1+.16*math.sin(t*17+seed)+.12*math.sin(t*29+seed*2)+.08*math.sin(t*43); L.energy=power*k; L2.energy=power*.35*k
+    L=bpy.data.lights.new('luzfuego','POINT'); L.color=(1,.42,.12); L.shadow_soft_size=.12; o=obj('luzfuego',L,None,(0,-.66,.12),parent=root); L2=bpy.data.lights.new('luzfuego2','POINT'); L2.color=(1,.42,.12); L2.shadow_soft_size=.1; L2.use_shadow=False; obj('luzfuego2',L2,None,(0,.0,.16),parent=root)
+    def u(t): k=1+.16*math.sin(t*17+seed)+.12*math.sin(t*29+seed*2)+.08*math.sin(t*43); L.energy=power*.8*k; L2.energy=power*.045*k
     anim(u)
 def rock(seed,sc,mat,parent=None,loc=(0,0,0)):
     v,f=ico(3); r=np.random.RandomState(seed); o=r.rand(3)*50; d=1+.55*(fb(v[:,0]*1.4+o[0],v[:,1]*1.4+v[:,2]*1.1+o[1])-.5)+.25*(fb(v[:,2]*3+o[2],v[:,0]*3)-.5); return obj('piedra',mesh('piedra',v*d[:,None]*np.array([1,.85,.7]),f),mat,loc,(r.rand()*6,r.rand()*.4,r.rand()*6),sc,parent)
