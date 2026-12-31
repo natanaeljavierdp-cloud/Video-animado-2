@@ -119,7 +119,7 @@ def build(crowd=True,blond=False):
         b_=len(v); s=.45+r.rand()*.5; v+=[(p[0]-s,p[1],p[2]-s),(p[0]+s,p[1],p[2]-s),(p[0]+s,p[1],p[2]+s),(p[0]-s,p[1],p[2]+s)]; f.append((b_,b_+1,b_+2,b_+3))
     mesh('ciudad',v,f,mat('luzciudad',(1,.6,.25),emit=5))
     # iluminación
-    for (x,y,z),sh in zip(T_,(1,1,1,1,1,1)): spot((x,y,z+1),(0,32 if y>45 else 40,0),420000,1.6,88,(1,.95,.86),True,.7)
+    for (x,y,z),sh in zip(T_,(1,1,1,1,1,1)): spot((x,y,z+1),(0,32 if y>45 else 40,0),640000,1.6,88,(1,.95,.86),True,.7)
     # haces de luz suaves
     hz=mat('haz',(.7,.8,1),emit=.0,alpha=.99); nt=hz.node_tree; n=nt.nodes; l2=nt.links; e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(.75,.85,1,1); tr=n.new('ShaderNodeBsdfTransparent'); mx=n.new('ShaderNodeMixShader'); tc=n.new('ShaderNodeTexCoord'); sx=n.new('ShaderNodeSeparateXYZ'); l2.new(tc.outputs['UV'],sx.inputs[0]); lw=n.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.35
     k=n.new('ShaderNodeMath'); k.operation='POWER'; l2.new(sx.outputs[1],k.inputs[0]); k.inputs[1].default_value=2.2; j=n.new('ShaderNodeMath'); j.operation='MULTIPLY'; l2.new(k.outputs[0],j.inputs[0]); inv=n.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1; l2.new(lw.outputs['Facing'],inv.inputs[1]); l2.new(inv.outputs[0],j.inputs[1]); j2=n.new('ShaderNodeMath'); j2.operation='MULTIPLY'; l2.new(j.outputs[0],j2.inputs[0]); j2.inputs[1].default_value=.16

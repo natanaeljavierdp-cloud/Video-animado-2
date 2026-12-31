@@ -116,7 +116,7 @@ def pelo(t):
         pos[:,j]=p
     pos[:,1:,:2]+=jit[:,None,:]*np.linspace(.2,1.8,NP-1)[None,:,None]; tg=np.gradient(pos,axis=1); tg/=np.linalg.norm(tg,axis=2)[:,:,None]+1e-9; nn=pos-hc-np.array([0,0,0]); nn[:,:,2]*=.35; nn/=np.linalg.norm(nn,axis=2)[:,:,None]+1e-9; sd=np.cross(tg,nn); sd/=np.linalg.norm(sd,axis=2)[:,:,None]+1e-9; nn=np.cross(sd,tg); sd=sd*np.cos(tilt)[:,None,None]+nn*np.sin(tilt)[:,None,None]; w_=wd_[None,:,None]; VV=np.stack([pos-sd*w_,pos+sd*w_],2); hcv.vertices.foreach_set('co',VV.astype(np.float32).ravel()); hcv.update(); MO.rotation_euler=(0,0,0)
 def s4f(t):
-    use('f'); pelo(t); k=ss(45.1,47.1,t); c=HP+Vector(hc)+Vector((0,.05,-.17)); an=lerp(.95,.35,k); cam(c+Vector((1.35*math.sin(an),1.35*math.cos(an),lerp(.10,.22,k))),c+Vector((0,0,.02)),36,focus=1.25,fstop=1.0,roll=lerp(5,-2,k))
+    use('f'); pelo(t); k=ss(45.1,47.1,t); c=HP+Vector(hc)+Vector((0,.05,-.17)); an=lerp(.95,.35,k); cam(c+Vector((1.08*math.sin(an),1.08*math.cos(an),lerp(.10,.22,k))),c+Vector((0,0,.02)),36,focus=.98,fstop=1.2,roll=lerp(5,-2,k))
 FC=HP+Vector(hc); FL=[area(FC+Vector((1.6,1.5,1.4)),FC,34,.9,(1,.93,.82)),area(FC+Vector((-1.5,-.7,1.1)),FC,60,.7,(1,.82,.55)),area(FC+Vector((-1.4,1.8,.0)),FC+Vector((0,0,-.2)),14,1.,(.8,.9,1))]
 CST=[CA]+[o for o in bpy.data.objects if o.name.startswith(('street_lamp','pp','cu','costa','mar','edif','cuerpo')) and o.name[:4]!='marc']
 GR={'a':[o for o,_,_ in GE]+[FE]+CST,'c':[T]+CL,'e':[TB]+CST+[e for e,_ in ME]+ML,'f':[MO,HO]+FL+CST}; ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]

@@ -11,25 +11,25 @@ def mast(x,y,h,base=0):
 # ---------- Escena 1: tres banderas
 F={k:Flag(k,5.6,i) for i,k in enumerate(('CU','PR','RD'))}; Y=30
 S1=[]; S1+=mast(-3.9,Y+.25,20.6)+mast(-1.75,Y+.6,16.2)
-L1={'CU':(-3.8,Y,16.0),'PR':(-1.65,Y+.3,11.85),'RD':(-3.8,Y,7.7)}
+L1={'CU':(-3.8,Y,16.0),'PR':(-1.65,Y+.3,11.5),'RD':(-3.8,Y,7.0)}
 cen={k:Vector(p)+Vector((2.7,0,1.8)) for k,p in L1.items()}; SOLO=mast(-2.75,Y+.05,15.4)
 s1l=[area((-9,Y-13,20),(0,Y,12),1500,4),area((11,Y-12,9),(0,Y,12),450,6,(.9,.95,1)),area((0,Y+10,22),(0,Y,12),2600,5,(1,.9,.75))]
 def set1():
     for k in F: F[k].ob.location=L1[k]; F[k].ob.scale=(1,1,1)
     F['CU'].ag=(1.35,3.2); F['PR'].ag=(3.5,5.3); F['RD'].ag=(6.0,8.3)
 for f in F.values(): G.upd.append(lambda t,f=f:None if f.ob.hide_render else f.update(t))
-def lab1(): return {'n_'+k:cen[k]+Vector((-.1,-.3,-2.35)) for k in F}
+def lab1(): return {'n_'+k:cen[k]+Vector((.1,-.3,-2.22)) for k in F}
 def s1(t):
     use('1'); set1()
     if 1.35<=t<8.4:
         k='CU' if t<3.35 else 'PR' if t<5.5 else 'RD'; t0,t1,sg={'CU':(1.35,3.35,-1),'PR':(3.35,5.5,1),'RD':(5.5,8.4,-1)}[k]; q=ss(t0-.4,t1+.4,t)
         for x in F: F[x].ob.hide_render=x!=k
         show(S1,False); show(SOLO,True); F[k].ob.location=(-2.7,Y,11.2)
-        cam((sg*lerp(6.5,3.2,q),lerp(17.5,19.0,q),lerp(8.6,11.4,q)),(-.05,Y,lerp(12.6,12.3,q)),30,focus=(0,Y,12.5),fstop=1.1,roll=sg*lerp(3,0,q)); return {'n_'+k:Vector((-.15,Y-.3,10.45))}
+        cam((sg*lerp(6.5,3.2,q),lerp(18.6,20.2,q),lerp(8.9,11.5,q)),(-.05,Y,lerp(12.6,12.3,q)),30,focus=(0,Y,12.5),fstop=1.1,roll=sg*lerp(3,0,q)); return {'n_'+k:Vector((-.15,Y-.3,10.45))}
     for x in F: F[x].ob.hide_render=False
     show(S1,True); show(SOLO,False)
-    if t<1.35: k=t/1.35; cam((lerp(1.0,.1,k),lerp(10.6,11.6,k),lerp(11.6,12.2,k)),(-.15,Y,13.55),30,focus=(0,Y,12),fstop=1.2,roll=lerp(1.5,0,k))
-    else: k=ss(8.4,9.9,t); d=ss(9.15,9.8,t); cam((lerp(-3.2,1.2,k)+3.2*d,lerp(11.0,12.0,k)+8*d,lerp(9.0,12.4,k)+1.0*d),(-.15+1.5*d,Y,lerp(13.4,13.5,k)-.6*d),30,focus=(0,Y,12),fstop=1.2,roll=lerp(-4,2,k))
+    if t<1.35: k=t/1.35; cam((lerp(1.0,.15,k),lerp(14.9,15.7,k),lerp(11.9,12.7,k)),(.05,Y,13.9),30,focus=(0,Y,12),fstop=1.2,roll=lerp(1.5,0,k))
+    else: k=ss(8.4,9.9,t); d=ss(9.15,9.8,t); cam((lerp(-3.4,1.3,k)+3.2*d,lerp(16.6,15.2,k)+7*d,lerp(9.0,13.0,k)+1.0*d),(.05+1.5*d,Y,lerp(13.7,13.9,k)-.6*d),30,focus=(0,Y,12),fstop=1.2,roll=lerp(-4,2,k))
     return lab1()
 # ---------- Escena 2: la bola
 BP=Vector((0,16,8)); ball,bo=baseball(1); ball.location=BP
@@ -84,7 +84,7 @@ COR=lathe('corcho',[(.31*math.sin(math.pi*k/24),-.31*math.cos(math.pi*k/24)) for
 hp=[]
 for i in range(260):
     k=i/259; a=k*15; R=.9+k*24; hp.append(BP+Vector((R*math.sin(a)*.9,.4+min(1,k*4)*6+k*46+R*.35*math.cos(a),1.3+1.2*math.sin(a*1.7+1)*min(1,k*5)+k*7)))
-hc=bpy.data.curves.new('hilo_l','CURVE'); hc.dimensions='3D'; sp=hc.splines.new('POLY'); sp.points.add(len(hp)-1); [setattr(sp.points[i],'co',(*p,1)) for i,p in enumerate(hp)]; hc.bevel_depth=.028; hc.bevel_resolution=2; hc.materials.append(hil); HL=link(bpy.data.objects.new('hilo_l',hc))
+hc=bpy.data.curves.new('hilo_l','CURVE'); hc.dimensions='3D'; sp=hc.splines.new('POLY'); sp.points.add(len(hp)-1); [setattr(sp.points[i],'co',(*p,1)) for i,p in enumerate(hp)]; hc.bevel_depth=.042; hc.bevel_resolution=2; hc.materials.append(hil); HL=link(bpy.data.objects.new('hilo_l',hc))
 s2l=[area(BP+Vector((-5,-6,5)),BP,900,3),area(BP+Vector((6,-3,-1)),BP,420,3,(.8,.9,1)),area(BP+Vector((0,6,5)),BP,800,2.5,(1,.85,.6))]
 EXP=[3.0,1.85,.95]
 def pieces(k):
@@ -94,7 +94,7 @@ def pieces(k):
     for e,g,sg in zip(YA,GO,(1,-1)): e.location=(0,0,sg*EXP[1]*b); g.location=(0,0,sg*EXP[2]*c); e.rotation_euler=(sg*-.28*b,0,sg*1.2*b); g.rotation_euler=(sg*-.28*c,0,0)
     COR.scale=(1+.25*c,)*3
 def s2a(t):
-    use('2'); k=ss(9.75,11.0,t); far=(1-k)**2; p=BP+Vector((3*far,60*far,2.5*far)); show([core],False); show([ball],True); HL.hide_render=True; ball.location=p; ball.rotation_mode='XYZ'; ball.rotation_euler=(t*9*(1-k)+.4,.3+(1-k)*5,.9+.25*(t-11))
+    use('2'); k=ss(9.75,11.0,t); far=(1-k)**2; p=BP+Vector((1.6*far,17*far,1.6*far)); show([core],False); show([ball],True); HL.hide_render=True; ball.location=p; ball.rotation_mode='XYZ'; ball.rotation_euler=(t*9*(1-k)+.4,.3+(1-k)*5,.9+.25*(t-11))
     cam(BP+Vector((.5-.3*k,-5.6,-.2)),BP+Vector((0,0,.15)),30,focus=5.4,fstop=.25)
 def s2b(t):
     use('2'); show([core],True); show([ball],False); ball.rotation_mode='XYZ'; k=ss(11.3,12.45,t); pieces(k); core.rotation_euler=(.12*k,.05,.5+.35*(t-11.3)); HL.hide_render=t<12.75; hc.bevel_factor_end=max(.001,ss(12.7,14.6,t)); 
@@ -134,7 +134,7 @@ def solo_gorra(col,nm):
 cap1=solo_gorra((.62,.03,.03),'gorra_roja'); cap1.scale=(1.5,)*3
 dust=[]
 for i in range(26):
-    o=lathe('polvo',[(math.sin(math.pi*k/8),-math.cos(math.pi*k/8)) for k in range(9)],mat('polvo',(.55,.33,.2),1,alpha=.10),12); o.visible_shadow=False; dust.append(o)
+    o=lathe('polvo',[(math.sin(math.pi*k/8),-math.cos(math.pi*k/8)) for k in range(9)],suave(mat('polvo',(.55,.33,.2),1,alpha=.10),.17),12); o.visible_shadow=False; dust.append(o)
 s3l=[area((-3,13,4),(0,18.4,1),420,2.5),area((4,20,3),(0,18.4,1),260,2,(1,.8,.55)),area((0,24,5),(0,18.4,1),350,2,(.8,.9,1))]
 def puff(c,t0,t,s=1):
     q=t-t0
@@ -162,7 +162,7 @@ def s4b(t):
 s4bm=mast(-1.57,124.65,4.6,5.8)
 # ---------- trofeo en pedestal
 ped=lathe('pedestal',[(0,0),(.62,0),(.62,.08),(.5,.14),(.46,.95),(.58,1.02),(.58,1.1),(0,1.1)],mat('marmol',(.75,.74,.72),.25,noisec=2.5),64,None,(0,18.44,.25)); TR=trophy((0,18.44,1.35),1.05)
-s4t=[spot((-2.5,15,6),(0,18.4,1.6),1500,.4,38,(1,.92,.8)),area((2.5,16,2),(0,18.4,1.6),110,1.5,(.8,.9,1)),area((0,22,4),(0,18.4,1.6),300,2,(1,.8,.5))]
+s4t=[spot((-2.5,15,6),(0,18.4,1.6),1500,.4,38,(1,.92,.8)),area((2.5,16,2),(0,18.4,1.6),110,1.5,(.8,.9,1)),area((0,22,4),(0,18.4,1.6),300,2,(1,.8,.5))]; s5l=[area((-3.5,20.5,7.5),(-.2,25,4.6),700,3)]
 def s4d(t):
     use('4d'); q=t-41.75; s=1.05*(1 if q<0 else max(.0001,1+.25*math.sin(min(q/.1,1)*math.pi/2)-1.25*ss(.08,.32,q))); TR.scale=(s,)*3; TR.location=(0,18.44,1.35+max(0,q)*1.5); TR.rotation_euler=(0,0,t*1.6); puff((0,18.1,1.5),42.0,t,.45)
     k=ss(40.4,42.9,t); cam((lerp(-1.9,1.1,k),lerp(14.9,14.5,k),lerp(1.3,2.5,k)),(0,18.44,lerp(1.85,1.75,k)),34,focus=(0,18.2,1.8),fstop=1.2)
@@ -180,14 +180,14 @@ SU=link(bpy.data.objects.new('maleta',None)); S=1.55; e1,p1=ph('vintage_suitcase
 HG=link(bpy.data.objects.new('bisagra',None),SU)
 for e in (e1,e2): e.scale=(S,)*3
 xs=[ (o.matrix_world@Vector(c)) for o in p1 for c in o.bound_box]; bb=lambda o:[Vector(c) for c in o.bound_box]
-B0=bb(p1[0]); mn=Vector([min(c[i] for c in B0) for i in range(3)]); mx=Vector([max(c[i] for c in B0) for i in range(3)]); lx,ly,lz=p1[0].location; print('maleta',mn,mx,p1[0].location,[(o.name,o.location[:]) for o in p2])
+B0=[p1[0].matrix_basis@v.co for v in p1[0].data.vertices]; mn=Vector([min(c[i] for c in B0) for i in range(3)]); mx=Vector([max(c[i] for c in B0) for i in range(3)]); lx=ly=lz=0; print('maleta',mn,mx,p1[0].location,[(o.name,o.location[:]) for o in p2])
 off=Vector((lx+(mn.x+mx.x)/2,ly+mn.y,lz+mn.z)); e1.parent=SU; e1.location=-off*S+Vector((0,0,.16)); hx=(mx.x-mn.x)/2*S
 HG.location=(-hx,0,.16); e2.parent=HG; e2.location=-off*S+Vector((hx,0,0))
 blk=mat('goma_n',(.02,.02,.02),.6); WH=[]
 for sx in (-1,1):
-    for y in (.06,.36): 
+    for y in (-.10,.14): 
         w=lathe('rueda',[(0,-.03),(.05,-.03),(.075,-.022),(.075,.022),(.05,.03),(0,.03)],blk,24,SU,(sx*hx*.8,y,.075)); w.rotation_euler=(0,D(90),0); w.rotation_mode='XYZ'; WH.append(w); box('hor',(sx*hx*.8,y,.14),(.09,.08,.05),met,.01,SU)
-HD=link(bpy.data.objects.new('asa',None),SU); ax_=[tube('a',[(sx*.2,0,0),(sx*.2,0,.62)],.014,met,10,HD) for sx in (-1,1)]; tube('a',[(-.23,0,.62),(.23,0,.62)],.026,blk,12,HD); HD.location=(0,.02,.95)
+HD=link(bpy.data.objects.new('asa',None),SU); ax_=[tube('a',[(sx*.2,0,0),(sx*.2,0,.62)],.014,met,10,HD) for sx in (-1,1)]; tube('a',[(-.23,0,.62),(.23,0,.62)],.026,blk,12,HD); HD.location=(0,.05,.95)
 TA=link(bpy.data.objects.new('tambora',None),SU); mad=mat('madera_t',(.42,.10,.04),.35,coat=.5,noisec=5); cue=mat('parche',(.80,.68,.48),.6,noisec=6); cu=mat('cuerda',(.85,.8,.68),.9)
 lathe('casco',[(.21,-.3),(.235,-.15),(.245,0),(.235,.15),(.21,.3)],mad,48,TA)
 for z in (-1,1): 
@@ -195,31 +195,31 @@ for z in (-1,1):
 for k in range(12): a,b=k*math.pi/6,(k+.5)*math.pi/6; tube('c',[(.243*math.cos(a),.243*math.sin(a),-.25),(.258*math.cos((a+b)/2),.258*math.sin((a+b)/2),0),(.243*math.cos(b),.243*math.sin(b),.25)],.007,cu,6,TA); a2=(k+1)*math.pi/6; tube('c',[(.243*math.cos(b),.243*math.sin(b),.25),(.258*math.cos((a2+b)/2),.258*math.sin((a2+b)/2),0),(.243*math.cos(a2),.243*math.sin(a2),-.25)],.007,cu,6,TA)
 # calcomanía de viaje: banderita RD en la maleta
 def suit(t):
-    c=ss(64.45,65.05,t); op=lerp(1,0,c)+(.06*math.sin(t*9)*(1-c)); HG.rotation_euler=(0,0,D(78)*max(0,op)); TA.location=(lerp(.02,0,c),lerp(.30,.17,c),lerp(.80,.52,c)); s=lerp(1.0,.55,ss(64.6,65.0,t)); TA.scale=(s,)*3; TA.rotation_euler=(D(lerp(14,0,c)),D(lerp(24,0,c)),.4+.05*math.sin(t*6)); 
+    c=ss(64.45,65.05,t); op=lerp(1,0,c)+(.06*math.sin(t*9)*(1-c)); HG.rotation_euler=(0,0,-D(122)*max(0,op)); g_=ss(64.38,64.8,t); TA.location=(lerp(.05,0,g_),lerp(-.10,.02,g_),lerp(.66,.58,g_)); s=lerp(1.08,.62,g_); TA.scale=(s,)*3; TA.rotation_euler=(D(lerp(8,0,g_)),D(lerp(17,0,g_)),.4+.05*math.sin(t*6)); 
     q=max(0,t-65.35); d=1.1*q*q*1.15; h=.10*math.sin(min(1,max(0,(t-64.98)/.2))*math.pi); SU.location=(0,YG-7.6+d,h); wob=.03*math.sin(t*26)*(q>0); SU.rotation_euler=(-.10*ss(0,.4,q),wob,D(180)*0+.05*math.sin(q*5)); 
     for w in WH: w.rotation_euler=(-d/.075,D(90),0) if False else (0,D(90),0)
-    HD.location=(0,.03,.45+.5*ss(65.0,65.3,t)); return d
+    HD.location=(0,.05,.45+.5*ss(65.0,65.3,t)); return d
 rdj=[]
 J=hum(['J0_std','J1_std','J2_std'])
 for i,(x,y,k,rz) in enumerate(((-2.6,YG-3.2,'J0_std0',.5),(2.5,YG-2.6,'J1_std3',-.5),(3.3,YG-4.4,'J2_std0',-.9),(-3.5,YG-4.9,'J1_std0',.9))): rdj.append(person(J[k],(x,y,0),rz,(.03,.08,.4) if i%2 else (.8,.8,.8),gorra=(.55,.03,.04) if i%2 else (.03,.07,.35)))
 def s5e(t):
-    use('5e'); suit(t); F['RD'].ob.location=(-1.2,YG-1.2,4.3); F['RD'].ob.scale=(.55,)*3
+    use('5e'); suit(t); F['RD'].ob.location=(-3.75,YG-1.4,2.05); F['RD'].ob.scale=(.36,)*3
     if t<62.3: k=ss(60.1,62.3,t); cam((lerp(2.2,1.2,k),lerp(YG-13.2,YG-11.6,k),lerp(1.5,1.3,k)),(0,YG-6,lerp(1.9,1.5,k)),30,focus=(0,YG-7.5,1),fstop=1.8)
-    elif t<64.4: k=ss(62.3,64.4,t); cam((lerp(-1.5,-.7,k),lerp(YG-10.4,YG-9.9,k),lerp(1.7,1.35,k)),(0,YG-7.4,.85),34,focus=(0,YG-7.5,.9),fstop=1.2)
+    elif t<64.4: k=ss(62.3,64.4,t); cam((lerp(1.5,.5,k),lerp(YG-10.9,YG-10.3,k),lerp(1.75,1.35,k)),(-.12,YG-7.5,.72),34,focus=(0,YG-7.5,.9),fstop=1.2)
     else: k=ss(64.4,67.1,t); d=1.265*max(0,t-65.35)**2; cam((lerp(.9,.35,k),YG-10.9+.45*d,lerp(1.0,1.5,k)),(0,YG-7.2+.8*d,lerp(.9,1.0,k)),32,focus=max(2,3.4+.55*d),fstop=1.8)
-s5em=mast(-1.28,YG-1.15,7.0)
+s5em=mast(-3.83,YG-1.35,3.5)
 # ---------- final
 W6=3.55; Y6=30; S6=mast(-5.85,Y6+.1,17.2)+mast(-1.88,Y6+.1,17.2)+mast(2.09,Y6+.1,17.2)
 def set6():
     for i,k in enumerate(F): F[k].ob.location=(-5.78+3.97*i,Y6,14.6); F[k].ob.scale=(W6/5.6,)*3; F[k].ag=None
 s6l=[area((-8,Y6-11,18),(0,Y6,15),1300,5),area((9,Y6-10,12),(0,Y6,15),600,5),area((0,Y6+9,19),(0,Y6,15),1500,4,(1,.9,.75)),area((-3,16,15),(0,22,11),500,2.5),area((3.5,25,13),(0,22,11),500,2,(1,.8,.5))]
 def s6(t):
-    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,9.75+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
+    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,11.45+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
     if t<71.45: k=ss(69.3,71.45,t); c=(lerp(-3.6,0,k),lerp(9.0,10.2,k),lerp(9.4,10.6,k)); q=(0,Y6,lerp(13.6,12.6,k)); r=lerp(-3,0,k)
     else: k=(t-71.45)/8.05; c=(1.5*math.sin(k*5.5),10.2-1.0*math.sin(k*math.pi),10.6+.5*math.sin(k*4)); q=(0.15*math.sin(k*5.5),Y6,12.6); r=.7*math.sin(k*6)
-    cam(c,q,30,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}
+    cam(c,q,35,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}
 # ---------- visibilidad
-GR={'1':[f.ob for f in F.values()]+S1+SOLO+s1l,'2':[ball,core,HL]+s2l,'3e':[SB]+sbl,'3f':[desk,cap1]+dust+s3l,'4b':[F['PR'].ob,BL.ob]+s4bm+CF+s4l,'4d':[ped,TR]+dust+s4t,'5d':[ped,TR,F['RD'].ob]+s5dm+s4t,'5e':gate+gl+[SU,F['RD'].ob]+s5em+rdj,'6':[f.ob for f in F.values()]+S6+s6l+[ball]+CF}
+GR={'1':[f.ob for f in F.values()]+S1+SOLO+s1l,'2':[ball,core,HL]+s2l,'3e':[SB]+sbl,'3f':[desk,cap1]+dust+s3l,'4b':[F['PR'].ob,BL.ob]+s4bm+CF+s4l,'4d':[ped,TR]+dust+s4t,'5d':[ped,TR,F['RD'].ob]+s5dm+s4t+s5l,'5e':gate+gl+[SU,F['RD'].ob]+s5em+rdj,'6':[f.ob for f in F.values()]+S6+s6l+[ball]+CF}
 ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]
 pmod=pub.modifiers['gn']
 def use(k):

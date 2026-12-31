@@ -29,7 +29,7 @@ box('muelle',(48,124,.6),(130,14,2.6),st,.1)
 EDI=[]
 for i in range(16):
     w=r.uniform(6,9); h=r.choice((7.6,8.2,11.2,11.8)); EDI.append(colonial.fachada(-6+i*7.6,130+r.uniform(-1,1),0,7.5,h,colonial.COLS[(i*3+7)%8],r,10,balc=i%2==0,stone=i%4==1))
-for i in range(14): h=r.uniform(11,17); box('atras',(-4+i*9,146+r.uniform(0,8),h/2),(8.4,9,h),colonial.P(*colonial.COLS[(i*5+2)%8]),.05)
+for i in range(14): h=r.uniform(12.4,14.2); EDI.append(colonial.fachada(-4+i*9,148+r.uniform(0,6),0,8.4,h,[('cl%d'%(i%3),((.95,.86,.70),(.93,.90,.82),(.86,.74,.60))[i%3])][0],r,9,balc=False))
 for x in (38,50):
     box('torre',(x,150,13),(5,5,26),st,.1); lathe('cp',[(3,0),(2.7,2),(1.6,3.6),(.4,4.4),(.12,6.4),(0,6.4)],mat('teja_c',(.42,.16,.09),.8),24,None,(x,150,26))
     for z in (17,22): box('cam',(x,147.45,z),(1.6,.2,2.8),mat('oscuro',(.01,.01,.012),.9))
@@ -38,9 +38,13 @@ palms([(-2+i*8.7,121+(i%2)*2,1.8,.85+.08*(i%3)) for i in range(14)])
 hl=mat('loma_h',(.06,.13,.04),.95,noisec=.05,haze=((.75,.58,.45),120,900,.65)); grid('lomas',-700,700,200,700,120,50,lambda x,y:-3+np.clip((y-200)/220,0,1)*70*fbm(x+500,y+90,.008,4,3)**1.4,hl,.02)
 for e in EDI: fuse([e])
 # barco
-SH_,so=ph('dutch_ship_large_01'); 
+SH_,so=ph('dutch_ship_large_01')
+for m in [m for o in so for m in o.data.materials if 'sails' in m.name][:1]:
+    n=m.node_tree.nodes; l=m.node_tree.links; b=[x for x in n if x.type=='BSDF_PRINCIPLED'][0]; s_=b.inputs['Base Color'].links[0].from_socket; h=n.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=.6; h.inputs['Value'].default_value=4.2; l.new(s_,h.inputs['Color']); x=n.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; l.new(h.outputs[0],x.inputs[6]); x.inputs[7].default_value=(1,.92,.78,1); l.new(x.outputs[2],b.inputs['Base Color']); l.new(x.outputs[2],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.22
+    tr=n.new('ShaderNodeBsdfTranslucent'); l.new(x.outputs[2],tr.inputs[0]); mx=n.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.35; ou=[q for q in n if q.type=='OUTPUT_MATERIAL'][0]; l.new(b.outputs[0],mx.inputs[1]); l.new(tr.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],ou.inputs[0])
+ 
 bbx=[o.matrix_world@Vector(c) for o in so for c in o.bound_box]; print('barco z',min(v.z for v in bbx),max(v.z for v in bbx),'y',min(v.y for v in bbx),max(v.y for v in bbx))
-fo=[]; fm=mat('espuma',(.8,.86,.88),.8,alpha=.55)
+fo=[]; fm=suave(mat('espuma',(.8,.86,.88),.8,alpha=.55),.42,1.6)
 for i in range(70):
     o=lathe('esp',[(math.sin(math.pi*k/6),-.5*math.cos(math.pi*k/6)) for k in range(7)],fm,10); o.visible_shadow=False; fo.append(o)
 def ship(t):

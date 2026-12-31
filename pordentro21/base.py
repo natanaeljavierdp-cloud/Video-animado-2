@@ -238,6 +238,10 @@ def fuse(obs):
         x.modifiers.clear(); x.select_set(True); 
         if x.data.uv_layers: x.data.uv_layers[0].name='UVMap'
     base=ms[0]; mw=base.matrix_world.copy(); bpy.context.view_layer.objects.active=base; bpy.ops.object.join(); return base
+def suave(m,k,p=2.0):
+    """humo suave: la transparencia se desvanece hacia el borde de la esfera"""
+    if m.get('suave'): return m
+    m['suave']=1; n=m.node_tree.nodes; l=m.node_tree.links; b=n['Principled BSDF']; w=n.new('ShaderNodeLayerWeight'); w.inputs[0].default_value=.5; a=n.new('ShaderNodeMath'); a.operation='SUBTRACT'; a.inputs[0].default_value=1; l.new(w.outputs['Facing'],a.inputs[1]); c=n.new('ShaderNodeMath'); c.operation='POWER'; l.new(a.outputs[0],c.inputs[0]); c.inputs[1].default_value=p; d=n.new('ShaderNodeMath'); d.operation='MULTIPLY'; l.new(c.outputs[0],d.inputs[0]); d.inputs[1].default_value=k; l.new(d.outputs[0],b.inputs['Alpha']); return m
 _pal=[]
 def palms(pl):
     if not _pal:

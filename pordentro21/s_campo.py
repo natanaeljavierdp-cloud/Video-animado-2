@@ -23,7 +23,7 @@ grid('lomas',-420,420,100,300,120,60,mh2,mat('loma',(.07,.16,.03),.95,noisec=.12
 # árboles instanciados en las lomas
 bl=[]
 for k in range(4):
-    b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=3,radius=1); 
+    b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=3 if k<4 else 2,radius=1); 
     for q in b.verts: q.co*=1+.55*noise.noise(q.co*1.7+Vector((k*9,0,0)))+.25*noise.noise(q.co*4.5+Vector((k*9,3,0))); q.co.z=q.co.z*.8+.7
     m_=bpy.data.meshes.new(f'arbol{k}'); b.to_mesh(m_); m_.polygons.foreach_set('use_smooth',[True]*len(m_.polygons)); m_.materials.append(mat('copa',(.045,.115,.02),.9,noisec=2.2,haze=HZ)); bl.append(bpy.data.objects.new(f'arbol{k}',m_))
 P=[]; r=np.random.RandomState(3)
@@ -32,7 +32,8 @@ while len(P)<3600:
     P.append((x,y,float(mh2(np.array([x]),np.array([y]))[0])-.8))
 for i in range(260): 
     a_=r.uniform(D(-10),D(190)); R=r.uniform(68,100); P.append((R*math.cos(a_),30+R*math.sin(a_),-.6))
-n=len(P); T=Crowd('arboles',bl,P,r.rand(n)*6,np.ones((n,3)),scale=r.uniform(2.2,5.2,n)); T.set(idx=r.randint(0,4,n))
+n0=len(P); fx=r.uniform(-620,620,9000); fy=230+470*r.rand(9000)**1.25; fz=mh(fx,fy); P+=[tuple(q) for q in np.stack([fx,fy,fz-1.5],-1)]
+n=len(P); sc_=r.uniform(2.2,5.2,n); sc_[n0:]=r.uniform(4.5,8.5,n-n0); T=Crowd('arboles',bl,P,r.rand(n)*6,np.ones((n,3)),scale=sc_); T.set(idx=r.randint(0,4,n))
 palms([(x,y,0,s) for x,y,s in ((-30,62,1.1),(-22,70,1.25),(-13,66,1.0),(-5,72,1.3),(6,68,1.1),(14,71,1.2),(23,66,1.05),(31,60,1.2),(-39,50,1.1),(40,48,1.15),(-45,36,1.0),(46,34,1.1),(-12,82,1.4),(18,86,1.45),(-52,20,1.1),(53,18,1.2),(2,90,1.5))])
 # casitas de madera de colores con techo de zinc
 zn=mat('zinc',(.5,.5,.5),.45,.7,noisec=2)
@@ -54,9 +55,9 @@ for sg in (-1,1):
 for i in range(46):
     a_=D(18+i*3.2); x,y=52*math.cos(a_),28+52*math.sin(a_); box('poste',(x,y,.55),(.12,.12,1.25),md); b_=a_+D(3.2); x2,y2=52*math.cos(b_),28+52*math.sin(b_)
     for z in (.45,.95): box('tr',((x+x2)/2,(y+y2)/2,z),(2.95,.05,.13),md,rot=(0,0,math.atan2(y2-y,x2-x)))
-fl={'CU':Flag('CU',4.4,1),'RD':Flag('RD',4.4,2)}; met=mat('mastil',(.6,.62,.65),.3,.8); 
+fl={'CU':Flag('CU',6.2,1),'RD':Flag('RD',6.2,2)}; met=mat('mastil',(.6,.62,.65),.3,.8); 
 MA=lathe('mastil',[(0,0),(.11,0),(.07,11),(0,11)],met,16)
-for f in fl.values(): f.ob.location=(-6.4,47,7.9); G.upd.append(lambda t,f=f:None if f.ob.hide_render else f.update(t))
+for f in fl.values(): f.ob.location=(-6.4,47,6.75); G.upd.append(lambda t,f=f:None if f.ob.hide_render else f.update(t))
 MA.location=(-6.45,47.03,0)
 HB=hum(['J0_','J1_','J2_','PANTALON','F0_hi','F1_hi','F2_hi','F3_hi'])
 # ----- Cuba: juego antiguo
@@ -76,7 +77,7 @@ def runners(t):
 dv=[o for o in bpy.data.objects if o.name.startswith('casa')]
 def s3c(t):
     use('3c'); runners(t); k=ss(22.4,25.0,t)
-    if t<25.0: cam((lerp(3.6,2.1,k),lerp(-5.6,-4.6,k),lerp(1.25,1.75,k)),(lerp(-3.0,-2.3,k),8,lerp(1.5,1.7,k)),30,focus=(-.4,.3,1.3),fstop=2.4)
+    if t<25.0: cam((lerp(-2.7,-1.9,k),lerp(-5.9,-5.0,k),lerp(1.15,1.7,k)),(lerp(.9,1.1,k),8,lerp(1.9,2.0,k)),32,focus=(-.4,.3,1.3),fstop=2.4)
     else: k=ss(24.9,27.1,t); cam((lerp(7.5,3.5,k),lerp(-9,-6.5,k),lerp(4.6,3.4,k)),(lerp(-1,-1.6,k),22,lerp(2.8,3.4,k)),32,focus=(0,12,1),fstop=5.6)
 CUL=[area((-3,-4,4),(-.4,.3,1.2),160,3,(1,.95,.85))]
 # ----- pantalón remendado
@@ -125,7 +126,7 @@ arr=49.6+rr.uniform(0,.8,900)+ROW*.05; arr[front]=48.9+np.arange(9)*.06; dur=2.6
 st2[front]=tgt[front]+np.stack([rr.uniform(-3,3,9),np.full(9,24.),np.zeros(9)],-1)
 DU=[]
 for i in range(60):
-    o=lathe('polvo',[(math.sin(math.pi*k/8),-math.cos(math.pi*k/8)) for k in range(9)],mat('polvo',(.62,.40,.26),1,alpha=.07),12); o.visible_shadow=False; DU.append(o)
+    o=lathe('polvo',[(math.sin(math.pi*k/8),-math.cos(math.pi*k/8)) for k in range(9)],suave(mat('polvo',(.62,.40,.26),1,alpha=.07),.10),12); o.visible_shadow=False; DU.append(o)
 def s5a(t):
     use('5'); k=np.clip((t-(arr-dur))/dur,0,1.); pos=st2+(tgt-st2)*k[:,None]; late=(t<arr-dur); pos[late,2]=-60
     d=tgt-st2; rot=np.where(k<1,np.arctan2(d[:,1],d[:,0])+math.pi/2,0); cad=np.where(k<1,.80,.56); AR.set(idx=ch*12+(np.floor(ph_+t*24*cad).astype(int)%12),pos=pos,rot=rot)
