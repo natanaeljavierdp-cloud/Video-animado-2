@@ -10,15 +10,15 @@ def mast(x,y,h,base=0):
     p=lathe('mastil',[(0,0),(.16,0),(.09,h),(0,h)],met,20,None,(x,y,base)); q=lathe('bola',[(.17*math.sin(math.pi*k/12),-.17*math.cos(math.pi*k/12)) for k in range(13)],oro,20,None,(x,y,base+h+.15)); return [p,q]
 # ---------- Escena 1: tres banderas
 F={k:Flag(k,5.6,i) for i,k in enumerate(('CU','PR','RD'))}; Y=30
-S1=[]; S1+=mast(-3.9,Y+.25,20.6)+mast(-1.75,Y+.6,16.2)
-L1={'CU':(-3.8,Y,16.0),'PR':(-1.65,Y+.3,11.5),'RD':(-3.8,Y,7.0)}
+S1=[]; S1+=mast(-3.9,Y+.25,20.6)+mast(-1.75,Y+1.15,16.2)
+L1={'CU':(-3.8,Y,16.0),'PR':(-1.65,Y+.95,11.5),'RD':(-3.8,Y,7.0)}
 cen={k:Vector(p)+Vector((2.7,0,1.8)) for k,p in L1.items()}; SOLO=mast(-2.75,Y+.05,15.4)
 s1l=[area((-9,Y-13,20),(0,Y,12),1500,4),area((11,Y-12,9),(0,Y,12),450,6,(.9,.95,1)),area((0,Y+10,22),(0,Y,12),2600,5,(1,.9,.75))]
 def set1():
     for k in F: F[k].ob.location=L1[k]; F[k].ob.scale=(1,1,1)
     F['CU'].ag=(1.35,3.2); F['PR'].ag=(3.5,5.3); F['RD'].ag=(6.0,8.3)
 for f in F.values(): G.upd.append(lambda t,f=f:None if f.ob.hide_render else f.update(t))
-def lab1(): return {'n_'+k:cen[k]+Vector((.1,-.3,-2.22)) for k in F}
+def lab1(): return {'n_'+k:cen[k]+Vector((.1,-.3,-2.30)) for k in F}
 def s1(t):
     use('1'); set1()
     if 1.35<=t<8.4:
@@ -28,8 +28,8 @@ def s1(t):
         cam((sg*lerp(6.5,3.2,q),lerp(18.6,20.2,q),lerp(8.9,11.5,q)),(-.05,Y,lerp(12.6,12.3,q)),30,focus=(0,Y,12.5),fstop=1.1,roll=sg*lerp(3,0,q)); return {'n_'+k:Vector((-.15,Y-.3,10.45))}
     for x in F: F[x].ob.hide_render=False
     show(S1,True); show(SOLO,False)
-    if t<1.35: k=t/1.35; cam((lerp(1.0,.15,k),lerp(14.9,15.7,k),lerp(11.9,12.7,k)),(.05,Y,13.9),30,focus=(0,Y,12),fstop=1.2,roll=lerp(1.5,0,k))
-    else: k=ss(8.4,9.9,t); d=ss(9.15,9.8,t); cam((lerp(-3.4,1.3,k)+3.2*d,lerp(16.6,15.2,k)+7*d,lerp(9.0,13.0,k)+1.0*d),(.05+1.5*d,Y,lerp(13.7,13.9,k)-.6*d),30,focus=(0,Y,12),fstop=1.2,roll=lerp(-4,2,k))
+    if t<1.35: k=t/1.35; cam((lerp(1.0,.15,k),lerp(14.5,15.1,k),lerp(11.9,12.7,k)),(.05,Y,14.05),30,focus=(0,Y,12),fstop=1.2,roll=lerp(1.5,0,k))
+    else: k=ss(8.4,9.9,t); d=ss(9.15,9.8,t); cam((lerp(-3.4,1.3,k)+3.2*d,lerp(15.9,14.4,k)+7*d,lerp(9.0,13.0,k)+1.0*d),(.05+1.5*d,Y,lerp(14.1,14.15,k)-.6*d),30,focus=(0,Y,12),fstop=1.2,roll=lerp(-4,2,k))
     return lab1()
 # ---------- Escena 2: la bola
 BP=Vector((0,16,8)); ball,bo=baseball(1); ball.location=BP
@@ -106,7 +106,7 @@ def s2c(t):
     k=ss(14.35,16.4,t); c=BP+Vector((0,0,3.35)); cam(c+Vector((1.9-1.9*k,-3.3+.5*k,.75-.2*k)),c+Vector((.1,-.2,.15)),36,focus=2.75,fstop=.7,roll=-6+10*k); return {'CUERO':c+Vector((.1,-.7,.35))}
 def s2e(t):
     use('2'); k=1-ss(18.0,18.42,t)**2; j=t>=18.42; show([core],not j); show([ball],j); pieces(k); core.rotation_euler=(.12*k,.05,1.2); HL.hide_render=t>18.2; hc.bevel_factor_end=max(.001,1-ss(17.9,18.2,t)); q=max(0,t-18.42); s=1/.0375; w=.16*math.exp(-q*9)*math.cos(q*42); ball.location=BP; ball.scale=(s*(1+w),s*(1+w),s*(1-w)); ball.rotation_euler=(.4+q,.3,.9+q*2.5)
-    z=.06*math.exp(-q*8)*math.sin(q*70) if j else 0; cam(BP+Vector((-1.0+z,-9.4+3.4*ss(18.0,18.5,t)-2.0*q,.3+z)),BP+Vector((0,0,.4)),30,focus=7,fstop=.35)
+    z=.06*math.exp(-q*8)*math.sin(q*70) if j else 0; cam(BP+Vector((-1.0+z,-9.4+3.4*ss(18.0,18.5,t)-2.0*q,.3+z)),BP+Vector((0,0,lerp(1.35,.4,ss(18.0,18.45,t)))),30,focus=7,fstop=.35)
 # ---------- marcador
 SB=link(bpy.data.objects.new('marcador',None)); SB.location=(0,108,9.6); pan=mat('panel',(.008,.03,.02),.9); mar=mat('marco',(.45,.47,.5),.3,.9); led=mat('led',(1,.72,.16),emit=5); ledb=mat('ledb',(1,.96,.88),emit=3.2)
 box('p',(0,0,0),(11.6,.8,11.4),pan,.08,SB); 
@@ -142,7 +142,7 @@ def puff(c,t0,t,s=1):
         o.hide_render=not(0<=q<1.4); a=i*2.4; R=(.35+1.5*(1-math.exp(-max(q,0)*3))*(.6+.4*math.sin(i*5)))*s; o.location=Vector(c)+Vector((math.cos(a)*R,math.sin(a)*R,.1+.35*max(q,0)*(.5+.5*math.sin(i*3)))); o.scale=(max(.001,(.16+.45*max(q,0))*(1-ss(.5,1.4,q))*s),)*3
 def s3f(t):
     use('3f'); q=t-30.75; T0=.62; h=14*(1-(q/T0)**2) if q<T0 else .55*abs(math.sin((q-T0)*9))*math.exp(-(q-T0)*5); desk.location=(0,18.44,.25+max(0,h)); w=math.exp(-max(0,q-T0)*4); desk.rotation_euler=(.10*w*math.sin(q*17),.12*w*math.sin(q*14+1),D(200)+.0*q)
-    g=t-31.45; hg=5*(1-(g/.55)) if g<.55 else .18*abs(math.sin((g-.55)*10))*math.exp(-(g-.55)*6); top=.25+.878*1.35; cap1.location=(.02,18.35,top+max(0,hg)+max(0,h)); cap1.rotation_euler=(0,.5*math.sin(g*8)*math.exp(-max(0,g-.3)*4),D(25)+(5*max(0,.55-g))); puff((0,18.44,.2),30.75+T0,t)
+    g=t-31.45; hg=5*(1-(g/.55)) if g<.55 else .18*abs(math.sin((g-.55)*10))*math.exp(-(g-.55)*6); top=.25+.878*1.35; cap1.location=(.02,18.35,top+max(0,hg)+max(0,h)); cap1.rotation_euler=(0,.5*math.sin(g*8)*math.exp(-max(0,g-.3)*4),D(52)+(5*max(0,.55-g))); puff((0,18.44,.2),30.75+T0,t)
     k=ss(30.7,33.1,t); sh=.05*math.exp(-max(0,q-T0)*7)*math.sin(q*60) if q>T0 else 0; cam((lerp(2.6,.9,k),lerp(13.6,15.3,k),lerp(1.0,1.75,k)+sh),(0,18.44,lerp(1.5,.95,k)+sh),32,focus=(0,18.2,1.1),fstop=1.6)
 # ---------- PR: público rubio
 HH=hum([f'F{k}_hi' for k in range(6)]); rs=np.random.RandomState(5); P=[]
@@ -157,7 +157,7 @@ G.upd.append(upb); CF=estadio.confetti(900,0,119,20,16,3,15,[(.8,.8,.78),(.7,.03
 s4l=[area((-7,111,13),(0,124,7),1500,4,(1,.9,.72)),area((9,112,7),(0,124,7),260,4,(.7,.82,1))]
 pub=bpy.data.objects['publico']; pub_n=None
 def s4b(t):
-    use('4b'); k=(t-35.25)/3.0; F['PR'].ob.location=(-1.5,124.6,8.4); F['PR'].ob.scale=(.5,)*3; F['PR'].ag=None
+    use('4b'); k=(t-35.25)/3.0; F['PR'].ob.location=(-1.5,124.6,7.85); F['PR'].ob.scale=(.5,)*3; F['PR'].ag=None
     cam((lerp(-2.6,1.8,k),lerp(116.2,117.0,k),lerp(5.3,5.9,k)),(lerp(-1.0,.7,k),124,lerp(6.5,7.0,k)),30,focus=6.6,fstop=1.6,roll=2*math.sin(t*3))
 s4bm=mast(-1.57,124.65,4.6,5.8)
 # ---------- trofeo en pedestal
@@ -168,6 +168,7 @@ def s4d(t):
     k=ss(40.4,42.9,t); cam((lerp(-1.9,1.1,k),lerp(14.9,14.5,k),lerp(1.3,2.5,k)),(0,18.44,lerp(1.85,1.75,k)),34,focus=(0,18.2,1.8),fstop=1.2)
 def s5d(t):
     use('5d'); TR.scale=(1.05,)*3; TR.location=(0,18.44,1.35); TR.rotation_euler=(0,0,t*.7); F['RD'].ob.location=(-2.4,25.0,3.2); F['RD'].ob.scale=(.85,)*3; F['RD'].ag=None
+    show([F['RD'].ob]+s5dm,t>=57.9)
     if t<57.9: k=ss(55.7,57.9,t); cam((lerp(1.6,.6,k),lerp(16.9,15.2,k),lerp(2.7,2.1,k)),(0,18.44,lerp(2.25,2.0,k)),36,focus=(0,18.2,2.1),fstop=1.0,roll=lerp(5,0,k))
     else: k=ss(57.9,60.2,t); cam((lerp(-1.4,.5,k),lerp(14.2,13.4,k),lerp(1.0,1.7,k)),(0,18.44,lerp(2.1,2.3,k)),32,focus=(0,18.2,2.0),fstop=1.2)
 s5dm=mast(-2.48,25.05,6.9)
@@ -201,23 +202,23 @@ def suit(t):
     HD.location=(0,.05,.45+.5*ss(65.0,65.3,t)); return d
 rdj=[]
 J=hum(['J0_std','J1_std','J2_std'])
-for i,(x,y,k,rz) in enumerate(((-2.6,YG-3.2,'J0_std0',.5),(2.5,YG-2.6,'J1_std3',-.5),(3.3,YG-4.4,'J2_std0',-.9),(-3.5,YG-4.9,'J1_std0',.9))): rdj.append(person(J[k],(x,y,0),rz,(.03,.08,.4) if i%2 else (.8,.8,.8),gorra=(.55,.03,.04) if i%2 else (.03,.07,.35)))
+for i,(x,y,k,rz) in enumerate(((-2.6,YG-3.2,'J0_std0',.5),(2.5,YG-2.6,'J1_std3',-.5),(3.3,YG-4.4,'J2_std0',-.9))): rdj.append(person(J[k],(x,y,0),rz,(.03,.08,.4) if i%2 else (.8,.8,.8),gorra=(.55,.03,.04) if i%2 else (.03,.07,.35)))
 def s5e(t):
-    use('5e'); suit(t); F['RD'].ob.location=(-3.75,YG-1.4,2.05); F['RD'].ob.scale=(.36,)*3
+    use('5e'); suit(t); F['RD'].ob.location=(-3.75,YG-1.4,.95); F['RD'].ob.scale=(.36,)*3
     if t<62.3: k=ss(60.1,62.3,t); cam((lerp(2.2,1.2,k),lerp(YG-13.2,YG-11.6,k),lerp(1.5,1.3,k)),(0,YG-6,lerp(1.9,1.5,k)),30,focus=(0,YG-7.5,1),fstop=1.8)
     elif t<64.4: k=ss(62.3,64.4,t); cam((lerp(1.5,.5,k),lerp(YG-10.9,YG-10.3,k),lerp(1.75,1.35,k)),(-.12,YG-7.5,.72),34,focus=(0,YG-7.5,.9),fstop=1.2)
-    else: k=ss(64.4,67.1,t); d=1.265*max(0,t-65.35)**2; cam((lerp(.9,.35,k),YG-10.9+.45*d,lerp(1.0,1.5,k)),(0,YG-7.2+.8*d,lerp(.9,1.0,k)),32,focus=max(2,3.4+.55*d),fstop=1.8)
-s5em=mast(-3.83,YG-1.35,3.5)
+    else: k=ss(64.4,67.1,t); d=1.265*max(0,t-65.35)**2; cam((lerp(.9,.35,k),YG-10.9+.45*d,lerp(1.0,1.5,k)),(0,YG-7.2+.8*d,lerp(1.1,1.35,k)),32,focus=max(2,3.4+.55*d),fstop=1.8)
+s5em=mast(-3.83,YG-1.35,2.4)
 # ---------- final
 W6=3.55; Y6=30; S6=mast(-5.85,Y6+.1,17.2)+mast(-1.88,Y6+.1,17.2)+mast(2.09,Y6+.1,17.2)
 def set6():
     for i,k in enumerate(F): F[k].ob.location=(-5.78+3.97*i,Y6,14.6); F[k].ob.scale=(W6/5.6,)*3; F[k].ag=None
 s6l=[area((-8,Y6-11,18),(0,Y6,15),1300,5),area((9,Y6-10,12),(0,Y6,15),600,5),area((0,Y6+9,19),(0,Y6,15),1500,4,(1,.9,.75)),area((-3,16,15),(0,22,11),500,2.5),area((3.5,25,13),(0,22,11),500,2,(1,.8,.5))]
 def s6(t):
-    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,11.45+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
+    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,10.95+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
     if t<71.45: k=ss(69.3,71.45,t); c=(lerp(-3.6,0,k),lerp(9.0,10.2,k),lerp(9.4,10.6,k)); q=(0,Y6,lerp(13.6,12.6,k)); r=lerp(-3,0,k)
     else: k=(t-71.45)/8.05; c=(1.5*math.sin(k*5.5),10.2-1.0*math.sin(k*math.pi),10.6+.5*math.sin(k*4)); q=(0.15*math.sin(k*5.5),Y6,12.6); r=.7*math.sin(k*6)
-    cam(c,q,35,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}
+    cam(c,q,33,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}
 # ---------- visibilidad
 GR={'1':[f.ob for f in F.values()]+S1+SOLO+s1l,'2':[ball,core,HL]+s2l,'3e':[SB]+sbl,'3f':[desk,cap1]+dust+s3l,'4b':[F['PR'].ob,BL.ob]+s4bm+CF+s4l,'4d':[ped,TR]+dust+s4t,'5d':[ped,TR,F['RD'].ob]+s5dm+s4t+s5l,'5e':gate+gl+[SU,F['RD'].ob]+s5em+rdj,'6':[f.ob for f in F.values()]+S6+s6l+[ball]+CF}
 ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]

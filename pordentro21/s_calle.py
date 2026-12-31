@@ -67,7 +67,7 @@ ME=[]
 for i in range(2):
     e=link(bpy.data.objects.new('medalla',None)); lathe('disco',[(0,-.012),(.118,-.012),(.13,-.006),(.13,.006),(.122,.013),(.112,.013),(.108,.008),(0,.008)],pl,72,e); q,_o=baseball(.062); q.parent=e; q.scale=(.062/.0375,.062/.0375,.012/.0375); q.location=(0,0,.008); _o.data=_o.data.copy(); _o.data.materials[0]=pl
     for k in range(24): a_=k*math.pi/12; box('ray',(.09*math.cos(a_),.09*math.sin(a_),.009),(.022,.004,.004),pl2,0,e,(0,0,a_))
-    text('2',(0,0,.022),.075,mat('num',(.16,.17,.19),.3,1.),(0,0,0),.003,parent=e); tube('aro',[(.0+.022*math.cos(b),.145+.022*math.sin(b),0) for b in np.linspace(0,2*math.pi,25)],.0045,pl,8,e)
+    text('2',(0,0,.024),.10,mat('num',(.16,.17,.19),.3,1.),(0,0,0),.003,parent=e); tube('aro',[(.0+.022*math.cos(b),.145+.022*math.sin(b),0) for b in np.linspace(0,2*math.pi,25)],.0045,pl,8,e)
     rb=[]
     for c in range(3):
         o=mesh('cinta',[(0,0,0)]*(2*2*31),[(s*62+2*j,s*62+2*j+1,s*62+2*j+3,s*62+2*j+2) for s in range(2) for j in range(30)],ci[c],None,True); o.modifiers.new('s','SOLIDIFY').thickness=.0018; rb.append(o); o.parent=e
@@ -91,7 +91,7 @@ ML=[area(MP+Vector((-1.6,-.6,2.6)),MP+Vector((0,0,tz)),45,1.0,(1,.95,.88)),area(
 # ----- cabellera
 HP=Vector((0,2.2,SL*2.2+.15)); MO=link(HB['MODELO']); MO.location=HP; MO['ropa']=[.8,.05,.07,1.]; 
 hv=np.empty(len(MO.data.vertices)*3,np.float32); MO.data.vertices.foreach_get('co',hv); hv=hv.reshape(-1,3); top=hv[:,2].max(); hd=hv[hv[:,2]>top-.20]; cx=hd[:,0].mean(); hy0,hy1=hd[:,1].min(),hd[:,1].max(); hc=np.array([cx,(hy0+hy1)/2+.012,top-.105]); print('cabeza',hc,top,hy0,hy1)
-rs=np.random.RandomState(2); NS,NP=26000,26; u=rs.normal(size=(NS*3,3)); u/=np.linalg.norm(u,axis=1)[:,None]; ok=(u[:,2]>-.30)&(u[:,1]>-.38+.0*u[:,2]-.55*np.clip(u[:,2],0,1)); u=u[ok][:NS]; NS=len(u); rad=np.array([.083,.103,.112]); root=hc+u*rad
+rs=np.random.RandomState(2); NS,NP=38000,26; u=rs.normal(size=(NS*3,3)); u/=np.linalg.norm(u,axis=1)[:,None]; ok=(u[:,2]>-.30)&(u[:,1]>-.38+.0*u[:,2]-.55*np.clip(u[:,2],0,1)); u=u[ok][:NS]; NS=len(u); rad=np.array([.083,.103,.112]); root=hc+u*rad
 from mathutils.bvhtree import BVHTree
 hb=BVHTree.FromPolygons([Vector(v) for v in hv],[tuple(p.vertices) for p in MO.data.polygons])
 for i in range(NS):
@@ -102,7 +102,7 @@ gd=rs.normal(size=(260,3)); gd/=np.linalg.norm(gd,axis=1)[:,None]; gi=np.argmax(
 tx=np.tile(np.array([[0,1]]),(NS*NP,1)); V0=np.zeros((NS*NP*2,3)); ii=np.arange(NS)[:,None]*NP*2+np.arange(NP-1)[None,:]*2; FQ=np.stack([ii,ii+1,ii+3,ii+2],-1).reshape(-1,4); hrn=rs.rand(NS)*.75+.25*rs.rand(260)[gi]
 hcv=bpy.data.meshes.new('pelo'); hcv.from_pydata(V0,[],FQ); uvl=hcv.uv_layers.new(name='UVMap'); uu=np.stack([np.repeat(hrn,NP*2),np.tile(np.repeat(np.linspace(0,1,NP),2),NS)],-1); uvl.data.foreach_set('uv',uu[FQ.ravel()].astype(np.float32).ravel()); hcv.polygons.foreach_set('use_smooth',[True]*len(FQ)); HO=link(bpy.data.objects.new('pelo',hcv)); HO.location=HP
 hm=bpy.data.materials.new('pelo_rubio'); hm.use_nodes=True; n=hm.node_tree.nodes; l=hm.node_tree.links; b=n['Principled BSDF']; tc=n.new('ShaderNodeTexCoord'); sx=n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['UV'],sx.inputs[0]); cr=n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(.42,.19,.05,1); cr.color_ramp.elements[1].color=(1.,.72,.34,1); e_=cr.color_ramp.elements.new(.45); e_.color=(.80,.46,.15,1); l.new(sx.outputs[0],cr.inputs[0]); l.new(cr.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.33; b.inputs['Specular IOR Level'].default_value=.8; b.inputs['Coat Weight'].default_value=.2; b.inputs['Coat Roughness'].default_value=.2; hcv.materials.append(hm)
-tilt=rs.normal(size=NS)*.45; wd_=np.concatenate([np.full(NP-6,1.),np.linspace(1,.15,6)])*.00085
+tilt=rs.normal(size=NS)*.45; wd_=np.concatenate([np.full(NP-6,1.),np.linspace(1,.15,6)])*.00062
 hor=u.copy(); hor[:,2]=0; hor/=np.maximum(np.linalg.norm(hor,axis=1)[:,None],1e-3)
 def pelo(t):
     q=(t-45.2)*1.0; sw=.95*math.sin(q*2.9-.3); S=np.linspace(0,1,NP)[None,:]; s=S*ln[:,None]

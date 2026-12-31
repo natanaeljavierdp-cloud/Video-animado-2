@@ -27,7 +27,7 @@ def start(assets,hum,hdr,strength=1,rot=0,samples=40):
     G.A=assets; G.HUM=hum
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=G.sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE_NEXT'; sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.fps=24; sc.frame_end=2000
-    e=sc.eevee; e.taa_render_samples=samples; e.use_shadows=True; e.use_raytracing=True; e.ray_tracing_options.resolution_scale='2'; e.shadow_ray_count=1; e.shadow_step_count=6
+    e=sc.eevee; e.taa_render_samples=samples; e.use_shadows=True; e.use_raytracing=True; e.ray_tracing_options.resolution_scale='2'; e.shadow_pool_size='1024'; e.shadow_ray_count=1; e.shadow_step_count=6
     e.volumetric_tile_size='16'; sc.render.use_high_quality_normals=False
     sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.compression=15
     sc.render.hair_type='STRIP'; sc.render.use_persistent_data=True

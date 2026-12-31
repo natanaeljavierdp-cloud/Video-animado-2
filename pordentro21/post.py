@@ -94,7 +94,7 @@ def names1(F,f,t):
     if t<1.35 or t>=8.40:
         al=1 if t<1.35 else min(1,(t-8.40)/.15)
         for k in NM:
-            if 'n_'+k in d: paste(F,tx(' '.join(NM[k]),42)[0],d['n_'+k][0],d['n_'+k][1],1,al)
+            if 'n_'+k in d: paste(F,tx(' '.join(NM[k]),47)[0],d['n_'+k][0],d['n_'+k][1],1,al)
     else:
         for k,a,b in (('CU',1.35,3.35),('PR',3.35,5.5),('RD',5.5,8.4)):
             if a<=t<b and 'n_'+k in d: sc,al=pop(t-a); name(F,k,540,d['n_'+k][1],78,al,sc)
@@ -116,7 +116,7 @@ def over(F,f,t):
     T(F,'2023',540,1500,190,YEL,60.55,62.28,t)
     if t>=69.33:
         for k in NM:
-            if 'n_'+k in d: name(F,k,d['n_'+k][0],d['n_'+k][1],46,1)
+            if 'n_'+k in d: h_=max(font(42).getlength(s) for s in NM[k])/2+34; name(F,k,min(max(d['n_'+k][0],h_),1080-h_),d['n_'+k][1],42,1)
     if t>=71.46:
         q=t-71.46; b=1+.012*math.sin(q*4)
         for i,(s,sz,c,a) in enumerate((('¿QUIÉN MANDA',104,WHI,71.46),('EN EL BÉISBOL?',104,YEL,71.98))):
@@ -154,7 +154,7 @@ def frames(f0,f1):
 if __name__=='__main__':
     if sys.argv[3]=='muestra':
         for x in sys.argv[4][2:].split(','):
-            p=f'{FR}/f{int(x):05d}.png'; I=np.asarray(Image.open(p).convert('RGB').resize((1080,1920),Image.LANCZOS)); Image.fromarray(proc((int(x),I))).save(f'{FR}/m{int(x):05d}.jpg',quality=92)
+            p=f'{FR}/f{int(x):05d}.png'; p=p if os.path.exists(p) else p[:-3]+'jpg'; I=np.asarray(Image.open(p).convert('RGB').resize((1080,1920),Image.LANCZOS)); Image.fromarray(proc((int(x),I))).save(f'{FR}/m{int(x):05d}.jpg',quality=92)
         sys.exit()
     f0,f1=(int(sys.argv[4]),int(sys.argv[5])) if len(sys.argv)>5 else (0,N); cv2.setNumThreads(1)
     E=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','24','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p','-c:v','libx264','-preset','superfast','-crf','6',sys.argv[3]],stdin=subprocess.PIPE)
