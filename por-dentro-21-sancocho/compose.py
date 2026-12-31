@@ -68,7 +68,7 @@ def lead(im,t,a,b,s,p,q,size=78,col=YE):
     if k>=.6: s0,a2=pop(t,a+.10,b); paste(im,txt(s,'anton',size,col,9),q[0],q[1],s0,a2)
 MT=[19.75+.60*i for i in range(7)]; ML=['RES','CHIVO','POLLO','GALLINA','CERDO','COSTILLA AHUMADA','LONGANIZA']
 def draw(im,fr):
-    t=fr/FPS; sy=535 if 1026<=fr<1093 else 262
+    t=fr/FPS; sy=535 if 1026<=fr<1093 else 575 if 791<=fr<851 else 262+int(263*min(1,max(0,(fr-11)/7))**1.5) if fr<87 else 262
     # nombres de las tres ollas
     if t<8.2 and not 3.62<=t<4.86:
         for k,(l1,l2),a in (('rd',('SANCOCHO','DOMINICANO'),.54),('pr',('SANCOCHO','BORICUA'),1.38),('cu',('AJIACO','CUBANO'),2.66)):
@@ -92,7 +92,7 @@ def draw(im,fr):
     for i,(s,a,b) in enumerate((('CERDO',25.55,26.38),('COSTILLA AHUMADA',26.62,27.53),('LONGANIZA',27.78,28.66))):
         if a<=t<b: x,y,_=P(fr,f'puerco{i+1}'); im0=txt(s,'anton',108 if i!=1 else 92,YE,10); s0,al=pop(t,a,b); paste(im,im0,clampx(W/2+(x-W/2)*.5,im0.width),1490,s0,al)
     lbl(im,t,30.42,31.50,'PLÁTANO MADURO',W/2,1500,98,YE); lbl(im,t,31.76,32.92,'PATITA DE CERDO',W/2,1500,98,YE)
-    if 33.80<=t<35.38: x,y,_=P(fr,'cuchara_salada'); lbl(im,t,33.80,35.38,'SALADA',min(max(x,220),860),y+130,92,WH)
+    if 33.80<=t<35.38: x,y,_=P(fr,'cuchara_salada'); lbl(im,t,33.80,35.38,'SALADA',min(max(x,220),860),y+225,92,WH)
     if 34.74<=t<35.40: x,y,_=P(fr,'cuchara_dulce'); lbl(im,t,34.74,35.40,'DULCE',min(max(x+20,220),860),y-190,92,YE)
     if 54.95<=t<57.93:
         k=min(1,(t-54.95)/.25); o=int((1-k)**2*500); al=min(1,(57.93-t)/.12); paste(im,txt('SANCOCHO en Cuba =','montserrat',74,YE,10),W/2-o,1440,1,al); paste(im,txt('sobras para','montserrat',74,WH,10),W/2+o,1535,1,al); paste(im,txt('los puercos','montserrat',74,WH,10),W/2+o,1628,1,al)
