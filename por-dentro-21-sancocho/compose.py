@@ -97,11 +97,11 @@ def draw(im,fr):
     if 54.95<=t<57.93:
         k=min(1,(t-54.95)/.25); o=int((1-k)**2*500); al=min(1,(57.93-t)/.12); paste(im,txt('SANCOCHO en Cuba =','montserrat',74,YE,10),W/2-o,1440,1,al); paste(im,txt('sobras para','montserrat',74,WH,10),W/2+o,1535,1,al); paste(im,txt('los puercos','montserrat',74,WH,10),W/2+o,1628,1,al)
     if t>=63.86:
-        s0,_=pop(t,63.86,99); paste(im,txt('¿CUÁL OLLA GANA?','anton',132,YE,12),W/2,212,s0); sy=372
-        for k,ls,a in (('rd',('REPÚBLICA','DOMINICANA'),63.98),('pr',('PUERTO','RICO'),64.10),('cu',('CUBA',),64.22)):
-            if t<a: continue
-            x,y,z=P(fr,'nombre_'+k); size=int(min(104,285/z)); s0,_=pop(t,a,99); w_=max(txt(l,'anton',size,WH,9).width for l in ls); x=min(max(x,w_/2+22),W-w_/2-22) if -60<x<W+60 else x; hot={'rd':65.02<=t<66.08,'pr':66.08<=t<66.90,'cu':66.90<=t<67.5}[k]; y=min(y,1500)
-            for i,l in enumerate(ls): paste(im,txt(l,'anton',size,YE if hot else WH,9),x,y+i*size*1.14,s0)
+        by=1-A[min(fr,ND-1)]['bandera_pr'][1]
+        k=min(1,max(0,(.285-by)/.07)); k=k*k*(3-2*k)          # 0 = plano general, 1 = acercamiento
+        s0,_=pop(t,63.86,99); paste(im,txt('¿CUÁL OLLA GANA?','anton',int(132-14*k),YE,12),W/2,int(212-50*k),s0); sy=int(372+208*k)
+        for i,(l,a,h0,h1) in enumerate((('REPÚBLICA DOMINICANA',63.98,65.02,66.08),('PUERTO RICO',64.10,66.08,66.90),('CUBA',64.22,66.90,67.5))):
+            if t>=a: s0,_=pop(t,a,99); hot=h0<=t<h1; paste(im,txt(l,'anton',92 if hot else 80,YE if hot else WH,9),W/2,1462+i*100,s0)
     subs(im,t,sy)
     f=min(1,max(0,(69.75-t)/.55))
     return Image.eval(im,lambda v:int(v*f)) if f<1 else im
