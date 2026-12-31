@@ -85,7 +85,7 @@ class M:
             if bump: u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=bump; u.inputs['Distance'].default_value=.01; l.new(q.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
             if var: r=n.new('ShaderNodeMix'); r.data_type='RGBA'; r.inputs[6].default_value=(*[x*(1-var) for x in col],1); r.inputs[7].default_value=(*[min(1,x*(1+var)) for x in col],1); l.new(q.outputs[0],r.inputs[0]); l.new(r.outputs[2],b.inputs['Base Color'])
         M.c[k]=m; return m
-    def food(rough=.36,coat=.38,sss=.18,bump=.35,name='comida',gain=1.0):
+    def food(rough=.36,coat=.38,sss=.18,bump=.16,name='comida',gain=1.0):
         k=('f',rough,coat,sss,bump,gain)
         if k in M.c: return M.c[k]
         m,n,l,b=M.new(name); a0=n.new('ShaderNodeVertexColor'); a0.layer_name='Col'; a=n.new('ShaderNodeGamma'); a.inputs[1].default_value=1.4; l.new(a0.outputs[0],a.inputs[0]); c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=9; q.inputs['Detail'].default_value=6; l.new(c.outputs['Object'],q.inputs['Vector'])
@@ -221,7 +221,7 @@ def fire(root,seed=0,power=9):
         x=n.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[6].default_value=(.018,.014,.012,1); x.inputs[7].default_value=(.20,.115,.06,1); l.new(r.outputs[0],x.inputs[0]); l.new(x.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.9; u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.9; u.inputs['Distance'].default_value=.02; l.new(q.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
         g=n.new('ShaderNodeMapRange'); g.inputs[1].default_value=.52; g.inputs[2].default_value=.62; l.new(q.outputs[0],g.inputs[0]); iv=n.new('ShaderNodeMath'); iv.operation='SUBTRACT'; iv.inputs[0].default_value=1; l.new(r.outputs[0],iv.inputs[1]); mm=n.new('ShaderNodeMath'); mm.operation='MULTIPLY'; l.new(g.outputs[0],mm.inputs[0]); l.new(iv.outputs[0],mm.inputs[1]); m2=n.new('ShaderNodeMath'); m2.operation='MULTIPLY'; m2.inputs[1].default_value=4; l.new(mm.outputs[0],m2.inputs[0]); b.inputs['Emission Color'].default_value=(1,.18,.02,1); l.new(m2.outputs[0],b.inputs['Emission Strength']); M.c['lena']=lm
     for i in range(6):
-        a=i*TAU/6+rng.rand()*.4; t=np.linspace(0,1,9); L=.62; P=np.stack([.04+L*t,.02*np.sin(t*5+i),.01*np.cos(t*7)],1); v,f=tube(P,.036+.010*rng.rand()+.004*np.sin(t*9),9); obj('lena',mesh('lena',v,f),lm,(0,0,.075),(0,rad(4+5*rng.rand()),a),parent=root)
+        a=i*TAU/6+rng.rand()*.4; t=np.linspace(0,1,9); L=.62; P=np.stack([.04+L*t,.02*np.sin(t*5+i),.01*np.cos(t*7)],1); v,f=tube(P,.036+.010*rng.rand()+.004*np.sin(t*9),9); obj('lena',mesh('lena',v,f),M.tex('bark_brown_02',2.6,(.62,.50,.42),1.3),(0,0,.075),(0,rad(4+5*rng.rand()),a),parent=root)
     fm=M.c.get('fuego')
     if not fm:
         fm,n,l,b=M.new('fuego','BLENDED'); n.remove(b); o=n['Material Output']; c=n.new('ShaderNodeTexCoord'); w=n.new('ShaderNodeValue'); oi=n.new('ShaderNodeObjectInfo'); s=n.new('ShaderNodeSeparateXYZ'); l.new(c.outputs['UV'],s.inputs[0])
@@ -356,6 +356,10 @@ def person(name,loc,rot=0,sc=1.):
     def head(rx=0,ry=0,rz=0):
         E=Euler((rx,ry,rz)); H.rotation_euler=E; Rm=np.array(E.to_matrix()); q=(co-p)@Rm.T+p; setco(me,co+(q-co)*w[:,None])
     return R,head
+def earrings(name):
+    c=_CH[name]; H=[o for o in c.objects if '_cabeza' in o.name][0]; B=[o for o in c.objects if o.type=='MESH' and o.data.attributes.get('cab')][0]; co=np.array([v.co for v in B.data.vertices]); hb=np.array(H.location); k=co[(co[:,2]>hb[2]+.06)&(co[:,2]<hb[2]+.17)]; a=np.linspace(0,TAU,25)
+    for s in(-1,1):
+        p=k[np.argmax(k[:,0]*s)]; q=p-hb+[0,0,-.045]; v,f=tube(np.stack([0*a,.014*np.cos(a),.014*np.sin(a)-.012],1),.0024,8,False); obj('arete',mesh('arete',v,f),M.solid((.95,.66,.18),.2,1,'oro'),tuple(q),(0,0,.5*s),parent=H)
 # ------------------------------------------------ mundo, luz y cámara
 def world(hdr,strength=1.,rot=0,sun=None,sunc=(1,.86,.66),sune=4.,ang=1.2):
     s=bpy.context.scene; w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; e=n.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{A}/hdri/{hdr}.hdr'); c=n.new('ShaderNodeTexCoord'); m=n.new('ShaderNodeMapping'); m.inputs['Rotation'].default_value=(0,0,rot); l.new(c.outputs['Generated'],m.inputs[0]); l.new(m.outputs[0],e.inputs[0]); b=n['Background']; sx=n.new('ShaderNodeSeparateXYZ'); l.new(c.outputs['Generated'],sx.inputs[0]); mr=n.new('ShaderNodeMapRange'); mr.inputs[1].default_value=-.04; mr.inputs[2].default_value=.01; l.new(sx.outputs[2],mr.inputs[0]); mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(.20,.135,.08,1); l.new(mr.outputs[0],mx.inputs[0]); l.new(e.outputs[0],mx.inputs[7]); l.new(mx.outputs[2],b.inputs[0]); b.inputs[1].default_value=strength; w.use_sun_shadow=False if hasattr(w,'use_sun_shadow') else None

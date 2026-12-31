@@ -20,7 +20,7 @@ def photo_scene():
     """retrato de la familia inventada (se renderiza aparte y luego se usa como textura)"""
     patio(); arealight((.3,-3.6,2.3),(0,.2,1.2),2.4,420,(1,.90,.78))
     for n,x,y,r in [('ab_rd',-.40,.18,.12),('ab_cu',.42,.2,-.12),('fam1',-.13,.48,.05),('fam2',.22,.52,-.05),('fam3',.02,-.14,0)]:
-        R,h=person(n,(x,y,0),r); h(.0,0,.04 if x<0 else -.04)
+        R,h=person(n,(x,y,0),r); n[:2]=='ab' and earrings(n); h(.0,0,.04 if x<0 else -.04)
     shot(0,1,[(0,(0,-3.3,1.42),(0,.2,1.12),26)],f=5.6)
 def broken_photo(loc):
     R=empty('foto',loc); W,H=.60,.75; i=M.new('foto'); m,n,l,b=i; t=n.new('ShaderNodeTexImage'); p=A+'/foto.png'
@@ -75,7 +75,7 @@ def world_A():
     show([T,Q],9.3,10.6)
     # abuelas
     H=[]
-    for n,x in zip(('ab_rd','ab_pr','ab_cu'),X): R,h=person(n,(x,.82,.10),0,1.04); H.append((R,h,x)); show(R,57.9,99)
+    for n,x in zip(('ab_rd','ab_pr','ab_cu'),X): R,h=person(n,(x,.82,.10),0,1.04); earrings(n); H.append((R,h,x)); show(R,57.9,99)
     def gu(t):
         if t<57.9: return
         for i,(R,h,x) in enumerate(H):

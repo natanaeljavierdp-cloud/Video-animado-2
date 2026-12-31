@@ -97,7 +97,7 @@ def wipe():
 DR='dress01/clothes/aethelraed_flapper_dress/*.mhclo'
 GR=[ # nombre, macro, piel, tinte, pelo, (hsv,tinte), vestido hsv, delantal
  ('ab_rd',dict(weight=.9,height=.38),'old_caucasian_female',(.50,.375,.30),'hair01/hair/rehmanpolanski_hair_bun_brown/*.mhclo',((.5,.05,2.6),(.9,.9,.92)),((.12,1.0,1.5),(1,1,1)),(.86,.84,.78)),
- ('ab_pr',dict(weight=.86,height=.42),'old_caucasian_female',(.86,.72,.62),'sys/hair/ponytail01/*.mhclo',((.5,.06,2.4),(.88,.87,.86)),((.62,1.2,1.7),(1,.9,.9)),(.86,.84,.78)),
+ ('ab_pr',dict(weight=.86,height=.42),'old_caucasian_female',(.86,.72,.62),'hair01/hair/rehmanpolanski_hair_bun_brown/*.mhclo',((.5,.25,1.25),(.80,.74,.70)),((.62,1.2,1.7),(1,.9,.9)),(.86,.84,.78)),
  ('ab_cu',dict(weight=.92,height=.36),'old_caucasian_female',(.68,.53,.44),'sys/hair/short02/*.mhclo',((.5,.08,2.2),(.72,.72,.75)),((.80,.9,1.9),(1,1,1)),(.86,.84,.78))]
 for n,mac,sk,ti,h,hm,dr,ap in GR:
     b,rig,cl=human(n,mac,sk,ti,h,hm,[(DR,dr)],exprs=[('expression/units/caucasian/eyebrows-left-inner-up',-.0001),('expression/units/caucasian/eyebrows-right-down',.55),('expression/units/caucasian/eyebrows-left-extern-up',.7),('expression/units/caucasian/mouth-compression',.35),('expression/units/caucasian/mouth-corner-puller',.35)],brow=(.5,.05,1.6),shoes='sys/clothes/shoes03/*.mhclo')
