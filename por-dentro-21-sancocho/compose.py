@@ -68,7 +68,7 @@ def lead(im,t,a,b,s,p,q,size=78,col=YE):
     if k>=.6: s0,a2=pop(t,a+.10,b); paste(im,txt(s,'anton',size,col,9),q[0],q[1],s0,a2)
 MT=[19.75+.60*i for i in range(7)]; ML=['RES','CHIVO','POLLO','GALLINA','CERDO','COSTILLA AHUMADA','LONGANIZA']
 def draw(im,fr):
-    t=fr/FPS; sy=262
+    t=fr/FPS; sy=535 if 1026<=fr<1093 else 262
     # nombres de las tres ollas
     if t<8.2 and not 3.62<=t<4.86:
         for k,(l1,l2),a in (('rd',('SANCOCHO','DOMINICANO'),.54),('pr',('SANCOCHO','BORICUA'),1.38),('cu',('AJIACO','CUBANO'),2.66)):
