@@ -6,7 +6,7 @@ SEG=[('A1',0,252),('S2',252,451),('B',451,689),('C',689,942),('D',942,1148),('E'
 A={}
 for w,*_ in SEG: A.update({int(k):v for k,v in json.load(open(f'{AN}/{w}.json')).items()})
 raw=json.load(open(WJ)); 
-TX="""¿*Sancocho *dominicano,|sancocho *boricua|o *ajiaco *cubano?|Tres islas,|tres ollas,|y solo *una|puede ser|*la *mejor.|Aquí hoy|se *rompe|una *familia.|Porque por dentro|llevan casi|*lo *mismo:|*yuca,|*plátano,|*maíz,|*carne,|y un caldo|que *levanta|hasta al que|no quería ir|*al *trabajo.|Pero en|*República *Dominicana|le echan|*siete *carnes.|*¡Siete!|Cuéntalas bien,|que salen de|*cuatro *animales.|El *puerco|entró *tres *veces,|con tres|nombres *distintos.|En *Puerto *Rico|le meten|plátano *maduro,|y hasta|*patitas de cerdo.|Una cucharada|*salada,|otra *dulce,|y un *pie|en el medio.|¡Eso no es|una sopa,|eso es una|*novela!|En *Cuba|se llama *ajiaco,|por el *ají,|el *picante.|¿Y el picante?|*¡Opcional!|Le pusieron|el nombre|y se les *olvidó|el *ingrediente.|Y *ojo,|que hay|algo más:|*nunca pidas|un sancocho|en *Cuba.|Allá,|el *sancocho|es la *sobra|que se le echa|a los *puercos.|¡Vas por|un almuerzo,|y terminas|en el *corral!|Un solo caldo,|*tres *banderas,|y ninguna|*abuela|da su brazo|a torcer.|Dime la verdad:|¿cuál *olla *gana?|¿La *dominicana,|la *boricua|o la *cubana?|Escribe *tu *isla|en los|*comentarios."""
+TX="""¿*Sancocho|*dominicano,|sancocho *boricua|o *ajiaco *cubano?|Tres islas,|tres ollas,|y solo *una|puede ser|*la *mejor.|Aquí hoy|se *rompe|una *familia.|Porque por dentro|llevan casi|*lo *mismo:|*yuca,|*plátano,|*maíz,|*carne,|y un caldo|que *levanta|hasta al que|no quería ir|*al *trabajo.|Pero en|*República *Dominicana|le echan|*siete *carnes.|*¡Siete!|Cuéntalas bien,|que salen de|*cuatro *animales.|El *puerco|entró *tres *veces,|con tres|nombres *distintos.|En *Puerto *Rico|le meten|plátano *maduro,|y hasta|*patitas de cerdo.|Una cucharada|*salada,|otra *dulce,|y un *pie|en el medio.|¡Eso no es|una sopa,|eso es una|*novela!|En *Cuba|se llama *ajiaco,|por el *ají,|el *picante.|¿Y el picante?|*¡Opcional!|Le pusieron|el nombre|y se les *olvidó|el *ingrediente.|Y *ojo,|que hay|algo más:|*nunca pidas|un sancocho|en *Cuba.|Allá,|el *sancocho|es la *sobra|que se le echa|a los *puercos.|¡Vas por|un almuerzo,|y terminas|en el *corral!|Un solo caldo,|*tres *banderas,|y ninguna|*abuela|da su brazo|a torcer.|Dime la verdad:|¿cuál *olla *gana?|¿La *dominicana,|la *boricua|o la *cubana?|Escribe *tu *isla|en los|*comentarios."""
 G=[]; i=0
 for g in TX.split('|'):
     ws=[]
@@ -44,12 +44,10 @@ def subs(im,t,y0):
     k=min(1,(t-a+.04)/.13); sc=.72+.28*k+.10*math.sin(math.pi*k)
     lay=Image.new('RGBA',(w+40,h+40),(0,0,0,0)); d=ImageDraw.Draw(lay); f=font('montserrat',size)
     for (s,col,x,_),wd in zip(o,g):
-        if t<wd[2]-.04: continue
         d.text((20+x,24-by),s,font=f,fill=(0,0,0,130),stroke_width=11,stroke_fill=(0,0,0,130))
     l2=Image.new('RGBA',lay.size,(0,0,0,0)); d=ImageDraw.Draw(l2)
     for (s,col,x,_),wd in zip(o,g):
-        if t<wd[2]-.04: continue
-        d.text((20+x,20-by),s,font=f,fill=col,stroke_width=11,stroke_fill=(0,0,0,255))
+        d.text((20+x,20-by),s,font=f,fill=col if t>=wd[2]-.04 else WH,stroke_width=11,stroke_fill=(0,0,0,255))
     lay.alpha_composite(l2); paste(im,lay,W/2,y0,sc)
 def paste(im,l,cx,cy,sc=1,al=1):
     if sc<=.02: return
@@ -102,7 +100,7 @@ def draw(im,fr):
         s0,_=pop(t,63.86,99); paste(im,txt('¿CUÁL OLLA GANA?','anton',132,YE,12),W/2,212,s0); sy=372
         for k,ls,a in (('rd',('REPÚBLICA','DOMINICANA'),63.98),('pr',('PUERTO','RICO'),64.10),('cu',('CUBA',),64.22)):
             if t<a: continue
-            x,y,z=P(fr,'nombre_'+k); size=int(min(104,300/z)); s0,_=pop(t,a,99); hot={'rd':65.02<=t<66.08,'pr':66.08<=t<66.90,'cu':66.90<=t<67.5}[k]; y=min(y,1500)
+            x,y,z=P(fr,'nombre_'+k); size=int(min(104,285/z)); s0,_=pop(t,a,99); w_=max(txt(l,'anton',size,WH,9).width for l in ls); x=min(max(x,w_/2+22),W-w_/2-22) if -60<x<W+60 else x; hot={'rd':65.02<=t<66.08,'pr':66.08<=t<66.90,'cu':66.90<=t<67.5}[k]; y=min(y,1500)
             for i,l in enumerate(ls): paste(im,txt(l,'anton',size,YE if hot else WH,9),x,y+i*size*1.14,s0)
     subs(im,t,sy)
     f=min(1,max(0,(69.75-t)/.55))
