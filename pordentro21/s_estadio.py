@@ -202,7 +202,7 @@ def suit(t):
     HD.location=(0,.05,.45+.5*ss(65.0,65.3,t)); return d
 rdj=[]
 J=hum(['J0_std','J1_std','J2_std'])
-for i,(x,y,k,rz) in enumerate(((-2.6,YG-3.2,'J0_std0',.5),(2.5,YG-2.6,'J1_std3',-.5),(3.3,YG-4.4,'J2_std0',-.9))): rdj.append(person(J[k],(x,y,0),rz,(.03,.08,.4) if i%2 else (.8,.8,.8),gorra=(.55,.03,.04) if i%2 else (.03,.07,.35)))
+for i,(x,y,k,rz) in enumerate(((2.5,YG-2.6,'J1_std3',-.5),(3.3,YG-4.4,'J2_std0',-.9))): rdj.append(person(J[k],(x,y,0),rz,(.03,.08,.4) if i%2 else (.8,.8,.8),gorra=(.55,.03,.04) if i%2 else (.03,.07,.35)))
 def s5e(t):
     use('5e'); suit(t); F['RD'].ob.location=(-3.75,YG-1.4,.95); F['RD'].ob.scale=(.36,)*3
     if t<62.3: k=ss(60.1,62.3,t); cam((lerp(2.2,1.2,k),lerp(YG-13.2,YG-11.6,k),lerp(1.5,1.3,k)),(0,YG-6,lerp(1.9,1.5,k)),30,focus=(0,YG-7.5,1),fstop=1.8)
@@ -215,7 +215,7 @@ def set6():
     for i,k in enumerate(F): F[k].ob.location=(-5.78+3.97*i,Y6,14.6); F[k].ob.scale=(W6/5.6,)*3; F[k].ag=None
 s6l=[area((-8,Y6-11,18),(0,Y6,15),1300,5),area((9,Y6-10,12),(0,Y6,15),600,5),area((0,Y6+9,19),(0,Y6,15),1500,4,(1,.9,.75)),area((-3,16,15),(0,22,11),500,2.5),area((3.5,25,13),(0,22,11),500,2,(1,.8,.5))]
 def s6(t):
-    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,10.95+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
+    use('6'); set6(); show([ball],True); ball.scale=(1.35/.0375,)*3; ball.location=(0,22,10.78+.12*math.sin(t*2)); ball.rotation_euler=(.35,.2,t*2.1)
     if t<71.45: k=ss(69.3,71.45,t); c=(lerp(-3.6,0,k),lerp(9.0,10.2,k),lerp(9.4,10.6,k)); q=(0,Y6,lerp(13.6,12.6,k)); r=lerp(-3,0,k)
     else: k=(t-71.45)/8.05; c=(1.5*math.sin(k*5.5),10.2-1.0*math.sin(k*math.pi),10.6+.5*math.sin(k*4)); q=(0.15*math.sin(k*5.5),Y6,12.6); r=.7*math.sin(k*6)
     cam(c,q,33,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}

@@ -120,7 +120,7 @@ def over(F,f,t):
     if t>=71.46:
         q=t-71.46; b=1+.012*math.sin(q*4)
         for i,(s,sz,c,a) in enumerate((('¿QUIÉN MANDA',104,WHI,71.46),('EN EL BÉISBOL?',104,YEL,71.98))):
-            sc,al=pop(t-a); paste(F,tx(s,sz,c)[0],540,1330+i*118,sc*b,al)
+            sc,al=pop(t-a); paste(F,tx(s,sz,c)[0],540,1372+i*118,sc*b,al)
 def grade(I,f,t):
     F=I.astype(np.float32)
     s=cv2.resize(I,(270,480),interpolation=cv2.INTER_AREA).astype(np.float32); s=np.clip(s-205,0,50)*2.6; g=cv2.GaussianBlur(s,(0,0),4)*.55+cv2.GaussianBlur(s,(0,0),16)*.55; F+=cv2.resize(g,(1080,1920),interpolation=cv2.INTER_LINEAR)*(1-F/255)*(.75)
