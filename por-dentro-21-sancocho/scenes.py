@@ -47,7 +47,7 @@ def broken_photo(loc):
 def world_A():
     patio(); F=[]; X=[-1.1,0,1.1]; K=['rd','pr','cu']
     pots=[pot(k,(x,0,0),seed=i,dens=.17) for i,(k,x) in enumerate(zip(K,X))]; fl=[flag(k,(x,1.45,0),pole=2.62,area=.50,seed=i) for i,(k,x) in enumerate(zip(K,X))]
-    for k,x in zip(K,X): e=empty('n'+k,(x,-.62,.10)); anch('nombre_'+k,e)
+    for k,x in zip(K,X): e=empty('n'+k,(x,-.62,.10)); anch('nombre_'+k,e); anch('arriba_'+k,empty('n2'+k,(x,.30,1.20)))
     # cucharones como espadas
     L=[]
     for i,(a,wood) in enumerate([(math.radians(148),0),(math.radians(32),1),(math.radians(90),0)]):
@@ -181,7 +181,7 @@ def world_B():
             else: e=t-t0; o.location=(x+.005*math.sin(t*1.3+i),y+.005*math.cos(t*1.1+i),P.z+.012-.10*math.exp(-e*5)*math.cos(e*13)+.8*float(P.h(np.array(x),np.array(y),t))*.5); o.rotation_euler=(ro[0]+.05*math.sin(t*1.7+i),ro[1]+.05*math.cos(t*1.9+i),ro[2]); o.scale=(s,)*3
         anim(u)
     # cuatro animales
-    sm=M.solid((.95,.46,.015),.4,0,'silueta',.12,.3,bump=.1); pl=[('sil_vaca',-.26,1.55,.225),('sil_chivo',.50,1.55,.225),('sil_ave',-.24,2.06,.215),('sil_puerco',.50,2.04,.215)]
+    sm=M.solid((.95,.40,.008),.5,0,'silueta',0,0,bump=.1); pl=[('sil_vaca',-.26,1.55,.225),('sil_chivo',.50,1.55,.225),('sil_ave',-.24,2.06,.215),('sil_puerco',.50,2.04,.215)]
     for i,(n,x,z,s) in enumerate(pl):
         E=empty('sil',(x,.35,z)); v,f,c=fdata(n); obj('sil',mesh(n,v-v.mean(0)*[1,0,1],f),sm,sc=s,parent=E); anch(n,E); t0=24.02+.17*i
         def u(t,E=E,t0=t0,i=i,z=z): k=back(t0,t0+.25,t)*(1-ss(25.18,25.34,t)); E.scale=(k+1e-5,)*3; E.rotation_euler=(0,.09*math.sin(t*7+i),.25*math.sin(t*3+i)); E.location.z=z+.03*abs(math.sin(t*7+i))
@@ -292,25 +292,25 @@ def world_D():
             o=obj('maceta',model('potted_plant_02','potted_plant_02_'+q),None,(x,y,0 if q=='pot' else .0),(0,0,x),s); G.setdefault('mac',[]).append((o,q))
     scatter([('pachira_aquatica_01','pachira_aquatica_01_leaves_a')],[(-2.4,3.2,.45),(2.6,3.0,.45)],(1.1,1.4),3); scatter(SMALL,[(-3.4,3.1,.02),(3.4,3.0,.02),(-3.0,3.6,.02),(3.8,2.8,.02)],(1,1.3),7)
     world('kloofendal_48d_partly_cloudy_puresky',.9,rad(20),(-.45,-.62,.85),(1,.85,.62),4.0); arealight((1.8,-3.6,3.0),(0,0,.8),2.5,110)
-    P=pot('cu',(0,0,0),seed=2,st=4,dens=.24); flag('cu',(-1.0,1.6,0),pole=2.6,area=.55,seed=2)
+    P=pot('cu',(0,0,0),seed=2,st=4,dens=.24); flag('cu',(-1.22,1.6,0),pole=2.6,area=.55,seed=2)
     # AJIACO en 3D
     wm=M.solid((.96,.93,.85),.28,0,'letra',.12,.6); reds=[]
     adv=[.165,.120,.105,.165,.160,.165]; xs=np.cumsum([0]+adv[:-1])+np.array(adv)/2-sum(adv)/2; rng=np.random.RandomState(9)
     for i,ch in enumerate('AJIACO'):
-        if i<3: m,n,l,b=M.new('letroja'); b.inputs['Roughness'].default_value=.25; b.inputs['Coat Weight'].default_value=.6; reds.append(b)
+        if i<3: m,n,l,b=M.new('letroja'); b.inputs['Roughness'].default_value=.45; b.inputs['Coat Weight'].default_value=.15; reds.append(b)
         else: m=wm
-        ch2=ch; E=empty('let',(xs[i]*1.22,-.05,1.52)); text3d(ch2,.42,.035,m,parent=E); t0=40.22+i*.13; a=rng.rand(4)-.5
+        ch2=ch; E=empty('let',(xs[i]*1.22,-.36,1.52)); text3d(ch2,.42,.035,m,parent=E); t0=40.22+i*.13; a=rng.rand(4)-.5
         if i==2: # tilde que aparece con "ají"
             v,f=tube([(-.012,0,.0),(.032,0,.048)],.014,10); td=obj('tilde',mesh('tilde',v,f),m,(0,0,.158),parent=E)
         def u(t,E=E,t0=t0,a=a,i=i,x=xs[i]*1.22):
-            k=back(t0,t0+.38,t); q=ss(41.5,41.8,t)*(1 if i<3 else 0); E.location=(x+a[0]*3*(1-k),-.05-1.2*(1-k),1.52+(1.0+a[1])*(1-k)+.012*math.sin(t*2.2+i*.6)+q*.03*abs(math.sin((t-41.5)*6+i*.6))*math.exp(-(t-41.5)*.9)); E.rotation_euler=(a[2]*5*(1-k),a[3]*5*(1-k),a[0]*8*(1-k)); E.scale=(max(1e-4,min(1,(t-t0)*8))*(1+.10*q),)*3
+            k=back(t0,t0+.38,t); q=ss(41.5,41.8,t)*(1 if i<3 else 0); E.location=(x+a[0]*3*(1-k),-.36-1.2*(1-k),1.52+(1.0+a[1])*(1-k)+.012*math.sin(t*2.2+i*.6)+q*.03*abs(math.sin((t-41.5)*6+i*.6))*math.exp(-(t-41.5)*.9)); E.rotation_euler=(a[2]*5*(1-k),a[3]*5*(1-k),a[0]*8*(1-k)); E.scale=(max(1e-4,min(1,(t-t0)*8))*(1+.10*q),)*3
         anim(u)
-    anch('ajiaco',empty('aa',(0,-.05,1.52)))
+    anch('ajiaco',empty('aa',(0,-.36,1.52)))
     def ru(t):
         for i,b in enumerate(reds):
-            k=ss(41.56+i*.12,41.72+i*.12,t); c=[lerp(p,q,k) for p,q in zip((.96,.93,.85),(.85,.008,.004))]; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Emission Color'].default_value=(1,.02,.005,1); b.inputs['Emission Strength'].default_value=.0+k*(.55+.12*math.sin(t*9))
+            k=ss(41.56+i*.12,41.72+i*.12,t); c=[lerp(p,q,k) for p,q in zip((.96,.93,.85),(.85,.008,.004))]; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Emission Color'].default_value=(1,.02,.005,1); b.inputs['Emission Strength'].default_value=.0+k*(.30+.08*math.sin(t*9))
         td.scale=(back(41.80,42.0,t)+1e-4,)*3
-    anim(ru); L=bpy.data.lights.new('rojo','POINT'); L.color=(1,.06,.02); L.shadow_soft_size=.2; obj('rojo',L,None,(-.3,-.35,1.52)); anim(lambda t:setattr(L,'energy',14*ss(41.56,41.8,t)))
+    anim(ru); L=bpy.data.lights.new('rojo','POINT'); L.color=(1,.06,.02); L.shadow_soft_size=.2; obj('rojo',L,None,(-.3,-.75,1.52)); anim(lambda t:setattr(L,'energy',2.5*ss(41.56,41.8,t)))
     # letrero OPCIONAL
     S=empty('letrero',(.28,-.98,0)); w=M.tex('weathered_planks',2.2,(1,.85,.65)); box(.60,.035,.22,(0,0,.60),w,(0,.03,0),.008,parent=S); box(.045,.03,.70,(0,.028,.33),w,parent=S); text3d('OPCIONAL',.155,.008,M.solid((.35,.02,.01),.5),(0,-.026,.60),(rad(90),-.03,0),parent=S,bev=.001); anch('opcional',S,(0,0,.62)); anim(lambda t:(setattr(S,'scale',(back(43.72,44.02,t)+1e-4,)*3),setattr(S,'rotation_euler',(0,.05*math.sin((t-44)*16)*math.exp(-max(0,t-44)*3)*(t>43.9),0)))); show(S,43.7,99)
     R,B,E,mo,lim=chili(); show(R,42.7,99); R.scale=(1.25,)*3; anch('chili',B,(0,0,.4))
@@ -358,7 +358,7 @@ def world_E():
     for n,sc,x,y,ro,z in [('maiz',.062,-.055,.045,(.4,.2,.2),.074),('yuca',.050,.06,.05,(1.4,.2,.6),.075),('pollo',.055,-.02,-.045,(.2,.1,.5),.077),('auyama',.052,.075,-.03,(.3,.3,.8),.074),('platano',.055,-.085,-.02,(1.35,.1,1.9),.074),('res',.042,.02,.095,(.3,.2,.4),.076),('longaniza',.034,.03,.005,(.2,0,1),.080)]: obj(n,food(n),None,(x,y,z),ro,sc,Pt)
     rg=np.random.RandomState(3); V=[];F=[]
     for i in range(46): rr=.12*math.sqrt(rg.rand()); a=rg.rand()*TAU; b=rg.rand()*TAU; k=len(V); q=.0045; V+=[(rr*math.cos(a)+q*math.cos(b+j*TAU/5),rr*math.sin(a)+q*math.sin(b+j*TAU/5),.0745+.012*rg.rand()+.002*(j%2)) for j in range(5)]; F.append([k+j for j in range(5)])
-    obj('cil',mesh('cil',np.array(V),np.array(F),smooth=False),M.solid((.07,.28,.03),.4),parent=Pt); steam(Pt,.08,.55,.34,3,.34,seed=31)
+    obj('cil',mesh('cil',np.array(V),np.array(F),smooth=False),M.solid((.07,.28,.03),.4),parent=Pt); steam(Pt,.08,.55,.34,3,.20,seed=31)
     stl=M.solid((.80,.79,.76),.16,1,'acero2'); v,f=ico(3); Sp=empty('cuch',(.36,-.12,TZ+.012),(0,0,-.12)); obj('c1',mesh('c1',v,f),stl,(0,.10,.004),sc=(.027,.040,.007),parent=Sp); v,f=tube([(0,.07,.006),(0,.0,.012),(0,-.12,.006)],[.004,.004,.008],10); obj('c2',mesh('c2',v,f),stl,parent=Sp)
     for sd,r0 in((-.36,'tenedor'),): 
         T=empty(r0,(sd,-.12,TZ+.012),(0,0,.12)); v,f=tube([(0,.05,.006),(0,-.02,.012),(0,-.13,.006)],[.004,.004,.008],10); obj('t2',mesh('t2',v,f),stl,parent=T); box(.034,.03,.003,(0,.06,.007),stl,bev=.001,parent=T)
@@ -376,7 +376,7 @@ def world_E():
         for p,x,y,r,i in pp:
             k=ss(55.2+i*.08,55.6+i*.08,t); p.idle(t,look=.10*math.sin(t*.9+i)*k,tilt=.22*math.sin(t*2.0+i*1.7)*k,nod=.02+.10*abs(math.sin(t*4+i))*k,sit=.62 if i<4 else .25); p.B.location.z+=.05*abs(math.sin((t-55.1)*9+i*.7))*math.exp(-max(0,t-55.1)*1.6)*(t>55.1)
     anim(u); show([p.R for p,*_ in pp],54.42,99)
-    world('kloofendal_48d_partly_cloudy_puresky',.95,rad(100),(-.5,-.6,.75),(1,.86,.66),3.8); arealight((1.5,-3.2,2.8),(0,0,.7),2.2,70)
+    world('kloofendal_48d_partly_cloudy_puresky',.95,rad(100),(-.5,-.6,.75),(1,.86,.66),3.1); arealight((1.5,-3.2,2.8),(0,0,.7),2.2,70)
     c=(0,-.10,TZ+.08)
     shot(47.7,50.72,[(47.7,(.55,-.95,1.38),(0,-.09,.74),35),(50.72,(.15,-.78,1.16),(0,-.09,.75),32)],f=5.6)
     shot(50.72,52.72,[(50.72,(-.62,-.62,.98),(0,-.09,.76),30),(52.72,(-.30,-.72,1.02),(0,-.09,.76),30)],f=5)
