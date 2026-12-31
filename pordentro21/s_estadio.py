@@ -11,8 +11,8 @@ def mast(x,y,h,base=0):
 # ---------- Escena 1: tres banderas
 F={k:Flag(k,5.6,i) for i,k in enumerate(('CU','PR','RD'))}; Y=30
 S1=[]; S1+=mast(-3.9,Y+.25,20.6)+mast(-1.75,Y+.6,16.2)
-L1={'CU':(-3.8,Y,16.4),'PR':(-1.65,Y+.3,11.9),'RD':(-3.8,Y,7.4)}
-cen={k:Vector(p)+Vector((2.7,0,1.8)) for k,p in L1.items()}
+L1={'CU':(-3.8,Y,16.0),'PR':(-1.65,Y+.3,11.85),'RD':(-3.8,Y,7.7)}
+cen={k:Vector(p)+Vector((2.7,0,1.8)) for k,p in L1.items()}; SOLO=mast(-2.75,Y+.05,15.4)
 s1l=[area((-9,Y-13,20),(0,Y,12),2600,6),area((11,Y-12,9),(0,Y,12),1700,6,(.9,.95,1)),area((0,Y+10,22),(0,Y,12),2200,5,(1,.9,.75))]
 def set1():
     for k in F: F[k].ob.location=L1[k]; F[k].ob.scale=(1,1,1)
@@ -21,9 +21,16 @@ for f in F.values(): G.upd.append(lambda t,f=f:None if f.ob.hide_render else f.u
 def lab1(): return {'n_'+k:cen[k]+Vector((-.1,-.3,-2.35)) for k in F}
 def s1(t):
     use('1'); set1()
-    p=path([(0,(.4,12.4,11.0)),(1.4,(.1,14.0,12.4)),(2.4,(-.3,16.2,15.0)),(3.5,(.6,16.6,13.6)),(4.6,(1.4,16.4,11.8)),(5.7,(.9,16.6,10.2)),(7.2,(-.1,16.2,7.6)),(8.4,(.1,14.4,8.4)),(9.75,(3.6,12.2,12.6))],t)
-    q=path([(0,(-.15,Y,12.4)),(1.4,(-.25,Y,13.4)),(2.4,(-.8,Y,17.3)),(3.5,(.2,Y,15.0)),(4.6,(.9,Y,12.9)),(5.7,(.2,Y,11.0)),(7.2,(-.8,Y,8.3)),(8.4,(-.4,Y,10.6)),(9.75,(-.1,Y,12.6))],t)
-    cam(p,q,30,focus=(p[0],Y,p[2]),fstop=1.2,roll=1.2*math.sin(t*.9)); return lab1()
+    if 1.35<=t<8.4:
+        k='CU' if t<3.35 else 'PR' if t<5.5 else 'RD'; t0,t1,sg={'CU':(1.35,3.35,-1),'PR':(3.35,5.5,1),'RD':(5.5,8.4,-1)}[k]; q=ss(t0-.4,t1+.4,t)
+        for x in F: F[x].ob.hide_render=x!=k
+        show(S1,False); show(SOLO,True); F[k].ob.location=(-2.7,Y,11.2)
+        cam((sg*lerp(6.5,3.2,q),lerp(17.5,19.0,q),lerp(8.6,11.4,q)),(-.05,Y,lerp(12.6,12.3,q)),30,focus=(0,Y,12.5),fstop=1.1,roll=sg*lerp(3,0,q)); return {'n_'+k:Vector((-.15,Y-.3,10.45))}
+    for x in F: F[x].ob.hide_render=False
+    show(S1,True); show(SOLO,False)
+    if t<1.35: k=t/1.35; cam((lerp(1.0,.1,k),lerp(10.6,11.6,k),lerp(11.6,12.2,k)),(-.15,Y,13.55),30,focus=(0,Y,12),fstop=1.2,roll=lerp(1.5,0,k))
+    else: k=ss(8.4,9.9,t); d=ss(9.15,9.8,t); cam((lerp(-3.2,1.2,k)+3.2*d,lerp(11.0,12.0,k)+8*d,lerp(9.0,12.4,k)+1.0*d),(-.15+1.5*d,Y,lerp(13.4,13.5,k)-.6*d),30,focus=(0,Y,12),fstop=1.2,roll=lerp(-4,2,k))
+    return lab1()
 # ---------- Escena 2: la bola
 BP=Vector((0,16,8)); ball,bo=baseball(1); ball.location=BP
 me=bo.data
@@ -212,7 +219,7 @@ def s6(t):
     else: k=(t-71.45)/8.05; c=(1.5*math.sin(k*5.5),10.2-1.0*math.sin(k*math.pi),10.6+.5*math.sin(k*4)); q=(0.15*math.sin(k*5.5),Y6,12.6); r=.7*math.sin(k*6)
     cam(c,q,30,focus=(0,25,11),fstop=1.6,roll=r); return {'n_'+k:F[k].ob.location+Vector((W6/2-.05,0,-.55)) for k in F}
 # ---------- visibilidad
-GR={'1':[f.ob for f in F.values()]+S1+s1l,'2':[ball,core,HL]+s2l,'3e':[SB]+sbl,'3f':[desk,cap1]+dust+s3l,'4b':[F['PR'].ob,BL.ob]+s4bm+CF+s4l,'4d':[ped,TR]+dust+s4t,'5d':[ped,TR,F['RD'].ob]+s5dm+s4t,'5e':gate+gl+[SU,F['RD'].ob]+s5em+rdj,'6':[f.ob for f in F.values()]+S6+s6l+[ball]+CF}
+GR={'1':[f.ob for f in F.values()]+S1+SOLO+s1l,'2':[ball,core,HL]+s2l,'3e':[SB]+sbl,'3f':[desk,cap1]+dust+s3l,'4b':[F['PR'].ob,BL.ob]+s4bm+CF+s4l,'4d':[ped,TR]+dust+s4t,'5d':[ped,TR,F['RD'].ob]+s5dm+s4t,'5e':gate+gl+[SU,F['RD'].ob]+s5em+rdj,'6':[f.ob for f in F.values()]+S6+s6l+[ball]+CF}
 ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]
 pmod=pub.modifiers['gn']
 def use(k):
