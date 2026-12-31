@@ -85,10 +85,10 @@ class M:
             if bump: u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=bump; u.inputs['Distance'].default_value=.01; l.new(q.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
             if var: r=n.new('ShaderNodeMix'); r.data_type='RGBA'; r.inputs[6].default_value=(*[x*(1-var) for x in col],1); r.inputs[7].default_value=(*[min(1,x*(1+var)) for x in col],1); l.new(q.outputs[0],r.inputs[0]); l.new(r.outputs[2],b.inputs['Base Color'])
         M.c[k]=m; return m
-    def food(rough=.32,coat=.55,sss=.18,bump=.35,name='comida',gain=1.0):
+    def food(rough=.36,coat=.38,sss=.18,bump=.35,name='comida',gain=1.0):
         k=('f',rough,coat,sss,bump,gain)
         if k in M.c: return M.c[k]
-        m,n,l,b=M.new(name); a=n.new('ShaderNodeVertexColor'); a.layer_name='Col'; c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=9; q.inputs['Detail'].default_value=6; l.new(c.outputs['Object'],q.inputs['Vector'])
+        m,n,l,b=M.new(name); a0=n.new('ShaderNodeVertexColor'); a0.layer_name='Col'; a=n.new('ShaderNodeGamma'); a.inputs[1].default_value=1.4; l.new(a0.outputs[0],a.inputs[0]); c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=9; q.inputs['Detail'].default_value=6; l.new(c.outputs['Object'],q.inputs['Vector'])
         r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=.3; r.inputs[2].default_value=.72; r.inputs[3].default_value=.72*gain; r.inputs[4].default_value=1.18*gain; l.new(q.outputs[0],r.inputs[0])
         x=n.new('ShaderNodeVectorMath'); x.operation='SCALE'; l.new(a.outputs[0],x.inputs[0]); l.new(r.outputs[0],x.inputs['Scale']); l.new(x.outputs[0],b.inputs['Base Color'])
         u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=bump; u.inputs['Distance'].default_value=.03; l.new(q.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
@@ -112,16 +112,18 @@ class M:
             l.new(q.outputs[0],b.inputs['Normal'])
         r=n.new('ShaderNodeMath'); r.operation='MULTIPLY'; r.inputs[1].default_value=rough; l.new(im('rough','Non-Color'),r.inputs[0]); l.new(r.outputs[0],b.inputs['Roughness']); b.inputs['Metallic'].default_value=metal
         M.c[k]=m; return m
-    def leaf(col,rough=.45,trans=.35,vc=True,name='hoja',haze=0,hcol=(.55,.68,.80)):
+    def leaf(col,rough=.45,trans=.35,vc=True,name='hoja',haze=0,hcol=(.36,.52,.66)):
         k=('l',tuple(col),rough,trans,vc,haze)
         if k in M.c: return M.c[k]
         m,n,l,b=M.new(name); o=n['Material Output']; x=n.new('ShaderNodeVectorMath'); x.operation='MULTIPLY'; x.inputs[1].default_value=col
         a=n.new('ShaderNodeVertexColor'); a.layer_name='Col'; l.new(a.outputs[0],x.inputs[0]); l.new(x.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough; s=b.outputs[0]
         if trans: t=n.new('ShaderNodeBsdfTranslucent'); y=n.new('ShaderNodeVectorMath'); y.operation='MULTIPLY'; y.inputs[1].default_value=(1.5,1.6,.5); l.new(x.outputs[0],y.inputs[0]); l.new(y.outputs[0],t.inputs[0]); z=n.new('ShaderNodeMixShader'); z.inputs[0].default_value=trans; l.new(s,z.inputs[1]); l.new(t.outputs[0],z.inputs[2]); s=z.outputs[0]
+        if haze and not trans:
+            tc=n.new('ShaderNodeNewGeometry'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=2.4; q.inputs['Detail'].default_value=7; q.inputs['Roughness'].default_value=.68; l.new(tc.outputs['Position'],q.inputs['Vector']); mr=n.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.35; mr.inputs[2].default_value=.68; mr.inputs[3].default_value=.35; mr.inputs[4].default_value=1.55; l.new(q.outputs[0],mr.inputs[0]); w=n.new('ShaderNodeVectorMath'); w.operation='SCALE'; l.new(x.outputs[0],w.inputs[0]); l.new(mr.outputs[0],w.inputs['Scale']); l.new(w.outputs[0],b.inputs['Base Color']); u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=1; u.inputs['Distance'].default_value=.55; l.new(q.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal'])
         if haze: s=M.hz(n,l,s,haze,hcol)
         l.new(s,o.inputs[0]); M.c[k]=m; return m
     def hz(n,l,s,dist,hcol):
-        cd=n.new('ShaderNodeCameraData'); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=dist*.12; r.inputs[2].default_value=dist; r.inputs[3].default_value=0; r.inputs[4].default_value=.82; l.new(cd.outputs['View Distance'],r.inputs[0])
+        cd=n.new('ShaderNodeCameraData'); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=dist*.12; r.inputs[2].default_value=dist; r.inputs[3].default_value=0; r.inputs[4].default_value=.72; l.new(cd.outputs['View Distance'],r.inputs[0])
         e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(*hcol,1); e.inputs[1].default_value=1; z=n.new('ShaderNodeMixShader'); l.new(r.outputs[0],z.inputs[0]); l.new(s,z.inputs[1]); l.new(e.outputs[0],z.inputs[2]); return z.outputs[0]
     def text(col=(1,1,1),emit=0): return M.solid(col,.35,0,'txt',emit,.4)
 FONT={}
@@ -212,7 +214,7 @@ def steam(root,z=.5,h=1.5,w=.9,n=4,dens=.30,vis=None,seed=0,col=(1,.97,.92)):
             w1.outputs[0].default_value=t*(.26+.05*i)+i*5+seed; cam=bpy.context.scene.camera.matrix_world.translation; p=q2.parent.matrix_world.translation if q2.parent else q2.location; a=math.atan2(cam.y-p.y,cam.x-p.x)+math.pi/2-(q2.parent.matrix_world.to_euler().z if q2.parent else 0); q2.rotation_euler=(0,0,a); d=Vector((math.sin(-a),math.cos(a),0)); q2.location=(-d.x*off,-d.y*off,z)
         anim(u)
     return out
-def fire(root,seed=0,power=45):
+def fire(root,seed=0,power=9):
     rng=np.random.RandomState(seed); lm=M.c.get('lena')
     if not lm:
         lm,n,l,b=M.new('lena'); c=n.new('ShaderNodeTexCoord'); s=n.new('ShaderNodeSeparateXYZ'); l.new(c.outputs['Object'],s.inputs[0]); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=12; q.inputs['Detail'].default_value=5; l.new(c.outputs['Object'],q.inputs['Vector']); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=.02; r.inputs[2].default_value=.20; ab=n.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; l.new(s.outputs[0],ab.inputs[0]); l.new(ab.outputs[0],r.inputs[0])
@@ -226,7 +228,7 @@ def fire(root,seed=0,power=45):
         def ma(op,x,y): k=n.new('ShaderNodeMath'); k.operation=op; [l.new(z,k.inputs[i]) if not np.isscalar(z) else setattr(k.inputs[i],'default_value',z) for i,z in enumerate((x,y))]; return k.outputs[0]
         cx=n.new('ShaderNodeCombineXYZ'); l.new(ma('MULTIPLY',s.outputs[0],2.2),cx.inputs[0]); l.new(ma('SUBTRACT',ma('MULTIPLY',s.outputs[1],1.3),ma('MULTIPLY',w.outputs[0],1.9)),cx.inputs[1]); l.new(ma('MULTIPLY',oi.outputs['Random'],50.),cx.inputs[2]); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=2.4; q.inputs['Detail'].default_value=3; q.inputs['Distortion'].default_value=.6; l.new(cx.outputs[0],q.inputs['Vector'])
         dx=ma('ABSOLUTE',ma('SUBTRACT',s.outputs[0],.5),0.); shp=ma('SUBTRACT',ma('SUBTRACT',1.05,ma('MULTIPLY',dx,2.3)),ma('MULTIPLY',s.outputs[1],1.0)); d=ma('ADD',shp,ma('MULTIPLY',ma('SUBTRACT',q.outputs[0],.55),2.3)); cr=n.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.22; e[0].color=(1,.05,.0,1); e[1].position=.80; e[1].color=(1,.62,.16,1); k=e.new(.5); k.color=(1,.24,.02,1); l.new(d,cr.inputs[0])
-        em=n.new('ShaderNodeEmission'); l.new(cr.outputs[0],em.inputs[0]); em.inputs[1].default_value=5; tr=n.new('ShaderNodeBsdfTransparent'); al=n.new('ShaderNodeMapRange'); al.interpolation_type='SMOOTHSTEP'; al.inputs[1].default_value=.12; al.inputs[2].default_value=.55; al.inputs[4].default_value=.92; l.new(d,al.inputs[0]); mx=n.new('ShaderNodeMixShader'); l.new(al.outputs[0],mx.inputs[0]); l.new(tr.outputs[0],mx.inputs[1]); l.new(em.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); anim(lambda t:setattr(w.outputs[0],'default_value',t)); M.c['fuego']=fm
+        em=n.new('ShaderNodeEmission'); l.new(cr.outputs[0],em.inputs[0]); em.inputs[1].default_value=2.6; tr=n.new('ShaderNodeBsdfTransparent'); al=n.new('ShaderNodeMapRange'); al.interpolation_type='SMOOTHSTEP'; al.inputs[1].default_value=.12; al.inputs[2].default_value=.55; al.inputs[4].default_value=.95; l.new(d,al.inputs[0]); fb_=n.new('ShaderNodeMapRange'); fb_.interpolation_type='SMOOTHSTEP'; fb_.inputs[2].default_value=.22; l.new(s.outputs[1],fb_.inputs[0]); mx=n.new('ShaderNodeMixShader'); l.new(ma('MULTIPLY',al.outputs[0],fb_.outputs[0]),mx.inputs[0]); l.new(tr.outputs[0],mx.inputs[1]); l.new(em.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],o.inputs[0]); anim(lambda t:setattr(w.outputs[0],'default_value',t)); M.c['fuego']=fm
     g,f=grid(2,2)
     for i in range(7):
         a=i*TAU/7; r=.26 if i else 0; ww=.30+.12*rng.rand(); hh=.34+.16*rng.rand(); me=mesh('llama',np.stack([(g[:,0]-.5)*ww,0*g[:,0],g[:,1]*hh],1),f,uv=g); o=obj('llama',me,fm,(r*math.cos(a),r*math.sin(a),.06),parent=root); o.visible_shadow=False
@@ -288,13 +290,13 @@ def banana(loc,h=2.2,seed=0,n=9,sc=1.):
         az=i*2.399+rng.rand()*.4; up=1.35-.95*(i/n)+.1*rng.rand(); l=1.9*(.8+.35*rng.rand()); nx,ny=9,34; g,q=grid(nx,ny); s=g[:,1]; u=(g[:,0]-.5)*2; sv=np.linspace(0,1,ny); ang=up-sv**1.4*(1.5+.5*rng.rand()); X=np.cumsum(np.cos(ang))*l/ny; Z=np.cumsum(np.sin(ang))*l/ny; k=np.repeat(np.arange(ny),nx); st=.12; w=.27*np.clip((s-st)/(1-st),0,1)**.45*np.sqrt(np.clip(1-((s-st)/(1-st))**3.2,0,1))+.012; tear=np.repeat(rng.rand(ny)<.16,nx)*(np.abs(u)>.5)*.09
         zz=Z[k]-np.abs(u)**1.5*w*(.35+.25*np.sin(s*9+i))-tear+.02*np.sin(s*46)*np.abs(u); V=np.stack([X[k],u*w,zz],1); c=np.array([.13,.33,.045])*(.8+.4*rng.rand()); C=np.tile(c,(len(V),1))*(1+.9*np.exp(-(u*7)**2))[:,None]*(1+.12*np.sin(s*46))[:,None]; ca,sa=math.cos(az),math.sin(az); parts.append((V@np.array([[ca,-sa,0],[sa,ca,0],[0,0,1]]).T+[0,0,h-.05],q,C))
     v,f,c=merge(parts); o=obj('matas',mesh('matas',v,f,c),M.leaf((1,1,1),.33,.4),parent=R); ph=rng.rand()*6; anim(lambda t:setattr(o,'rotation_euler',(.012*math.sin(t*1.6+ph),.014*math.sin(t*1.2+ph),0))); return R
-def hills(ridges,seed=0,hcol=(.55,.70,.85),dist=170,trees=2600,mat=(1,1,1)):
+def hills(ridges,seed=0,hcol=(.36,.52,.68),dist=230,trees=4200,mat=(1,1,1)):
     """ridges: [(y, altura, ancho_y, base)] montañas verdes con copas de árboles"""
     rng=np.random.RandomState(seed); bv,bf=ico(2); parts=[]; tp=[]
     for y0,H,wy,xs in ridges:
         nx,ny=130,36; g,q=grid(nx,ny); X=(g[:,0]-.5)*xs; Y=y0+(g[:,1])*wy; hh=lambda x,y:H*np.clip((y-y0)/wy,0,1)**.8*(.45+1.1*fb(x/xs*7+seed*3+y0,y/wy*1.3+seed,4))-.4; Z=hh(X,Y); C=np.stack([.085+.07*vn(X*.6,Y*.6),.19+.10*vn(X*.5+9,Y*.5),.035+0*X],1); parts.append((np.stack([X,Y,Z],1),q,C)); k=int(trees/len(ridges)); x=(rng.rand(k)-.5)*xs; y=y0+rng.rand(k)**.8*wy; tp+=[(a,b,c,y0) for a,b,c in zip(x,y,hh(x,y))]
     for x,y,z,y0 in tp:
-        s=(.028*y0)*(.6+.8*rng.rand()); d=1+.5*(vn(bv[:,0]*2+x,bv[:,1]*2+bv[:,2]*2+y)-.5); v=bv*d[:,None]*np.array([s,s,s*(.75+.4*rng.rand())]); c=np.array([.075,.185,.03])*(.65+.8*rng.rand())*np.array([1+.7*rng.rand(),1,1]); parts.append((v+[x,y,z+s*.35],bf,np.tile(c,(len(bv),1))*(.72+.45*(bv[:,2:3]*.5+.5))))
+        s=min(3.2,.040*y0+.12)*(.55+.8*rng.rand()); d=1+.95*(vn(bv[:,0]*2.6+x*7,bv[:,1]*2.6+bv[:,2]*2.3+y*5)-.5); v=bv*d[:,None]*np.array([s,s,s*(.75+.4*rng.rand())]); c=np.array([.075,.185,.03])*(.65+.8*rng.rand())*np.array([1+.7*rng.rand(),1,1]); parts.append((v+[x,y,z+s*.35],bf,np.tile(c,(len(bv),1))*(.72+.45*(bv[:,2:3]*.5+.5))))
     v,f,c=merge(parts); return obj('montanas',mesh('montanas',v,f,c),M.leaf(mat,.75,0,haze=dist,hcol=hcol))
 def scatter(names,pts,sc=(.8,1.3),seed=0):
     rng=np.random.RandomState(seed); ms=[model(a,b) for a,b in names]
@@ -311,7 +313,7 @@ def tufts(n,r0,r1,seed=0,center=(0,0),h=.16,col=(.12,.26,.04),avoid=None):
             b=rng.rand()*TAU; hh=h*(.5+rng.rand()); l=hh*.55*rng.rand(); w=.006+.004*rng.rand(); ox,oy=x+.05*rng.randn(),y+.05*rng.randn(); dx,dy=math.cos(b),math.sin(b); k=len(V); V+=[(ox-dy*w,oy+dx*w,-.01),(ox+dy*w,oy-dx*w,-.01),(ox+dx*l*.4+dy*w*.7,oy+dy*l*.4-dx*w*.7,hh*.6),(ox+dx*l*.4-dy*w*.7,oy+dy*l*.4+dx*w*.7,hh*.6),(ox+dx*l,oy+dy*l,hh)]; F+=[[k,k+1,k+2,k+3]]; c=np.array(col)*(.6+.8*rng.rand())*np.array([1+.6*rng.rand(),1,1]); C+=[c*.5,c*.5,c,c,c*1.4]
     V=np.array(V);F=np.array(F);T=np.stack([F[:,3],F[:,2],F[:,0]+4],1); return obj('hierba',mesh('hierba',V,[F,T],np.array(C)),M.leaf((1,1,1),.55,.35))
 def house(loc,w=4,d=3,h=2.4,col='blue',rot=0,roofc=(1,1,1),tint=None,detail=True):
-    R=empty('casa',loc,(0,0,rot)); wl={'blue':lambda:M.tex('blue_painted_planks',.5,sat=1.5,val=1.5),'green':lambda:M.tex('green_rough_planks',.5,sat=1.5,val=1.5),'plank':lambda:M.tex('weathered_planks',.5,tint or (1,1,1)),'yellow':lambda:M.tex('yellow_plaster',.4,tint or (1,1,1)),'tint':lambda:M.tex('weathered_planks',.5,tint,sat=.35,val=1.9)}[col](); box(w,d,h,(0,0,h/2),wl,parent=R,bev=.02); rm=M.tex('corrugated_iron_02',.45,roofc,1.2); wh=M.solid((.80,.76,.66),.7,bump=.2,bs=30,var=.12)
+    R=empty('casa',loc,(0,0,rot)); wl={'blue':lambda:M.tex('blue_painted_planks',.5,sat=1.5,val=2.4),'green':lambda:M.tex('green_rough_planks',.5,sat=1.5,val=2.2),'plank':lambda:M.tex('weathered_planks',.5,tint or (1,1,1)),'yellow':lambda:M.tex('yellow_plaster',.4,tint or (1,1,1)),'tint':lambda:M.tex('yellow_plaster',.45,tint,sat=.12,val=1.7)}[col](); box(w,d,h,(0,0,h/2),wl,parent=R,bev=.02); rm=M.tex('corrugated_iron_02',.45,roofc,1.2); wh=M.solid((.80,.76,.66),.7,bump=.2,bs=30,var=.12)
     for s in(-1,1): box(w+.7,d*.5/math.cos(.42)+.35,.05,(0,s*d*.26,h+d*.115),rm,(-s*.42,0,0),parent=R,bev=0)
     for s in(-1,1):
         v=np.array([(s*w/2,-d/2,h),(s*w/2,d/2,h),(s*w/2,0,h+d*.225)]); obj('hastial',mesh('h',v,np.array([[0,1,2]]),smooth=False),wl,parent=R)
@@ -331,7 +333,7 @@ class Pig:
     def __init__(s,loc,rot=0,sc=.5,bib=None,stache=None,tone=(1,1,1),seed=0):
         s.R=empty('puerco',loc,(0,0,rot),sc); mt=M.c.get('piel')
         if not mt:
-            mt,n,l,b=M.new('pielpuerco'); a=n.new('ShaderNodeVertexColor'); a.layer_name='Col'; c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=5; q.inputs['Detail'].default_value=4; l.new(c.outputs['Object'],q.inputs['Vector']); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=.35; r.inputs[2].default_value=.7; r.inputs[3].default_value=.86; r.inputs[4].default_value=1.05; l.new(q.outputs[0],r.inputs[0]); x=n.new('ShaderNodeVectorMath'); x.operation='SCALE'; l.new(a.outputs[0],x.inputs[0]); l.new(r.outputs[0],x.inputs['Scale']); l.new(x.outputs[0],b.inputs['Base Color'])
+            mt,n,l,b=M.new('pielpuerco'); a0=n.new('ShaderNodeVertexColor'); a0.layer_name='Col'; a=n.new('ShaderNodeGamma'); a.inputs[1].default_value=1.7; l.new(a0.outputs[0],a.inputs[0]); c=n.new('ShaderNodeTexCoord'); q=n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=5; q.inputs['Detail'].default_value=4; l.new(c.outputs['Object'],q.inputs['Vector']); r=n.new('ShaderNodeMapRange'); r.inputs[1].default_value=.35; r.inputs[2].default_value=.7; r.inputs[3].default_value=.86; r.inputs[4].default_value=1.05; l.new(q.outputs[0],r.inputs[0]); x=n.new('ShaderNodeVectorMath'); x.operation='SCALE'; l.new(a.outputs[0],x.inputs[0]); l.new(r.outputs[0],x.inputs['Scale']); l.new(x.outputs[0],b.inputs['Base Color'])
             mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(18,75,75); l.new(c.outputs['Object'],mp.inputs[0]); h=n.new('ShaderNodeTexNoise'); h.inputs['Scale'].default_value=1.6; l.new(mp.outputs[0],h.inputs['Vector']); u=n.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.22; u.inputs['Distance'].default_value=.012; l.new(h.outputs[0],u.inputs['Height']); l.new(u.outputs[0],b.inputs['Normal']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.35; b.inputs['Subsurface Radius'].default_value=(1,.35,.25); b.inputs['Subsurface Scale'].default_value=.05; b.inputs['Sheen Weight'].default_value=.35; M.c['piel']=mt
         s.B=empty('cuerpo',(0,0,.86),parent=s.R); obj('cuerpo',food('pig_body',mt),parent=s.B); s.H=empty('cabeza',(.62,0,.20),parent=s.B); obj('cabeza',food('pig_head',mt),parent=s.H); s.L=[obj('pata',food('pig_leg',mt),None,(x,y,-.29),parent=s.B) for x in(.42,-.46) for y in(-.25,.25)]; sv,sf=ico(3); e=bpy.data.meshes.get('ojo') or mesh('ojo',sv,sf); s.E=[]
         for sd in(-1,1):
@@ -357,9 +359,9 @@ def person(name,loc,rot=0,sc=1.):
 # ------------------------------------------------ mundo, luz y cámara
 def world(hdr,strength=1.,rot=0,sun=None,sunc=(1,.86,.66),sune=4.,ang=1.2):
     s=bpy.context.scene; w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; e=n.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{A}/hdri/{hdr}.hdr'); c=n.new('ShaderNodeTexCoord'); m=n.new('ShaderNodeMapping'); m.inputs['Rotation'].default_value=(0,0,rot); l.new(c.outputs['Generated'],m.inputs[0]); l.new(m.outputs[0],e.inputs[0]); b=n['Background']; l.new(e.outputs[0],b.inputs[0]); b.inputs[1].default_value=strength; w.use_sun_shadow=False if hasattr(w,'use_sun_shadow') else None
-    if sun: L=bpy.data.lights.new('sol','SUN'); L.energy=sune; L.color=sunc; L.angle=rad(ang); o=obj('sol',L); o.rotation_euler=Vector(sun).to_track_quat('Z','Y').to_euler()
+    if sun: L=bpy.data.lights.new('sol','SUN'); L.energy=sune*.95; L.color=sunc; L.angle=rad(ang); o=obj('sol',L); o.rotation_euler=Vector(sun).to_track_quat('Z','Y').to_euler()
 def arealight(loc,tgt,size,energy,col=(1,.85,.65)):
-    L=bpy.data.lights.new('area','AREA'); L.size=size; L.energy=energy; L.color=col; o=obj('area',L,None,loc); o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
+    L=bpy.data.lights.new('area','AREA'); L.size=size; L.energy=energy*.35; L.color=col; o=obj('area',L,None,loc); o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
 def camera():
     c=bpy.data.cameras.new('cam'); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; o=obj('cam',c); bpy.context.scene.camera=o; c.dof.use_dof=True; c.clip_end=900; c.clip_start=.03; return o
 def shot(t0,t1,keys,f=2.8,ease=True,shake=.004,focus=None): SHOTS.append(dict(t0=t0,t1=t1,k=[(k[0],Vector(k[1]),Vector(k[2]),k[3]) for k in keys],f=f,e=ease,s=shake,focus=focus))

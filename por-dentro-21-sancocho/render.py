@@ -6,7 +6,7 @@ from scenes import *
 FPS=24; f,seg=WORLDS[W]; sc=bpy.context.scene; f(); cam=camera()
 sc.render.engine='BLENDER_EEVEE_NEXT'; e=sc.eevee; N=int(op('--n','40')); e.taa_render_samples=N; e.use_raytracing=True; e.ray_tracing_options.resolution_scale='2'; e.ray_tracing_options.trace_max_roughness=.45; e.fast_gi_method='GLOBAL_ILLUMINATION'; e.shadow_ray_count=2; e.shadow_step_count=6; e.use_shadow_jitter_viewport=False; e.shadow_resolution_scale=1; e.shadow_pool_size='1024'
 r=sc.render; r.resolution_x,r.resolution_y=(960,1200) if W=='foto' else (1080,1920); r.resolution_percentage=100; r.fps=FPS; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.compression=20; r.use_persistent_data=True; r.film_transparent=False; r.dither_intensity=1
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.25
+sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.look='None'; sc.view_settings.exposure=float(op('--ev','0'))
 fr=[i for a,b in seg for i in range(round(a*FPS),round(b*FPS))]
 if op('--t'): fr=[round(float(x)*FPS) for x in op('--t').split(',')]
 print('MUNDO',W,'listo en %.1fs'%(time.time()-T0),'objetos',len(sc.objects),'anim',len(ANIM),flush=True)

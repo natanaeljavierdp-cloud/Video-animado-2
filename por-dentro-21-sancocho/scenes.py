@@ -15,7 +15,7 @@ def patio(far=False):
     for p,s in [((2.0,3.5,0),1),((3.3,3.9,0),2),((-2.2,4.4,0),3),((.7,6.6,0),4),((4.4,5.3,0),5)]: banana(p,1.9+.2*s%.5,s,8,.9)
     scatter(PLANTS,[(1.2,4.2,0),(-1.4,4.9,0),(-.5,5.2,0),(2.6,2.6,0),(-3.0,3.2,0),(.4,4.9,0),(3.4,2.2,0),(-3.8,2.4,0),(1.9,5.4,0),(-1.9,3.5,0)],(.7,1.0),2); scatter(SMALL,[(1.7,2.7,0),(-1.8,2.8,0),(2.3,1.9,0),(-2.5,1.7,0),(.8,3.6,0),(-.7,3.9,0),(2.7,.8,0),(-2.8,.5,0)],(.7,1.1),4)
     tufts(850,3.0,12,1,avoid=lambda x,y:y<.0 and abs(x)<2.2)
-    bunting((-3.6,3.0,2.9),(3.7,3.2,3.0)); world('qwantani_late_afternoon_puresky',.75,rad(200),(-.62,-.58,.55),(1,.80,.55),4.2); arealight((1.8,-4.5,3.4),(0,0,.7),3,120,(1,.83,.62))
+    bunting((-3.6,3.0,2.9),(3.7,3.2,3.0)); world('kloofendal_48d_partly_cloudy_puresky',.8,rad(150),(-.62,-.58,.55),(1,.80,.55),4.2); arealight((1.8,-4.5,3.4),(0,0,.7),3,120,(1,.83,.62))
 def photo_scene():
     """retrato de la familia inventada (se renderiza aparte y luego se usa como textura)"""
     patio(); 
@@ -97,7 +97,7 @@ def world_A():
     shot(64.95,67.45,[(64.95,(0,-4.55,2.62),(0,.4,1.16),39),(65.35,*g(-1.1)),(65.95,*g(-1.1)),(66.35,*g(0)),(66.75,*g(0)),(67.12,*g(1.1)),(67.45,*g(1.1))],f=5)
     shot(67.45,71,[(67.45,*g(1.1)),(68.1,(0,-4.45,2.6),(0,.4,1.16),39),(71,(0,-4.0,2.5),(0,.4,1.14),39)],f=5)
 def cut_pot(loc):
-    R=empty('ollacorte',loc); fire(R,7,40); mt=metal(); pr=potprof(); sec=M.solid((.62,.60,.57),.38,1,'canto',bump=.1)
+    R=empty('ollacorte',loc); fire(R,7,8); mt=metal(); pr=potprof(); sec=M.solid((.62,.60,.57),.38,1,'canto',bump=.1)
     for i in range(9):
         a=i*TAU/9+.3
         if math.sin(a)>-.75: rock(300+i,.105+.02*(i%3),STONE(),R,(.47*math.cos(a),.47*math.sin(a),.05))
@@ -169,7 +169,7 @@ def world_B():
     for i in range(-5,6): box(.09,.05,1.05+.05*(i%3),(i*.62,3.1,.5),wd,(0,rad((i*37%7)-3),0))
     for z in(.42,.82): box(6.9,.04,.08,(0,3.06,z),wd)
     world('kloofendal_48d_partly_cloudy_puresky',.85,rad(60),(-.55,-.6,.72),(1,.86,.64),4.0); arealight((1.6,-3.6,3.2),(0,0,.7),2.5,90)
-    P=pot('rd',(0,0,0),[('yuca',.10,.29,.02,(1.4,.2,.5),.02),('auyama',.10,-.30,-.09,(.3,.3,.8),.024),('maiz',.11,.12,-.27,(.5,.3,.2),.028),('auyama',.085,.10,.31,(.4,.2,.1),.022),('yuca',.09,-.30,.12,(1.5,.1,2.2),.02)],seed=3,st=4,dens=.24); flag('rd',(-.95,1.55,0),pole=2.55,area=.55)
+    P=pot('rd',(0,0,0),[('yuca',.10,.29,.02,(1.4,.2,.5),.02),('auyama',.10,-.30,-.09,(.3,.3,.8),.024),('maiz',.11,.12,-.27,(.5,.3,.2),.028),('auyama',.085,.10,.31,(.4,.2,.1),.022),('yuca',.09,-.30,.12,(1.5,.1,2.2),.02)],seed=3,st=4,dens=.24); flag('rd',(-1.12,1.75,0),pole=2.55,area=.55)
     for i,((n,s,lab,(x,y),ro),t0) in enumerate(zip(MEATS,MT)):
         o=obj('carne_'+n,food(n),None,(0,0,9),ro,s,P.P); anch(f'carne{i+1}',o); P.splash(t0,x,y,22,i); hx,hy,hz=.0,-.12,.98
         def u(t,o=o,s=s,x=x,y=y,ro=ro,t0=t0,i=i):
@@ -181,7 +181,7 @@ def world_B():
             else: e=t-t0; o.location=(x+.005*math.sin(t*1.3+i),y+.005*math.cos(t*1.1+i),P.z+.012-.10*math.exp(-e*5)*math.cos(e*13)+.8*float(P.h(np.array(x),np.array(y),t))*.5); o.rotation_euler=(ro[0]+.05*math.sin(t*1.7+i),ro[1]+.05*math.cos(t*1.9+i),ro[2]); o.scale=(s,)*3
         anim(u)
     # cuatro animales
-    sm=M.solid((.98,.66,.05),.35,0,'silueta',.35,.5,bump=.1); pl=[('sil_vaca',-.40,1.62,.235),('sil_chivo',.42,1.62,.235),('sil_ave',-.40,2.17,.225),('sil_puerco',.42,2.14,.225)]
+    sm=M.solid((.98,.66,.05),.35,0,'silueta',.35,.5,bump=.1); pl=[('sil_vaca',-.26,1.55,.225),('sil_chivo',.50,1.55,.225),('sil_ave',-.24,2.06,.215),('sil_puerco',.50,2.04,.215)]
     for i,(n,x,z,s) in enumerate(pl):
         E=empty('sil',(x,.35,z)); v,f,c=fdata(n); obj('sil',mesh(n,v-v.mean(0)*[1,0,1],f),sm,sc=s,parent=E); anch(n,E); t0=24.02+.17*i
         def u(t,E=E,t0=t0,i=i,z=z): k=back(t0,t0+.25,t)*(1-ss(25.18,25.34,t)); E.scale=(k+1e-5,)*3; E.rotation_euler=(0,.09*math.sin(t*7+i),.25*math.sin(t*3+i)); E.location.z=z+.03*abs(math.sin(t*7+i))
@@ -268,7 +268,7 @@ def vitral(cx,y,z,r,parent=None):
 def chili():
     R=empty('aji'); B=empty('ajic',parent=R); obj('aji',food('aji',M.food(.12,1,.1,.06,'ajim',1.05)),None,(0,0,.40),sc=.245,parent=B); red=M.solid((.62,.02,.01),.3,0,coat=.6); wh=M.solid((.93,.93,.90),.1,0,'ojoaji',.08,1); bk=M.solid((.015,.01,.01),.05,0,'pup',0,1); shoe=M.solid((.95,.62,.05),.4,0,coat=.4); v,f=ico(3); E=[]
     for s in(-1,1):
-        e=empty('ojo',(s*.036,-.074,.49),parent=B); obj('ojo',mesh('oj',v,f),wh,sc=(.034,.022,.042),parent=e); p=obj('pu',mesh('pu',v,f),bk,(0,-.017,0),sc=(.017,.010,.022),parent=e); obj('br',mesh('br',v,f),M.solid((1,1,1),.2,0,'brillo',3),(.005,-.026,.010),sc=.005,parent=e); c=obj('ce',mesh('ce',v,f),bk,(0,-.012,.060),(0,s*.25,0),(.026,.007,.007),e); E.append((e,p,c,s))
+        e=empty('ojo',(s*.036,-.074,.49),parent=B); obj('ojo',mesh('oj',v,f),wh,sc=(.034,.022,.042),parent=e); p=obj('pu',mesh('pu',v,f),bk,(0,-.017,0),sc=(.017,.010,.022),parent=e); obj('br',mesh('br',v,f),M.solid((1,1,1),.2,0,'brillo',3),(.005,-.026,.010),sc=.005,parent=e); c=obj('ce',mesh('ce',v,f),bk,(0,-.012,.060),(0,s*.25,0),(.022,.004,.0045),e); E.append((e,p,c,s))
     mo=obj('boca',mesh('bo',v,f),M.solid((.10,.0,.0),.4),(0,-.083,.412),sc=(.024,.010,.010),parent=B); lim=[]
     for s in(-1,1):
         L=empty('pierna',(s*.035,0,.235),parent=B); a,b=tube([(0,0,0),(0,-.004,-.10),(0,0,-.205)],.011,10); obj('pi',mesh('pi',a,b),red,parent=L); obj('za',mesh('za',v,f),shoe,(0,-.022,-.212),sc=(.026,.045,.021),parent=L); W=empty('brazo',(s*.075,0,.455),parent=B); a,b=tube([(0,0,0),(s*.06,-.01,-.055),(s*.07,-.05,-.12)],.009,10); obj('br',mesh('br',a,b),red,parent=W); obj('ma',mesh('ma',v,f),M.solid((.95,.95,.92),.5),(s*.07,-.055,-.13),sc=.022,parent=W); lim.append((L,W,s))
@@ -299,9 +299,9 @@ def world_D():
     for i,ch in enumerate('AJIACO'):
         if i<3: m,n,l,b=M.new('letroja'); b.inputs['Roughness'].default_value=.25; b.inputs['Coat Weight'].default_value=.6; reds.append(b)
         else: m=wm
-        ch2=ch; E=empty('let',(xs[i]*1.22,-.05,1.52)); text3d(ch2,.40,.035,m,parent=E); t0=40.22+i*.13; a=rng.rand(4)-.5
+        ch2=ch; E=empty('let',(xs[i]*1.22,-.05,1.52)); text3d(ch2,.42,.035,m,parent=E); t0=40.22+i*.13; a=rng.rand(4)-.5
         if i==2: # tilde que aparece con "ají"
-            v,f=tube([(-.012,0,.0),(.032,0,.048)],.014,10); td=obj('tilde',mesh('tilde',v,f),m,(0,0,.200),parent=E)
+            v,f=tube([(-.012,0,.0),(.032,0,.048)],.014,10); td=obj('tilde',mesh('tilde',v,f),m,(0,0,.158),parent=E)
         def u(t,E=E,t0=t0,a=a,i=i,x=xs[i]*1.22):
             k=back(t0,t0+.38,t); q=ss(41.5,41.8,t)*(1 if i<3 else 0); E.location=(x+a[0]*3*(1-k),-.05-1.2*(1-k),1.52+(1.0+a[1])*(1-k)+.012*math.sin(t*2.2+i*.6)+q*.03*abs(math.sin((t-41.5)*6+i*.6))*math.exp(-(t-41.5)*.9)); E.rotation_euler=(a[2]*5*(1-k),a[3]*5*(1-k),a[0]*8*(1-k)); E.scale=(max(1e-4,min(1,(t-t0)*8))*(1+.10*q),)*3
         anim(u)
