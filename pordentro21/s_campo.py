@@ -3,8 +3,8 @@ from base import *; import estadio
 a=sys.argv[sys.argv.index('--')+1:]; A,HU,OUT=a[:3]; opt=dict(x.split('=') for x in a[3:])
 start(A,HU,'kloofendal_48d_partly_cloudy_puresky',.75,rot=100,samples=int(opt.get('spp',40)))
 SUN=sun((48,8,-52),4.2)
-HZ=((.50,.62,.75),60,1100,.72)
-gr=mat('pasto',tex='sparse_grass',scale=.3,tint=(.75,1.0,.5),sat=1.25); di=mat('tierra',tex='red_dirt_mud_01',scale=.28,tint=(1.55,1.05,.78)); mo=mat('monte',(.05,.125,.028),.95,noisec=.035,haze=HZ); 
+HZ=((.42,.58,.78),120,1700,.50)
+gr=mat('pasto',tex='leafy_grass',scale=.35,tint=(.62,1.0,.42),sat=1.1); di=mat('tierra',tex='red_dirt_mud_01',scale=.28,tint=(1.55,1.05,.78)); mo=mat('monte',(.028,.085,.014),.95,noisec=.05,haze=HZ); 
 def base_h(x,y): return -.03+.35*fbm(x+500,y+500,.03,3,2)*np.clip((np.hypot(x,y-28)-52)/30,0,1)
 grid('pasto',-170,170,-60,190,150,120,base_h,gr,1.)
 # terreno de tierra irregular
@@ -16,7 +16,7 @@ for sg in (-1,1): box('linea',(sg*24,24,.032),(.12,68,.01),wh,rot=(0,0,-sg*D(45)
 for x,y in ((19.4,19.4),(-19.4,19.4),(0,38.8),(0,0)): box('base',(x,y,.06),(.42,.42,.09),wh,.02)
 lathe('monticulo',[(2.7,0),(1.9,.12),(.9,.25),(0,.26)],di,40,None,(0,18.44,.02))
 # montañas verdes
-def mh(x,y): d=np.clip((y-150)/420,0,1); r=1-np.abs(2*fbm(x+2000,y+700,.0042,6,11)-1); return -3+d**.8*(60+330*r**2.2)*(.75+.35*np.sin(x*.004+1))
+def mh(x,y): d=np.clip((y-150)/420,0,1); r=fbm(x+2000,y+700,.0052,6,11); r=np.sqrt((r-.5)**2+.0016); r=1-np.clip(2.6*r,0,1); return -3+d**.8*(35+185*r**1.3)*(.75+.35*np.sin(x*.004+1))
 grid('montes',-1100,1100,140,1250,260,150,mh,mo,.02)
 def mh2(x,y): d=np.clip((y-105)/110,0,1); return -2+34*d*fbm(x+300,y+80,.012,4,5)**1.2
 grid('lomas',-420,420,100,300,120,60,mh2,mat('loma',(.07,.16,.03),.95,noisec=.12,haze=HZ),.02)
@@ -66,7 +66,7 @@ bt=pl('J0_std2',-.62,.35,D(-90)+math.pi*0,cr); bt.rotation_euler=(0,0,D(118)); p
 pit=pl('J1_std0',0,18.4,0); pit.location.z=.28
 for k,x,y,rz in (('J0_std1',17,22,-.7),('J2_std1',8,34,-.25),('J1_std1',-9,33,.3),('J0_std1',-17,22,.8),('J2_std3',-22,49,.4),('J1_std3',3,56,0),('J0_std3',22,50,-.4)): pl(k,x,y,rz)
 bate,_b=ph('baseball_bat'); _b=_b[0]; h_=Vector(HB['J0_std2']['mano']); bate.parent=bt; bate.location=h_+Vector((0,0,-.05)); bate.rotation_mode='QUATERNION'; ymin=min(c[1] for c in _b.bound_box); ymax=max(c[1] for c in _b.bound_box)
-nar=[_b.data.vertices[i].co for i in range(len(_b.data.vertices))]; wid=lambda y0,y1:max((abs(c.x) for c in nar if y0<=c.y<=y1),default=0); thin_min=wid(ymin,ymin+.3)<wid(ymax-.3,ymax); d=Vector((-.15,.55,.85)).normalized(); bate.rotation_quaternion=(d if thin_min else -d).to_track_quat('Y','Z'); _b.location=(0,-(ymin+.06) if thin_min else -(ymax-.06),0); CUB.append(bate)
+nar=[_b.data.vertices[i].co for i in range(len(_b.data.vertices))]; wid=lambda y0,y1:max((abs(c.x) for c in nar if y0<=c.y<=y1),default=0); thin_min=wid(ymin,ymin+.3)<wid(ymax-.3,ymax); _b.rotation_mode='XYZ'; _b.rotation_euler=(0,0,0); d=Vector((-.15,.55,.85)).normalized(); bate.rotation_quaternion=(d if thin_min else -d).to_track_quat('Y','Z'); _b.location=(0,-(ymin+.06) if thin_min else -(ymax-.06),0); CUB.append(bate)
 RUN=[(person(HB['J2_run00'],(0,0,0),0,cr,gorra=OG),(-19.4,19.4),(1,17),22.2),(person(HB['J0_run00'],(0,0,0),0,cr,gorra=OG),(19.4,19.4),(0,38.8),23.2)]; CUB+=[x[0] for x in RUN]
 bola,_bo=baseball(.05); CUB.append(bola)
 def runners(t):
@@ -76,7 +76,7 @@ def runners(t):
 dv=[o for o in bpy.data.objects if o.name.startswith('casa')]
 def s3c(t):
     use('3c'); runners(t); k=ss(22.4,25.0,t)
-    if t<25.0: cam((lerp(3.6,2.1,k),lerp(-5.6,-4.6,k),lerp(1.25,1.75,k)),(lerp(-.3,-.1,k),8,lerp(1.5,1.6,k)),30,focus=(-.4,.3,1.3),fstop=2.4)
+    if t<25.0: cam((lerp(3.6,2.1,k),lerp(-5.6,-4.6,k),lerp(1.25,1.75,k)),(lerp(-3.0,-2.3,k),8,lerp(1.5,1.7,k)),30,focus=(-.4,.3,1.3),fstop=2.4)
     else: k=ss(24.9,27.1,t); cam((lerp(7.5,3.5,k),lerp(-9,-6.5,k),lerp(4.6,3.4,k)),(lerp(-1,-1.6,k),22,lerp(2.8,3.4,k)),32,focus=(0,12,1),fstop=5.6)
 CUL=[area((-3,-4,4),(-.4,.3,1.2),160,3,(1,.95,.85))]
 # ----- pantalón remendado
@@ -113,7 +113,7 @@ def s2d(t):
     use('2d'); 
     for o,b_ in DEF:
         k=np.clip((zt-b_[:,2])/H,0,1); v_=b_.copy(); v_[:,1]+=.16*k**1.3*np.sin(t*3.2-1.6*k)+.03*k*np.sin(t*8-5*k+b_[:,0]*6); v_[:,0]+=.05*k*np.sin(t*2.3-1.2*k); v_[:,2]+=WZ; o.data.vertices.foreach_set('co',v_.ravel()); o.data.update()
-    k=ss(16.3,18.05,t); cam(PZ+Vector((lerp(-1.1,.75,k),lerp(-2.9,-2.25,k),lerp(1.25,1.6,k))),PZ+Vector((0,0,lerp(1.72,1.80,k))),30,focus=PZ+Vector((0,-.1,1.7)),fstop=1.6,roll=lerp(-3,2,k))
+    k=ss(16.3,18.05,t); cam(PZ+Vector((lerp(-1.1,.75,k),lerp(-2.6,-2.0,k),lerp(1.25,1.6,k))),PZ+Vector((0,0,lerp(1.72,1.80,k))),30,focus=PZ+Vector((0,-.1,1.7)),fstop=1.6,roll=lerp(-3,2,k))
 PAL=[area(PZ+Vector((-2.2,-3,3)),PZ+Vector((0,0,1.6)),70,2)]
 # ----- RD: ejército (30 x 30 = 900 jugadores)
 nx,ny=30,30; gx,gy=np.meshgrid((np.arange(nx)-14.5)*1.35,8+np.arange(ny)*1.62); tgt=np.stack([gx.ravel()+rr.uniform(-.1,.1,900),gy.ravel()+rr.uniform(-.1,.1,900),np.full(900,.03)],-1); ROW=np.repeat(np.arange(30),30)

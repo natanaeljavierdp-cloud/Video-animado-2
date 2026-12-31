@@ -6,7 +6,7 @@ def field():
 def build(crowd=True,blond=False):
     # campo: mezcla césped/tierra por matemática en atributos de vértice
     n=420; x,y=np.meshgrid(np.linspace(-90,90,n),np.linspace(-45,135,n)); 
-    m=mat('campo',tex='leafy_grass',scale=1,box=False,tint=(.50,.72,.34),nor=.7); nt=m.node_tree; N=nt.nodes; l=nt.links; b=N['Principled BSDF']; grass=b.inputs['Base Color'].links[0].from_socket
+    m=mat('campo',tex='leafy_grass',scale=1,box=False,tint=(.40,.85,.30),nor=.7); nt=m.node_tree; N=nt.nodes; l=nt.links; b=N['Principled BSDF']; grass=b.inputs['Base Color'].links[0].from_socket
     c=N.new('ShaderNodeTexCoord'); sp=N.new('ShaderNodeSeparateXYZ'); l.new(c.outputs['Object'],sp.inputs[0])
     def M(op,a,b_=None,c_=None):
         k=N.new('ShaderNodeMath'); k.operation=op
@@ -39,7 +39,7 @@ def build(crowd=True,blond=False):
             else: l.new(v,k.inputs[i])
         return k.outputs[2]
     g2=N.new('ShaderNodeVectorMath'); g2.operation='SCALE'; l.new(grass,g2.inputs[0]); l.new(strp,g2.inputs['Scale'])
-    big=T('leafy_grass','d',False,.045); grs=mixc(.35,g2.outputs[0],mixc(1.,big,(.9,1.25,.6,1),'MULTIPLY'),'MIX')
+    big=T('leafy_grass','d',False,.045); grs=mixc(.35,g2.outputs[0],mixc(1.,big,(.7,1.35,.5,1),'MULTIPLY'),'MIX')
     dt=mixc(1.,T('red_dirt_mud_01','d',False,.35),(1.55,1.05,.78,1),'MULTIPLY'); dt=mixc(.4,dt,(.36,.17,.085,1))
     col=mixc(dirt,grs,dt); col=mixc(line,col,(.85,.85,.83,1)); l.new(col,b.inputs['Base Color'])
     nm=mixc(dirt,T('leafy_grass','n',True,.5),T('red_dirt_mud_01','n',True,.35)); q=[z for z in N if z.type=='NORMAL_MAP'][0]; l.new(nm,q.inputs[1]); 
@@ -88,13 +88,13 @@ def build(crowd=True,blond=False):
         n=len(P); print('publico',n); pal=np.array([(.75,.75,.72),(.55,.03,.04),(.03,.09,.42),(.7,.45,.03),(.05,.3,.12),(.08,.08,.09),(.1,.4,.6)]); ropa=pal[rs.randint(0,7,n)]*rs.uniform(.7,1.1,(n,1)); 
         pelo=np.array([(.04,.03,.02),(.10,.06,.035),(.25,.15,.06)])[rs.choice(3,n,p=[.65,.25,.1])]
         cr=Crowd('publico',H.values(),P,np.array(Rz)+rs.uniform(-.25,.25,n),ropa,pelo); ch=rs.randint(0,6,n); phs=rs.rand(n)*4; spd=rs.uniform(1.0,1.9,n); base_=np.array(P)
-        amp=rs.uniform(0,.22,n)
+        amp=rs.uniform(0,.22,n); cr.ob.visible_shadow=False
         def up(t):
             q=phs+spd*4*t*.8; cr.set(idx=ch*4+(np.floor(q).astype(int)%4),pos=base_+np.stack([0*q,0*q,amp*np.abs(np.sin(q*math.pi/4))],-1))
         G.upd.append(up)
     # torres de luz
     lamp=mat('lampara',(1,.95,.85),emit=38); met=mat('metal_t',(.25,.27,.3),.4,.8); T_=[]
-    for a in (28,62,118,152,215,325):
+    for a in (48,75,105,132,215,325):
         p=ring(D(a),R0+19); aim_=Vector((0,30,0))-Vector((p[0],p[1],0)); rz=math.atan2(aim_.y,aim_.x)-math.pi/2; e=link(bpy.data.objects.new('torre',None)); e.location=(p[0],p[1],0); e.rotation_euler=(0,0,rz)
         H_=38
         for sx in (-1,1):
@@ -104,7 +104,7 @@ def build(crowd=True,blond=False):
         for i in range(8):
             for j in range(5): 
                 o=lathe('foco',[(0,0),(.46,0),(.5,.12),(.52,.3)],lamp,14,e,(-4.1+i*1.17,.5,H_-.5+j*1.22)); o.rotation_euler=(D(-105),0,0)
-        T_.append((p[0],p[1],H_+2))
+        T_.append((p[0],p[1],H_+2)); fuse([e])
     # entorno: colinas verdes, palmas, luces de ciudad
     hl=mat('colina_n',(.012,.035,.016),.95,noisec=.06,haze=((.012,.02,.045),150,900,.75))
     def hh(x,y): d=np.hypot(x,y-45); return np.clip((d-150)/260,0,1)**1.3*150*(.35+fbm(x+900,y+900,.006,5,3))-1.5
@@ -119,10 +119,10 @@ def build(crowd=True,blond=False):
         b_=len(v); s=.45+r.rand()*.5; v+=[(p[0]-s,p[1],p[2]-s),(p[0]+s,p[1],p[2]-s),(p[0]+s,p[1],p[2]+s),(p[0]-s,p[1],p[2]+s)]; f.append((b_,b_+1,b_+2,b_+3))
     mesh('ciudad',v,f,mat('luzciudad',(1,.6,.25),emit=5))
     # iluminación
-    for (x,y,z),sh in zip(T_,(1,1,1,1,1,1)): spot((x,y,z+1),(0,32 if y>45 else 40,0),260000,1.6,88,(1,.95,.86),True,.7)
+    for (x,y,z),sh in zip(T_,(1,1,1,1,1,1)): spot((x,y,z+1),(0,32 if y>45 else 40,0),420000,1.6,88,(1,.95,.86),True,.7)
     # haces de luz suaves
     hz=mat('haz',(.7,.8,1),emit=.0,alpha=.99); nt=hz.node_tree; n=nt.nodes; l2=nt.links; e=n.new('ShaderNodeEmission'); e.inputs[0].default_value=(.75,.85,1,1); tr=n.new('ShaderNodeBsdfTransparent'); mx=n.new('ShaderNodeMixShader'); tc=n.new('ShaderNodeTexCoord'); sx=n.new('ShaderNodeSeparateXYZ'); l2.new(tc.outputs['UV'],sx.inputs[0]); lw=n.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.35
-    k=n.new('ShaderNodeMath'); k.operation='POWER'; l2.new(sx.outputs[1],k.inputs[0]); k.inputs[1].default_value=2.2; j=n.new('ShaderNodeMath'); j.operation='MULTIPLY'; l2.new(k.outputs[0],j.inputs[0]); inv=n.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1; l2.new(lw.outputs['Facing'],inv.inputs[1]); l2.new(inv.outputs[0],j.inputs[1]); j2=n.new('ShaderNodeMath'); j2.operation='MULTIPLY'; l2.new(j.outputs[0],j2.inputs[0]); j2.inputs[1].default_value=.10
+    k=n.new('ShaderNodeMath'); k.operation='POWER'; l2.new(sx.outputs[1],k.inputs[0]); k.inputs[1].default_value=2.2; j=n.new('ShaderNodeMath'); j.operation='MULTIPLY'; l2.new(k.outputs[0],j.inputs[0]); inv=n.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1; l2.new(lw.outputs['Facing'],inv.inputs[1]); l2.new(inv.outputs[0],j.inputs[1]); j2=n.new('ShaderNodeMath'); j2.operation='MULTIPLY'; l2.new(j.outputs[0],j2.inputs[0]); j2.inputs[1].default_value=.16
     l2.new(j2.outputs[0],mx.inputs[0]); l2.new(tr.outputs[0],mx.inputs[1]); l2.new(e.outputs[0],mx.inputs[2]); l2.new(mx.outputs[0],n['Material Output'].inputs[0]); hz.surface_render_method='BLENDED'
     for (x,y,z) in T_[:4]:
         a=Vector((x,y,z)); b2=Vector((x*.25,lerp(y,30,.72),0)); d=(b2-a); q=d.to_track_quat('Z','Y'); L=d.length*.75; v=[];f=[];uv=[]

@@ -33,7 +33,9 @@ def start(assets,hum,hdr,strength=1,rot=0,samples=40):
     sc.render.hair_type='STRIP'; sc.render.use_persistent_data=True
     w=sc.world=bpy.data.worlds.new('w'); w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links
     x=n.new('ShaderNodeTexEnvironment'); x.image=bpy.data.images.load(f'{assets}/h/{hdr}.hdr'); m=n.new('ShaderNodeMapping'); c=n.new('ShaderNodeTexCoord')
-    l.new(c.outputs['Generated'],m.inputs[0]); l.new(m.outputs[0],x.inputs[0]); m.inputs['Rotation'].default_value[2]=D(rot); l.new(x.outputs[0],n['Background'].inputs[0]); n['Background'].inputs[1].default_value=strength
+    l.new(c.outputs['Generated'],m.inputs[0]); l.new(m.outputs[0],x.inputs[0]); m.inputs['Rotation'].default_value[2]=D(rot); l.new(x.outputs[0],n['Background'].inputs[0]) if 'night' not in hdr else None; n['Background'].inputs[1].default_value=strength
+    if 'night' in hdr:
+        q=n.new('ShaderNodeMix'); q.data_type='RGBA'; q.blend_type='MULTIPLY'; q.inputs[0].default_value=1; l.new(x.outputs[0],q.inputs[6]); q.inputs[7].default_value=(.42,.62,1.25,1); l.new(q.outputs[2],n['Background'].inputs[0])
     cd=bpy.data.cameras.new('cam'); G.cam=bpy.data.objects.new('cam',cd); sc.collection.objects.link(G.cam); sc.camera=G.cam; cd.sensor_fit='VERTICAL'; cd.sensor_height=36; cd.clip_end=3000; cd.clip_start=.02
 def cam(loc,tgt,lens=30,focus=None,fstop=2.8,roll=0):
     c=G.cam; loc=Vector(loc); c.location=loc; q=(Vector(tgt)-loc).to_track_quat('-Z','Y'); c.rotation_mode='QUATERNION'; c.rotation_quaternion=q@Quaternion((0,0,1),D(roll)); c.data.lens=lens
@@ -224,6 +226,18 @@ def palm_mesh(seed,h=9):
                     tip=p.lerp(q,.5)+side*sg*wl*.8+Vector((0,0,-wl*.45))+(q-p)*2.2; b=len(v); v+=[p,p.lerp(q,.75),tip]; f.append((b,b+1,b+2))
             b=len(v); v+=[p+side*.02,p-side*.02,q-side*.015,q+side*.015]; f.append((b,b+1,b+2,b+3)); p=q
     fr=mesh('fr',v,f,gr); bpy.ops.object.select_all(action='DESELECT'); fr.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active=t; bpy.ops.object.join(); return t
+def fuse(obs):
+    """une mallas estáticas en una sola (menos llamadas de dibujo)"""
+    ms=[];seen=set()
+    for o in obs:
+        for x in [o]+list(o.children_recursive):
+            if x.type=='MESH' and x.name not in seen: seen.add(x.name); ms.append(x)
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT'); names=set()
+    for x in ms:
+        if x.data.users>1: x.data=x.data.copy()
+        x.modifiers.clear(); x.select_set(True); 
+        if x.data.uv_layers: x.data.uv_layers[0].name='UVMap'
+    base=ms[0]; mw=base.matrix_world.copy(); bpy.context.view_layer.objects.active=base; bpy.ops.object.join(); return base
 _pal=[]
 def palms(pl):
     if not _pal:

@@ -198,7 +198,7 @@ for nm,sk,mc,cl,h,sh,v in FN:
         cheer(rig,i/8,v); o=bake(f'{nm}_hi{i}',rig,obs,.8,False)
         if i%2==0:
             q=o.copy(); q.data=o.data.copy(); q.name=q.data.name=f'{nm}_lo{i//2}'; col.objects.link(q); bpy.context.view_layer.objects.active=q
-            m=q.modifiers.new('d','DECIMATE'); m.ratio=.13; bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
+            m=q.modifiers.new('d','DECIMATE'); m.ratio=.055; bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
     if nm=='F2':
         reset(rig); aim(rig,'upperarm_l',fw(0,.25)); aim(rig,'upperarm_r',fw(0,-.25)); aim(rig,'lowerarm_l',fw(5,.1)); aim(rig,'lowerarm_r',fw(5,-.1)); bake('MODELO',rig,[o for o in obs if 'long01' not in o.name],1,False)
     clear(rig,obs)

@@ -8,19 +8,20 @@ ado=mat('adoquin',tex='cobblestone_floor_08',scale=.45,tint=(.50,.62,.85),sat=.5
 CA=link(bpy.data.objects.new('calle',None)); 
 grid('ado',-2.7,2.7,-14,90,20,120,lambda x,y:0*x-.03*(x/2.7)**2*-1,ado,1.).parent=CA
 for sg in (-1,1): box('acera',(sg*3.35,38,.06),(1.3,104,.18),ace,.02,CA)
-y=-12; i=0
+y=-12; i=0; EDI=[]
 while y<84:
     w=[6.2,7.4,5.4,6.8][i%4]
     for sg in (-1,1):
-        o=colonial.fachada(sg*4.0,y+w/2,D(90)*(1 if sg>0 else -1),w,[7.7,8.1,11.4,7.9][(i+(sg>0)*2)%4],colonial.COLS[(i*2+(3 if sg>0 else 0))%8],r); o.parent=CA; o.rotation_euler=(0,0,-D(90) if sg>0 else D(90)); 
+        o=colonial.fachada(sg*4.0,y+w/2,D(90)*(1 if sg>0 else -1),w,[7.7,8.1,11.4,7.9][(i+(sg>0)*2)%4],colonial.COLS[(i*2+(3 if sg>0 else 0))%8],r); o.parent=CA; o.rotation_euler=(0,0,-D(90) if sg>0 else D(90)); EDI.append(o)
     y+=w; i+=1
+for o in EDI: fuse([o])
 colonial.plantas()
 CA.rotation_euler=(math.atan(SL),0,0)
 wat=mat('mar',(.02,.20,.27),.12,noisec=.4); grid('mar',-600,600,96,1400,3,3,lambda x,y:0*x-6,wat)
 hz=((.60,.72,.85),100,1000,.6); grid('costa',-500,-20,300,560,60,40,lambda x,y:-8+60*fbm(x+900,y,.011,4,3)*np.clip((560-y)/120,0,1)*np.clip((y-300)/60,0,1),mat('costa',(.06,.15,.04),.95,noisec=.06,haze=hz))
 palms([(-3.4,91,-4,.7),(3.6,93,-4,.8),(-7,96,-5,.9),(8,97,-5,.85)])
 for k,(sg,yy) in enumerate(((-1,6),(1,17),(-1,29),(1,42))): ph('street_lamp_01',None,(sg*2.95,yy,SL*yy+.12),(0,0,D(90 if sg<0 else -90)),1.0)
-met=mat('mastil',(.6,.62,.65),.3,.8); fg=Flag('PR',3.3,1); FE=link(bpy.data.objects.new('fe',None)); FE.location=(-3.85,9.5,4.6); FE.rotation_euler=(0,D(0),D(0)); fg.ob.parent=FE; fg.ob.location=(.5,0,.35); G.upd.append(lambda t:None if fg.ob.hide_render else fg.update(t)); as_=tube('asta',[(-.3,0,-.4),(.5,0,.2),(.5,0,2.75)],.035,met,10,FE)
+met=mat('mastil',(.6,.62,.65),.3,.8); fg=Flag('PR',3.3,1); FE=link(bpy.data.objects.new('fe',None)); FE.location=(-3.5,13.6,3.55); FE.rotation_euler=(0,D(0),D(0)); fg.ob.parent=FE; fg.ob.location=(.5,0,.35); G.upd.append(lambda t:None if fg.ob.hide_render else fg.update(t)); as_=tube('asta',[(-.3,0,-.4),(.5,0,.2),(.5,0,2.75)],.035,met,10,FE)
 # papelillo de fiesta entre balcones
 pc=[mat('pp%d'%i,c,.7,trans=.4) for i,c in enumerate(((.8,.05,.05),(.85,.85,.82),(.05,.22,.75),(.95,.65,.05)))]
 PP=[]
@@ -39,7 +40,7 @@ def m2(t):
     use('a'); gente(t); k=(t-67.833)/.75; cam((lerp(.9,.4,k),lerp(2.0,4.2,k),lerp(4.4,3.8,k)),(-.2,16,lerp(3.4,3.0,k)),28,focus=(0,14,2),fstop=4)
 # ----- colmado: estante de tinte
 TI=Vector((200,0,0)); T=link(bpy.data.objects.new('colmado',None)); T.location=TI; wa=mat('pared_col',tex='painted_plaster_wall',scale=.4,tint=(.35,.75,.72),sat=.1,val=1.6); ta=mat('estante',tex='weathered_brown_planks',scale=1.1,val=1.5,tint=(1.,.85,.65)); 
-box('pf',(0,.45,1.6),(6,.1,3.4),wa,parent=T); box('piso',(0,-2,-.05),(6,6,.1),mat('mosaico',tex='concrete_wall_008',scale=1,tint=(1,.85,.7)),parent=T)
+box('pf',(0,.45,2.6),(7,.1,5.4),wa,parent=T); box('piso',(0,-2,-.05),(6,6,.1),mat('mosaico',tex='concrete_wall_008',scale=1,tint=(1,.85,.7)),parent=T)
 SW,NC,NR=1.9,6,5; ZR=[.35+.46*k for k in range(NR)]
 for z in ZR+[ZR[-1]+.46]: box('tab',(0,.18,z-.02),(SW+.1,.40,.04),ta,.006,T)
 for sx in (-1,1): box('lat',(sx*(SW/2+.05),.18,1.42),(.05,.42,2.75),ta,.006,T)
@@ -53,8 +54,8 @@ LAST=CJ[2*NC+3]
 def s4c(t):
     use('c')
     for n,(o,p,rz,t0,_) in enumerate(CJ):
-        q=max(0,t-(t0 if o is not LAST[0] else 39.95)); sg=1 if p.x+.3*math.sin(n*7)>0 else -1
-        if o is LAST[0]: o.location=p+Vector((0,-.10*ss(0,.3,q)-.0,-0)); o.rotation_euler=(0,0,rz+q*0) if q<=0 else (0,0,rz+7*(1-math.exp(-q*2.2))); 
+        q=max(0,t-(t0 if o is not LAST[0] else 39.9)); sg=1 if p.x+.3*math.sin(n*7)>0 else -1
+        if o is LAST[0]: o.location=p+Vector((0,-.10*ss(0,.3,q)-.0,-0)); o.rotation_euler=(0,0,rz+q*0) if q<=0 else (0,0,rz+6.283*(1-math.exp(-q*5.5))); 
         else: o.location=p+Vector((sg*(2.2*q*q*3),-(.9*min(q,.25)*2+1.6*q),.7*q-1.2*q*q)); o.rotation_euler=(q*5*sg,q*4,rz+q*7*sg)
         if o is not LAST[0]: show([o],q<.8)
     k=ss(38.2,40.5,t); sh=.012*math.sin(t*47)*ss(38.95,39.1,t)*(1-ss(39.7,40,t)); cam(TI+Vector((lerp(-.9,.35,k)+sh,lerp(-3.05,-2.75,k),lerp(1.35,1.62,k)+sh)),TI+Vector((lerp(-.05,0,k),.2,lerp(1.42,1.5,k))),30,focus=3.0,fstop=2.8,roll=lerp(-2,1,k))
@@ -98,9 +99,10 @@ for i in range(NS):
     if q[0] is not None: root[i]=np.array(q[0])
 # mechones: agrupa por guías
 gd=rs.normal(size=(260,3)); gd/=np.linalg.norm(gd,axis=1)[:,None]; gi=np.argmax(u@gd.T,1); gl=rs.uniform(.50,.62,260); gp=rs.uniform(0,6.28,260); ga=rs.uniform(-1,1,(260,2)); ln=gl[gi]*rs.uniform(.86,1.04,NS); jit=rs.normal(size=(NS,2))*.006
-hcv=bpy.data.hair_curves.new('pelo'); hcv.add_curves([NP]*NS); HO=link(bpy.data.objects.new('pelo',hcv)); HO.location=HP
-rdv=np.tile(np.linspace(1,.35,NP),NS)*.00042; ra=hcv.attributes.new('radius','FLOAT','POINT'); ra.data.foreach_set('value',rdv.astype(np.float32))
-hm=bpy.data.materials.new('pelo_rubio'); hm.use_nodes=True; n=hm.node_tree.nodes; l=hm.node_tree.links; b=n['Principled BSDF']; hi=n.new('ShaderNodeHairInfo'); cr=n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(.50,.25,.07,1); cr.color_ramp.elements[1].color=(1.,.74,.36,1); e_=cr.color_ramp.elements.new(.5); e_.color=(.86,.52,.18,1); l.new(hi.outputs['Random'],cr.inputs[0]); l.new(cr.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.30; b.inputs['Specular IOR Level'].default_value=.7; b.inputs['Coat Weight'].default_value=.25; hcv.materials.append(hm)
+tx=np.tile(np.array([[0,1]]),(NS*NP,1)); V0=np.zeros((NS*NP*2,3)); ii=np.arange(NS)[:,None]*NP*2+np.arange(NP-1)[None,:]*2; FQ=np.stack([ii,ii+1,ii+3,ii+2],-1).reshape(-1,4); hrn=rs.rand(NS)*.75+.25*rs.rand(260)[gi]
+hcv=bpy.data.meshes.new('pelo'); hcv.from_pydata(V0,[],FQ); uvl=hcv.uv_layers.new(name='UVMap'); uu=np.stack([np.repeat(hrn,NP*2),np.tile(np.repeat(np.linspace(0,1,NP),2),NS)],-1); uvl.data.foreach_set('uv',uu[FQ.ravel()].astype(np.float32).ravel()); hcv.polygons.foreach_set('use_smooth',[True]*len(FQ)); HO=link(bpy.data.objects.new('pelo',hcv)); HO.location=HP
+hm=bpy.data.materials.new('pelo_rubio'); hm.use_nodes=True; n=hm.node_tree.nodes; l=hm.node_tree.links; b=n['Principled BSDF']; tc=n.new('ShaderNodeTexCoord'); sx=n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['UV'],sx.inputs[0]); cr=n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(.42,.19,.05,1); cr.color_ramp.elements[1].color=(1.,.72,.34,1); e_=cr.color_ramp.elements.new(.45); e_.color=(.80,.46,.15,1); l.new(sx.outputs[0],cr.inputs[0]); l.new(cr.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.33; b.inputs['Specular IOR Level'].default_value=.8; b.inputs['Coat Weight'].default_value=.2; b.inputs['Coat Roughness'].default_value=.2; hcv.materials.append(hm)
+tilt=rs.normal(size=NS)*.45; wd_=np.concatenate([np.full(NP-6,1.),np.linspace(1,.15,6)])*.00085
 hor=u.copy(); hor[:,2]=0; hor/=np.maximum(np.linalg.norm(hor,axis=1)[:,None],1e-3)
 def pelo(t):
     q=(t-45.2)*1.0; sw=.95*math.sin(q*2.9-.3); S=np.linspace(0,1,NP)[None,:]; s=S*ln[:,None]
@@ -112,11 +114,12 @@ def pelo(t):
         # no atravesar cabeza ni espalda
         v=(p-hc)/(rad*1.07); m=np.linalg.norm(v,axis=1); ins=m<1; p[ins]=hc+(v[ins]/m[ins][:,None])*(rad*1.07); back=(p[:,2]<hc[2]-.12)&(np.abs(p[:,0]-hc[0])<.24); lim=hc[1]+.075+.10*np.clip((hc[2]-.12-p[:,2])/.15,0,1); fr_=back&(u[:,1]>-.2); p[fr_,1]=np.maximum(p[fr_,1],lim[fr_]+jit[fr_,0])
         pos[:,j]=p
-    pos[:,1:,:2]+=jit[:,None,:]*np.linspace(.2,1.8,NP-1)[None,:,None]; hcv.attributes['position'].data.foreach_set('vector',pos.ravel()); hcv.update_tag(); MO.rotation_euler=(0,0,0)
+    pos[:,1:,:2]+=jit[:,None,:]*np.linspace(.2,1.8,NP-1)[None,:,None]; tg=np.gradient(pos,axis=1); tg/=np.linalg.norm(tg,axis=2)[:,:,None]+1e-9; nn=pos-hc-np.array([0,0,0]); nn[:,:,2]*=.35; nn/=np.linalg.norm(nn,axis=2)[:,:,None]+1e-9; sd=np.cross(tg,nn); sd/=np.linalg.norm(sd,axis=2)[:,:,None]+1e-9; nn=np.cross(sd,tg); sd=sd*np.cos(tilt)[:,None,None]+nn*np.sin(tilt)[:,None,None]; w_=wd_[None,:,None]; VV=np.stack([pos-sd*w_,pos+sd*w_],2); hcv.vertices.foreach_set('co',VV.astype(np.float32).ravel()); hcv.update(); MO.rotation_euler=(0,0,0)
 def s4f(t):
     use('f'); pelo(t); k=ss(45.1,47.1,t); c=HP+Vector(hc)+Vector((0,.05,-.17)); an=lerp(.95,.35,k); cam(c+Vector((1.35*math.sin(an),1.35*math.cos(an),lerp(.10,.22,k))),c+Vector((0,0,.02)),36,focus=1.25,fstop=1.0,roll=lerp(5,-2,k))
 FC=HP+Vector(hc); FL=[area(FC+Vector((1.6,1.5,1.4)),FC,34,.9,(1,.93,.82)),area(FC+Vector((-1.5,-.7,1.1)),FC,60,.7,(1,.82,.55)),area(FC+Vector((-1.4,1.8,.0)),FC+Vector((0,0,-.2)),14,1.,(.8,.9,1))]
-GR={'a':[o for o,_,_ in GE]+[FE],'c':[T]+CL,'e':[TB,FE]+[e for e,_ in ME]+ML,'f':[MO,HO]+FL}; ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]
+CST=[CA]+[o for o in bpy.data.objects if o.name.startswith(('street_lamp','pp','cu','costa','mar','edif','cuerpo')) and o.name[:4]!='marc']
+GR={'a':[o for o,_,_ in GE]+[FE]+CST,'c':[T]+CL,'e':[TB]+CST+[e for e,_ in ME]+ML,'f':[MO,HO]+FL+CST}; ALL=[]; [ALL.append(o) for v in GR.values() for o in v if o not in ALL]; cur=[None]
 def use(k):
     if cur[0]!=k: cur[0]=k; show(ALL,False); show(GR[k],True)
 SH=[('4a',33.083,35.208,s4a),('4c',38.25,40.458,s4c),('4e',42.875,45.125,s4e),('4f',45.125,47.083,s4f),('m2',67.833,68.583,m2)]; KEY={'m2':'a','4a':'a','4c':'c','4e':'e','4f':'f'}
