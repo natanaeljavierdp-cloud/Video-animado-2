@@ -1,0 +1,4 @@
+#!/bin/bash
+# une video principal + cierre y mezcla: final.sh PRINCIPAL.mkv MEZCLA.wav CIERRE.mp4 SALIDA.mp4
+set -e
+ffmpeg -y -v error -stats -i "$1" -i "$2" -i "$3" -filter_complex "[0:v]setsar=1,format=yuv420p,settb=1/24[a];[2:v]fps=24,scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p,trim=end_frame=96,setpts=PTS-STARTPTS,settb=1/24[b];[a][b]concat=n=2:v=1:a=0[v];[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:79.5[x];[2:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=${GC:-0}dB,afade=t=in:d=0.02,afade=t=out:st=3.9:d=0.1,apad,atrim=0:4[y];[x][y]concat=n=2:v=0:a=1[s]" -map "[v]" -map "[s]" -c:v libx264 -preset slow -crf 18 -profile:v high -level 4.2 -pix_fmt yuv420p -r 24 -g 48 -bf 2 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 320k -ar 48000 -movflags +faststart "$4"
