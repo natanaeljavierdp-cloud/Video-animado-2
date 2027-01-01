@@ -76,22 +76,23 @@ def hblur(F,n):
     n=int(n)
     return F if n<3 else cv2.blur(F,(n,1),borderType=cv2.BORDER_REFLECT_101)
 NOM={'PCU':('VARADERO',),'PPR':('FLAMENCO',),'PRD':('PLAYA','RINCÓN')}; COL=('PCU','PPR','PRD')
-def tres(f,t,f0,ent):
+def tres(f,t,f0,ent,f0_bg):
     """tres playas del mismo tamaño; ent: segundos de entrada de cada una"""
-    F=np.zeros((1920,1080,3),np.float32)+(8,18,40)
+    F=rd(f0_bg).copy()
     for i,c in enumerate(COL):
         k=ss(ent[i],ent[i]+.24,t)
         if k<=0: continue
         dy=int(round((1-k)*1920*(1,-1,1)[i])); I=rp(c,f0); a=max(0,dy); b=min(1920,1920+dy); F[a:b,360*i:360*(i+1)]=I[a-dy:b-dy]
-    F[:,357:363]=255; F[:,717:723]=255
+        for x in ((357,363),(717,723)):
+            if x[0]-6<360*(i+1) and x[1]+6>360*i: F[a:b,max(x[0],360*i):min(x[1],360*(i+1))]=255
     for i,c in enumerate(COL):
         sc,al=pop(t-ent[i]-.16); n=len(NOM[c])
         for j,s in enumerate(NOM[c]): paste(F,tx(s,52),180+360*i,(1045 if n==1 else 1015)+j*58,sc,al)
     return F
 CUT=[.75,1.5,2.4583,3.9167,5.875]
 def img(f,t):
-    if 193<=f<235: return tres(f,t,1390+min(157,(f-193)+70),(8.05,8.13,8.21))
-    if f>=1390: return tres(f,t,f,(57.92,58.02,58.12))
+    if 193<=f<235: return tres(f,t,1390+min(157,(f-193)+70),(8.03,8.11,8.19),192)
+    if f>=1390: return tres(f,t,f,(57.90,57.98,58.06),1389)
     if 848<=f<860: q=(f-848)/12; F=zoom(rd(848),1.035+.05*(1-(1-q)**3),540,1000); y=F@np.array([.3,.59,.11],np.float32); F=y[...,None]*.35+F*.65; F=(F-118)*1.14+122; return F+(255-F)*max(0,.75-q*3)
     F=rd(f)
     if 1268<=f<1277: q=(f-1268)/9; F=zoom(F,1+.05*ss(0,.5,q),540,900); F=F+(255-F)*max(0,.6-q*2.6)
