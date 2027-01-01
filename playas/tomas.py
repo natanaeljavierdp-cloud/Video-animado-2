@@ -72,7 +72,7 @@ def M1(a=9.8,b=15.6):
     t_,_=ph('round_wooden_table_01'); t_.parent=e; t_.location=(0,0,0); t_.scale=(1.15,1.15,.80); T=.80
     bt,bo=ph('wine_bottles_01'); bt.parent=e; bt.location=(.36,.38,T); bt.rotation_euler=(0,0,D(20))
     bl=mat('loza',(.95,.94,.9),.2,coat=.5); sa=mat('salsa',(.35,.13,.03),.4); hu=mat('hueso',(.93,.86,.70),.5); car=mat('carne',(.42,.17,.05),.45,noisec=30,coat=.3); arr=mat('arroz',(.92,.72,.35),.7,noisec=60); r=random.Random(7)
-    def plato(x,y,R=.145): lathe('plato',[(0,.004),(R*.55,.004),(R*.65,.008),(R,.024),(R*1.01,.027),(R*.98,.029),(R*.62,.013),(0,.011)],bl,48,e,(x,y,T)); lathe('s',[(0,.0135),(R*.45,.0125)],sa,20,e,(x+.01,y,T))
+    def plato(x,y,R=.145): lathe('plato',[(0,.004),(R*.55,.004),(R*.65,.008),(R,.024),(R*1.01,.027),(R*.98,.029),(R*.62,.013),(0,.011)],bl,48,e,(x,y,T)); lathe('s',[(0,.0135),(R*.45,.0125)],sa,40,e,(x+.01,y,T))
     def huesoo(x,y,z,rz,carne=False):
         h=link(bpy.data.objects.new('h',None),e); h.location=(x,y,T+z); h.rotation_euler=(D(4),0,rz); tube('h',[(-.06,0,0),(-.03,0,.003),(.03,0,.003),(.06,0,0)],.007,hu,10,h,rr=[.009,.006,.006,.009]); [ball('n',(s*.064,q*.007,0),.0095,hu,h,12) for s in (-1,1) for q in (-1,1)]; carne and ball('c',(.02,0,.006),.026,car,h,20,(1.6,1,.9))
     plato(-.30,.16); plato(.12,-.34); plato(-.16,-.28,.11); huesoo(-.33,.17,.024,.5); huesoo(-.27,.13,.024,2.1); huesoo(-.29,.19,.040,1.2,True); huesoo(.10,-.33,.024,.2); huesoo(.15,-.37,.024,1.7,True)
@@ -83,7 +83,7 @@ def M1(a=9.8,b=15.6):
     def gorro(x,y,z,rx,rz,c1,c2): g=link(bpy.data.objects.new('gorro',None),e); g.location=(x,y,T+z); g.rotation_euler=(rx,0,rz); lathe('cono',[(.062,0),(.041,.06),(.0405,.06),(.021,.12),(.0205,.12),(0,.185)],cc[c1],40,g); lathe('b',[(.0635,0),(.0605,.012)],cc[c2],40,g); lathe('b2',[(.043,.058),(.039,.070)],cc[c2],40,g); [ball('po',(.013*math.cos(k*2.4)*math.sin(k),.013*math.sin(k*2.4),.185+.012*math.cos(k)),.011,cc[c2],g,10) for k in range(9)]
     gorro(-.42,-.18,0,0,0,0,1); gorro(.40,-.05,.052,D(-100),.9,2,1); gorro(.1,.48,0,D(6),0,4,3)
     for i in range(5):
-        a0=r.uniform(0,6); x,y=(-.5+.24*i,.05+.25*math.sin(i*2.2)); tube('serp',[(x+.05*k/8+.022*math.cos(k*.9+a0),y+.022*math.sin(k*.9+a0),T+.012+.010*math.sin(k*.45)) for k in range(34)],.0035,cc[i],6,e)
+        a0=r.uniform(0,6); x,y=(-.5+.24*i,.05+.25*math.sin(i*2.2)); tube('serp',[(x+.05*k/8+.022*math.cos(k*.9+a0),y+.022*math.sin(k*.9+a0),T+.012+.010*math.sin(k*.45)) for k in np.arange(0,34,.25)],.0035,cc[i],6,e)
     for (x,y,z,c,s_) in ((-1.2,1.9,2.55,0,1),(-.9,2.25,2.3,1,.9),(-1.6,2.3,2.4,2,1.05),(-.8,-2.2,2.5,3,1),(-1.15,-2.4,2.2,4,.9),(1.2,1.75,2.65,5,.9),(1.25,-1.8,2.6,2,.95)): mb=mat('globo%d'%c,cc[c].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3],.12,coat=1.,trans=.25); ball('globo',(x,y,z),.17*s_,mb,e,32,(1,1,1.2)); tube('hilo',[(x,y,z-.2*s_),(x+.03,y,z-.5),(x-.02,y,z-.9)],.002,bl,5,e)
     for s_ in range(2): tube('guirn',[(1.66,-2.9+5.8*k/20,2.9-.28*math.sin(math.pi*k/10+s_*1.5)**2) for k in range(21)],.006,cc[1],6,e)
     for k in range(20): y=-2.8+5.6*k/19; z=2.9-.28*math.sin(math.pi*(y+2.9)/5.8*2)**2; q=mesh('bander',[(1.65,y-.09,z),(1.65,y+.09,z),(1.65,y,z-.2)],[(0,1,2)],cc[k%6]); q.parent=e
@@ -93,18 +93,18 @@ def M1(a=9.8,b=15.6):
     # cartera
     cu=mat('cuero',(.27,.10,.03),.5,noisec=60.,coat=.25); cu2=mat('cuero2',(.48,.25,.10),.6,noisec=70.); ca=link(bpy.data.objects.new('cartera',None),e); ca.location=(-.10,-.02,T+.006); ca.rotation_euler=(0,0,D(-72)); ca.scale=(1.55,)*3; hj=[]
     for s_ in (0,1):
-        h=link(bpy.data.objects.new('hoja',None),ca); box('tapa',(.056,0,.0035),(.110,.092,.006),cu,.0028,h,seg=3); box('int',(.056,0,.0075),(.102,.084,.0022),cu2,.0008,h); [box('bol',(.064+.007*k,0,.0095+.0012*k),(.080,.082-.002*k,.0014),cu,.0006,h) for k in range(3)]; hj.append(h)
+        h=link(bpy.data.objects.new('hoja',None),ca); h.scale.x=-1 if s_ else 1; box('tapa',(.056,0,.0035),(.110,.092,.006),cu,.0028,h,seg=3); box('int',(.056,0,.0075),(.102,.084,.0022),cu2,.0008,h); [box('bol',(.064+.007*k,0,.0095+.0012*k),(.080,.082-.002*k,.0014),cu,.0006,h) for k in range(3)]; hj.append(h)
         for q in range(22): [box('pt',(.006+.0048*q,sg*.0425,.0068),(.0026,.0007,.0006),hu,0,h) for sg in (-1,1)]
     tube('lomo',[(0,-.045,.0045),(0,.045,.0045)],.0045,cu,10,ca)
     # polilla
-    pm=mat('pelo_p',(.45,.33,.20),.95,noisec=300); al=bpy.data.materials.new('ala'); al.use_nodes=True; k=N(al); uv=k('TexCoord',out='Object'); al.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9; k.l.new(k.ramp(k.noise(k.sc(uv,(26.,60.,1.)),1.,3.),[(0,(.18,.11,.06)),(.45,(.55,.42,.27)),(.6,(.78,.68,.50)),(1,(.30,.20,.12))]),al.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    pm=mat('pelo_p',(.45,.33,.20),.95,noisec=300); al=bpy.data.materials.new('ala'); al.use_nodes=True; k=N(al); uv=k('TexCoord',out='Object'); al.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.9; k.l.new(k.ramp(k.noise(k.sc(uv,(26.,60.,1.)),1.,3.),[(0,(.18,.11,.06)),(.45,(.75,.62,.42)),(.6,(.92,.84,.66)),(1,(.30,.20,.12))]),al.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
     mo=link(bpy.data.objects.new('polilla',None),e); mo.scale=(1.7,)*3; ball('cu',(0,0,0),.0065,pm,mo,16,(1,2.3,1)); ball('ca',(0,-.016,.001),.0055,pm,mo,16); [ball('oj',(s*.0042,-.019,.002),.002,mat('ojo_c',(.01,.01,.01),.1),mo,10) for s in (-1,1)]; [tube('an',[(s*.002,-.020,.003),(s*.008,-.029,.008),(s*.013,-.033,.007)],.0005,pm,5,mo) for s in (-1,1)]; wi=[]
     for s in (-1,1):
         w=link(bpy.data.objects.new('w',None),mo); pts=[(0,-.010),(.020,-.020),(.036,-.017),(.040,-.006),(.030,.006),(.027,.016),(.014,.021),(0,.010)]; q=mesh('ala',[(s*x,y,0) for x,y in pts],[tuple(range(8))],al); q.parent=w; mod(q,'SUBSURF',levels=2,render_levels=2); wi.append((s,w))
     area(O+Vector((-3.2,-1.2,2.7)),O+Vector((0,0,.8)),120,2.2,(1,.86,.68)); area(O+Vector((1.2,0,2.8)),O+Vector((-.3,0,.8)),60,1.6,(.9,.96,1.))
     mp=[(11.45,(-.10,-.02,.83)),(11.8,(-.13,.03,.97)),(12.2,(-.02,-.10,1.08)),(12.7,(-.2,.05,1.16)),(13.3,(.15,-.08,1.24)),(14.0,(.9,.12,1.5)),(14.6,(2.3,.0,1.9)),(15.6,(6,1.,3.2))]
     def fn(t):
-        op_=ss(10.75,11.5,t); f0=D(4)+op_*D(8+3*math.sin(max(0,t-11.5)*7)*math.exp(-max(0,t-11.5)*3)); hj[0].rotation_euler=(0,-f0*.5,0); hj[1].rotation_euler=(0,-lerp(D(178),D(8),op_)+0,0); hj[1].rotation_euler=(0,-math.pi+ (math.pi-lerp(D(176),D(0),1-op_)) if False else -lerp(D(7),D(174),op_),0)
+        op_=ss(10.75,11.5,t); f0=D(4)+op_*D(8+3*math.sin(max(0,t-11.5)*7)*math.exp(-max(0,t-11.5)*3)); hj[0].rotation_euler=(0,-f0*.5,0); hj[1].rotation_euler=(0,lerp(D(174),D(7),op_),0)
         on=t>11.3; show([mo],on)
         if on: p=path(P(mp),t); q=path(P(mp),t+.05); mo.location=p+Vector((.012*math.sin(t*19),.014*math.sin(t*23+1),.018*math.sin(t*31))); d=q-p; mo.rotation_euler=(D(28),0,math.atan2(d.y,d.x)+math.pi/2+.4*math.sin(t*6)); [setattr(w,'rotation_euler',(0,-s*(D(18)+D(58)*math.sin(t*2*math.pi*8.3)),0)) for s,w in wi]; mo.scale=(1.6*ss(11.3,11.55,t)+.01,)*3
         c=path(P([(9.8,(-1.25,-.62,1.60)),(11.0,(-.62,-.30,1.33)),(12.0,(-.60,-.14,1.30)),(13.0,(-.98,.10,1.34)),(13.7,(-.9,.06,1.50)),(14.45,(.9,.0,1.68)),(15.1,(6.5,.0,2.6)),(15.65,(18,4,5.5))]),t); g=path(P([(9.8,(.05,.08,.80)),(11.0,(-.08,0,.82)),(12.0,(-.07,.0,.90)),(13.0,(.10,.0,.95)),(13.7,(1.6,.0,1.35)),(14.45,(8,.0,1.4)),(15.1,(26,10,0)),(15.65,(40,40,-3))]),t); cam(O+c,O+g,lerp(27,23,ss(13.2,14.4,t)),focus=(O+g if t<13.1 else None),fstop=6.)
@@ -117,8 +117,8 @@ def F1(a=.74,b=1.5):
     def fn(t): k=(t-a)/(b-a); cam((95-62*k,215-75*k,46-14*k),(-12,10+6*k,14),22,roll=6-8*k); R.set(t,22,ny=680,fy=960,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def F2(a=3.9,b=5.86):
-    sol(120); W_=flamenco((2,36,-24,8,.16)); ftank(W_); x,y=24.0,-7.4; s=sombrilla((x,y,W_.h(x,y)),[(.95,.12,.2),(1,.82,.05),(.03,.55,.8),(1,1,1)],R=1.35,H=2.35,tilt=(D(5),D(-8))); T=Toalla([(.03,.5,.8),(1,1,1),(.98,.6,.05),(1,1,1)]); T.set(1,0,.5,lambda X,Y:W_.f(X,Y)[0],(x-.2,y+.5),.5)
-    def fn(t): k=(t-a)/(b-a); an=D(64+36*k); r=9.8-1.6*k; cam((TX+1.2+r*math.cos(an),TY+r*math.sin(an),1.7+.9*k),(TX+1.3,TY+.4,2.15),24,roll=-1.5+3*k)
+    sol(120); W_=flamenco((2,36,-24,8,.16)); ftank(W_); x,y=23.9,-6.9; s=sombrilla((x,y,W_.h(x,y)),[(.95,.12,.2),(1,.82,.05),(.03,.55,.8),(1,1,1)],R=1.35,H=2.35,tilt=(D(5),D(-8))); T=Toalla([(.03,.5,.8),(1,1,1),(.98,.6,.05),(1,1,1)]); T.set(1,0,.5,lambda X,Y:W_.f(X,Y)[0],(x-.2,y+.5),.5)
+    def fn(t): k=(t-a)/(b-a); an=D(84-26*k); r=12.4-1.6*k; cam((TX+1.2+r*math.cos(an),TY+r*math.sin(an),1.7+.9*k),(TX+1.9,TY+.5,2.0),24,roll=-1.5+3*k)
     return fn
 def F3(a=30.45,b=32.7):
     sol(120); flamenco(step=.95); R=Rotulo('PR')
@@ -142,7 +142,7 @@ CHX=(22.9,-10.9)
 def F6(a=39.9,b=42.6):
     sol(120); W_=flamenco((10,36,-22,2,.10)); ftank(W_); x,y=CHX; s=silla([(.03,.45,.75),(1,1,1),(.98,.55,.05)]); s.location=(x,y,W_.h(x,y)-.02); s.rotation_euler=(0,0,D(-25)+math.pi); cj,_=ph('wooden_crate_01'); bpy.context.view_layer.update(); dz=max((o.matrix_world@Vector(v)).z for o in _ for v in o.bound_box); dx=max((o.matrix_world@Vector(v)).x for o in _ for v in o.bound_box)*2; k_=.46/dx; cj.scale=(k_,)*3; px,py=x+.15,y+.95; cj.location=(px,py,W_.h(px,py)-.02); cj.rotation_euler=(0,0,.5); pc=pina_colada(); pc.scale=(1.35,)*3; top=Vector((px,py,W_.h(px,py)-.02+dz*k_)); pc.location=top; pc.rotation_euler=(0,0,D(150))
     for i,(u,v,rz) in enumerate(((-.9,1.5,40),(-.72,1.55,65))): c=chancleta(mat('sue1',(.98,.72,.03),.6),mat('tir1',(.02,.25,.75),.35),None,i==0); c.location=(x+.5+u*.4,y+1.5+v*.1,W_.h(x+.5+u*.4,y+1.5+v*.1)+.01); c.rotation_euler=(0,0,D(rz))
-    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.35,py+1.1,top.z+.28)).lerp(Vector((px+.55,py+4.1,top.z+.95)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((21.75,-9.7,1.55)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,4.6,e_),fstop=lerp(5.,9.,e_))
+    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.35,py+1.1,top.z+.28)).lerp(Vector((px+.6,py+4.9,top.z+.95)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((21.95,-9.7,1.5)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,4.6,e_),fstop=lerp(5.,9.,e_))
     return fn
 # ------------------------------------------------ PLAYA RINCÓN
 def R1(a=1.5,b=2.45):
@@ -158,7 +158,7 @@ def R3(a=42.6,b=45.9):
     def fn(t): k=(t-a)/(b-a); cam((-110+150*k,245-75*k,84-22*k),(4,-30,16),22,roll=-4+7*k); q=1-ss(45.1,45.4,t)*0; R.set(t,22,ny=600,fy=1085,nw=900,fw=460,k=ent(t,a+.08)*q)
     return fn
 def R4(a=45.9,b=49.05):
-    sol(140); rincon((-26,34,-128,20,.26))
+    sol(-90); rincon((-26,34,-128,20,.26))
     def fn(t):
         k=(t-a)/(b-a); s=k*.75+.25*k*k; y=-122+121*s; h=1.7+.7*math.sin(k*7)+5.5*ss(.78,1.,k); yl=y+15; x=float(rxr(y)); xl=float(rxr(min(yl,4))); cam((x+.3*(xl-x),y,float(rzr(y))+h),(xl,yl,float(rzr(yl))+1.1-1.5*ss(.8,1,k)),21,roll=max(-4,min(4,(xl-x)*-.4)))
     return fn
@@ -174,7 +174,7 @@ def R5(a=49.05,b=51.85):
         else:
             q=t-T1; ks=[(0,'anda0'),(.14,'salto0'),(.26,'salto1'),(.44,'salto2'),(.60,'salto3'),(.72,'salto4'),(9,'salto4')]; i=max(j for j in range(len(ks)) if ks[j][0]<=q); k=(q-ks[i][0])/(ks[i+1][0]-ks[i][0]); xj=xe-sp*.25; fl=max(0,q-.24); xx=xj-4.3*fl/(TS-T1-.24)*1.0 if fl else xj; zz=W_.h(xj,RC)+.01; D_=TS-T1-.24; zt=ZR-.15; z=zz+ (fl*((zt-zz)/D_+4.9*D_)-4.9*fl*fl if fl else 0); z=max(z,ZR-2.4); g.pose(ks[i][1],ks[i+1][1],ss(0,1,min(1,k)),(max(xx,PX+1.2),RC,z),D(-90))
         G_.set(t-TS,(PX+1.5,RC,ZR+.05),ZR+.0,k=1.05)
-        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.95,(PX+4.6,RC,ZR+1.9)),(51.4,(PX+2.2,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
+        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.86,(PX+5.2,RC,ZR+1.8)),(51.15,(PX+3.5,RC,ZR+1.7)),(51.4,(PX+1.8,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
     return fn
 def R6(a=51.85,b=54.95):
     sol(150); W_,Rr=RW(); g=Gente(); G_=Gotas(1100,2); zc=ZR-1.08; x,y=PX+1.2,RC

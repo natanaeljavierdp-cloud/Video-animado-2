@@ -50,13 +50,13 @@ def rincon(detail=None,trees=1.,step=1.3,claro=False):
     if detail: a,b,c,e,s=detail; ax=axis((-760,-190,11),(-190,a,1.7),(a,b,s),(b,190,1.7),(190,760,11)); ay=axis((-900,-260,11),(-260,c,1.5),(c,e,s),(e,max(e+1,90),1.5),(max(e+1,90),260,9)); wx=axis((-2600,-260,70),(-260,a,2.),(a,b,s),(b,260,2.),(260,2600,70)); wy=axis((-4,max(e,10),s),(max(e,10),90,1.3),(90,500,9),(500,4200,70))
     else: ax=axis((-760,-190,11),(-190,190,step),(190,760,11)); ay=axis((-900,-260,11),(-260,90,step),(90,260,9)); wx=axis((-2600,-260,70),(-260,260,step),(260,2600,70)); wy=axis((-4,90,step*.6),(90,500,9),(500,4200,70))
     W_=Terr(rf,ax,ay,'rincon',wx,wy,tint=(1.,.915,.79),k_=1.02,veg=(.85,1.55,.42)); R_=rio_mesh(); r=np.random.RandomState; dr=lambda x,y:np.abs(x-rxr(y))-rhw(y)
-    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); q_=(P[:,0]-rxr(RC))*(claro or 1); P=P[~((q_>0)&(q_<30)&(np.abs(P[:,1]-RC)<22))] if claro else P; nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
+    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); q_=(P[:,0]-rxr(RC))*(claro or 1); P=P[~((q_>0)&(q_<36)&(P[:,1]>RC-16)&(P[:,1]<RC+32))] if claro else P; nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
     scatter('selva1',TREES(),A-[0,0,.3],r(1).uniform(1.3,2.6,len(A)),tilt=.08); scatter('selva2',TREES(),B-[0,0,1.],r(2).uniform(2.2,3.9,len(B)),tilt=.08)
     P=rpos(rf,9000,(-240,240),(-60,62),23,lambda d,x,y:(-d>3.2)&(-d<30)&(dr(x,y)>1.8)); P=P[:1000]; P=P[np.hypot(P[:,0]-CH[0],P[:,1]-CH[1]+3)>5.]; scatter('palmas',PALMS(),P-[0,0,.15],r(3).uniform(.8,1.3,len(P)),tilt=.10)
     P=rpos(rf,12000,(-90,90),(-280,-16),24,lambda d,x,y:(dr(x,y)>2.)&(dr(x,y)<26)); P=P[:420]; P=P[np.hypot(P[:,0]-rxr(RC)-6,P[:,1]-RC)>5]; q_=(P[:,0]-rxr(RC))*(claro or 1); P=P[~((q_>0)&(q_<22)&(P[:,1]>RC-8)&(P[:,1]<RC+22))] if claro else P; scatter('palmas2',PALMS(),P-[0,0,.15],r(4).uniform(.9,1.5,len(P)),tilt=.12)
     P=rpos(rf,90000,(-50,50),(-270,-14),25,lambda d,x,y:(dr(x,y)>.5)&(dr(x,y)<13)); P=P[np.hypot(P[:,0]-rxr(RC)-6.5,(P[:,1]-RC)*.8)>2.6]; n=len(P); q=n//3; scatter('helecho',src('fern_02',['fern_02_a','fern_02_b','fern_02_c']),P[:q],r(5).uniform(1.1,2.4,q),tilt=.15); scatter('hojas',src('calathea_orbifolia_01',['calathea_orbifolia_01_a','calathea_orbifolia_01_b','calathea_orbifolia_01_c']),P[q:2*q],r(6).uniform(1.6,3.4,q),tilt=.15); scatter('mata',SHRUB(),P[2*q:2*q+2600],r(7).uniform(.8,1.9,len(P[2*q:2*q+2600])),tilt=.15)
     ro=src('rock_moss_set_01',[f'rock_moss_set_01_rock0{i}' for i in range(1,7)]); ra=random.Random(4); P=[];S=[]
-    for i in range(46): y=-12.8-ra.random()*3.6; x=float(rxr(y))+ra.uniform(-1,1)*(float(rhw(y))+1.2); P.append((x,y,float(rzr(y))-.55-.25*ra.random())); S.append(ra.uniform(.25,.7))
+    for i in range(46): y=-12.8-ra.random()*3.6; x=float(rxr(y))+ra.uniform(-1,1)*(float(rhw(y))+1.2); P.append((x,y,float(rzr(y))-.30-.3*ra.random())); S.append(ra.uniform(.25,.7))
     for i in range(70):
         y=ra.uniform(-120,-18); sd=ra.choice((-1,1)); 
         if abs(y-RC)<6 and sd>0: continue
@@ -99,7 +99,8 @@ def tanque(corte=False):
     """tanque abandonado: cañón hacia +X; corte quita la mitad y>0"""
     M=tank_mat(); MK=mat('oruga',(.16,.085,.05),.9,noisec=3.); e=link(bpy.data.objects.new('tanque',None)); O=[]
     lo=prism('bajo',[(-2.75,.55),(-2.95,.95),(-2.95,1.15),(2.5,1.15),(2.92,.86),(2.62,.52)],-.80,.80,M); up_=prism('alto',[(-2.98,1.02),(-2.92,1.66),(-2.55,1.86),(1.35,1.86),(2.55,1.10),(2.45,1.02)],-1.31,1.31,M)
-    mod(up_,'BOOLEAN',object=lo,operation='UNION',solver='EXACT'); apply(up_); bpy.data.objects.remove(lo); mod(up_,'BEVEL',width=.035,segments=2,limit_method='ANGLE'); apply(up_); mod(up_,'SOLIDIFY',thickness=.07,offset=-1); apply(up_); c=lathe('cil',[(0,1.7),(.80,1.7),(.80,2.1),(0,2.1)],M,48,None,(.05,0,0)); c.modifiers.clear(); mod(up_,'BOOLEAN',object=c,operation='DIFFERENCE',solver='EXACT'); apply(up_); bpy.data.objects.remove(c); O.append(up_)
+    mod(up_,'BOOLEAN',object=lo,operation='UNION',solver='EXACT'); apply(up_); bpy.data.objects.remove(lo); mod(up_,'BEVEL',width=.035,segments=2,limit_method='ANGLE'); apply(up_); IN=mat('interior',(.55,.53,.44),.85,noisec=2.2)
+    li=prism('inB',[(-2.67,.62),(-2.87,.97),(-2.87,1.3),(2.2,1.3),(2.80,.88),(2.58,.60)],-.73,.73,IN); ai=prism('inA',[(-2.90,1.09),(-2.84,1.60),(-2.52,1.79),(1.32,1.79),(2.38,1.15),(2.34,1.09)],-1.24,1.24,IN); mod(ai,'BOOLEAN',object=li,operation='UNION',solver='EXACT'); apply(ai); bpy.data.objects.remove(li); mod(up_,'BOOLEAN',object=ai,operation='DIFFERENCE',solver='EXACT',material_mode='TRANSFER'); apply(up_); bpy.data.objects.remove(ai); c=lathe('cil',[(0,1.7),(.80,1.7),(.80,2.1),(0,2.1)],M,48,None,(.05,0,0)); c.modifiers.clear(); mod(up_,'BOOLEAN',object=c,operation='DIFFERENCE',solver='EXACT'); apply(up_); bpy.data.objects.remove(c); O.append(up_)
     # torreta fundida
     b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=64,v_segments=32,radius=1)
     for v in b.verts:
@@ -128,25 +129,18 @@ def tanque(corte=False):
     for y in (-.5,.5): q=box('visor',(2.0,y,1.49),(.34,.40,.08),M,.03); q.rotation_euler=(0,D(32.5),0); O.append(q)
     bpy.context.view_layer.update()
     if corte:
-        CO=mat('corte',(.62,.10,.025),.55,emit=.12); IN=mat('interior',(.55,.53,.44),.85,noisec=2.2)
+        CO=mat('corte',(.42,.045,.012),.6)
+        cu=box('cortador',(0,5.02,1),(20,10,10),CO); T.data.materials.append(IN)
+        for p in T.data.polygons: p.material_index=int((p.center-Vector((.05,0,2.15))).dot(p.normal)<0)
         for o in list(O):
             if o.name.startswith('diente'): continue
-            b=bmesh.new(); b.from_mesh(o.data); b.transform(o.matrix_world); par=o.name.split('.')[0]
-            r=bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0.02,0),plane_no=(0,1,0),clear_outer=True); ed=[g for g in r['geom_cut'] if isinstance(g,bmesh.types.BMEdge)]; o.data.materials.append(CO)
-            if ed:
-                try:
-                    f=bmesh.ops.triangle_fill(b,edges=ed,use_beauty=True,use_dissolve=False)['geom']
-                    for g in f:
-                        if isinstance(g,bmesh.types.BMFace): g.material_index=1
-                except Exception as x: print('relleno',par,x)
-            if not b.faces: bpy.data.objects.remove(o); O.remove(o); continue
-            b.to_mesh(o.data); o.matrix_world=Matrix()
+            if o.modifiers: apply(o)
+            o.data=o.data.copy(); o.data.transform(o.matrix_world); o.matrix_world=Matrix(); ys=[v.co.y for v in o.data.vertices]
+            if min(ys)>=.0: bpy.data.objects.remove(o); O.remove(o); continue
+            if max(ys)>.02: mod(o,'BOOLEAN',object=cu,operation='DIFFERENCE',solver='EXACT',material_mode='TRANSFER'); apply(o)
+        bpy.data.objects.remove(cu)
         for o in [q for q in O if q.name.startswith('diente')]: bpy.data.objects.remove(o); O.remove(o)
         # interior claro por dentro y montón de arena
-        T.data.materials.append(IN); [setattr(p,'material_index',2) for p in T.data.polygons if p.material_index==0 and (p.center-Vector((.05,0,2.15))).dot(p.normal)<0]; up_.data.materials.append(IN); 
-        for p in up_.data.polygons:
-            c=p.center; 
-            if p.material_index==0 and -2.86<c.x<2.45 and abs(c.y)<1.245 and .6<c.z<1.80 and (abs(c.y)<.735 or c.z>1.1) and (c-Vector((0,0,1.35))).dot(p.normal)<0: p.material_index=2
         sa=grid('arena_in',-2.72,2.35,-.72,.015,110,30,lambda x,y:.64+.42*np.exp(-((x+1.3)/.9)**2)+.30*np.exp(-((x-1.2)/.8)**2)+.10*fbm(x,y,2.2,4)+.10*np.exp(-((y+.7)/.25)**2),sand_mat('arena_int')); O.append(sa); attrf(sa.data,'veg',np.zeros(len(sa.data.vertices)))
         b=bmesh.new(); nx=110; z=[sa.data.vertices[(29)*nx+i].co.copy() for i in range(nx)]; A=[b.verts.new(v) for v in z]; B=[b.verts.new((v.x,v.y,.56)) for v in z]; [b.faces.new((B[i],B[i+1],A[i+1],A[i])) for i in range(nx-1)]; me=bpy.data.meshes.new('borde'); b.to_mesh(me); me.materials.append(mat('arena_corte',(.72,.58,.38),.9,noisec=14)); O.append(link(bpy.data.objects.new('borde',me)))
     bpy.context.view_layer.update()
