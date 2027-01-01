@@ -174,7 +174,7 @@ def R5(a=49.05,b=51.85):
         else:
             q=t-T1; ks=[(0,'anda0'),(.14,'salto0'),(.26,'salto1'),(.44,'salto2'),(.60,'salto3'),(.72,'salto4'),(9,'salto4')]; i=max(j for j in range(len(ks)) if ks[j][0]<=q); k=(q-ks[i][0])/(ks[i+1][0]-ks[i][0]); xj=xe-sp*.25; fl=max(0,q-.24); xx=xj-4.3*fl/(TS-T1-.24)*1.0 if fl else xj; zz=W_.h(xj,RC)+.01; D_=TS-T1-.24; zt=ZR-.85; z=zz+ (fl*((zt-zz)/D_+4.9*D_)-4.9*fl*fl if fl else 0); z=max(z,ZR-2.4); g.pose(ks[i][1],ks[i+1][1],ss(0,1,min(1,k)),(max(xx,PX+1.2),RC,z),D(-90))
         G_.set(t-TS,(PX+1.5,RC,ZR+.05),ZR+.0,k=1.05)
-        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.86,(PX+5.2,RC,ZR+1.8)),(51.15,(PX+3.5,RC,ZR+1.7)),(51.4,(PX+1.8,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
+        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.86,(PX+5.2,RC,ZR+1.8)),(51.15,(PX+3.5,RC,ZR+1.7)),(51.4,(PX+1.8,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,31)
     return fn
 def R6(a=51.85,b=54.95):
     sol(150); W_,Rr=RW(); g=Gente(); G_=Gotas(1100,2); zc=ZR-1.08; x,y=PX+1.2,RC
