@@ -43,6 +43,8 @@ def maps():
     out=np.where(sea,np.array([.018,.05,.105],np.float32)+l*np.array([.10,.20,.36],np.float32),dark*.62+.01)
     lights=np.clip((nl.mean(2,keepdims=True)-.17)*1.9,0,1)
     out=out+lights*np.array([1.0,.78,.45],np.float32)*.9
+    H,W_=out.shape[:2]; y=np.linspace(0,1,H)[:,None,None]; x=np.linspace(0,1,W_)[None,:,None]; s=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+    k=(s(x/.06)*s((1-x)/.06)*s(y/.05)*s((1-y)/.05)).astype(np.float32); out=out*k+np.array([6,16,32],np.float32)/255*(1-k)
     Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)).save(f'{D}/map.jpg',quality=95)
     Image.fromarray((np.clip(np.where(sea,.0,l*.9+.1)[...,0],0,1)*255).astype(np.uint8)).save(f'{D}/map_h.png')
 def dem():

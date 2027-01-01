@@ -60,14 +60,14 @@ def box(name,s,loc=(0,0,0),m=None,bev=0,seg=3,rot=(0,0,0)):
     return o
 def plane(name,w,h,m,loc=(0,0,0),rot=(0,0,0)):
     o=mesh(name,[(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],[(0,1,2,3)],m,uv=[(0,0),(1,0),(1,1),(0,1)]); o.location=loc; o.rotation_euler=rot; return o
-def lathe(name,prof,m,n=48,axis='Z'):
+def lathe(name,prof,m,n=48,axis='Z',cap=True):
     v=[];f=[]
     for r,z in prof:
         for i in range(n):
             a=2*math.pi*i/n; p=(r*math.cos(a),r*math.sin(a),z); v.append(p if axis=='Z' else (p[0],p[2],p[1]))
     for j in range(len(prof)-1):
         for i in range(n): q=(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i); f.append(q if axis=='Z' else q[::-1])
-    f.append(tuple(range(n))[::-1] if axis=='Z' else tuple(range(n))); k=(len(prof)-1)*n; f.append(tuple(range(k,k+n)) if axis=='Z' else tuple(range(k,k+n))[::-1])
+    if cap: f.append(tuple(range(n))[::-1] if axis=='Z' else tuple(range(n))); k=(len(prof)-1)*n; f.append(tuple(range(k,k+n)) if axis=='Z' else tuple(range(k,k+n))[::-1])
     o=mesh(name,v,f,m,True); e=o.modifiers.new('e','EDGE_SPLIT'); e.split_angle=math.radians(40); return o
 def cyl(name,r,h,loc,m,n=32): o=lathe(name,[(r,0),(r,h)],m,n); o.location=loc; return o
 def empty(name,loc=(0,0,0),parent=None): o=link(bpy.data.objects.new(name,None)); o.location=loc; o.parent=parent; return o
@@ -91,11 +91,12 @@ def covermat(c):
     m=mat('cov_'+c,rough=.5); b=m.node_tree.nodes['Principled BSDF']
     uv=N(m,'ShaderNodeTexCoord'); t=N(m,'ShaderNodeTexImage',image=img(f'{ART}/cover_{c}.png')); k=N(m,'ShaderNodeTexImage',image=img(f'{ART}/cover_{c}_m.png',True))
     for x in(t,k): L(m,uv.outputs['UV'],x.inputs[0])
-    L(m,t.outputs[0],b.inputs['Base Color']); L(m,k.outputs[0],b.inputs['Metallic'])
-    r=N(m,'ShaderNodeMapRange'); r.inputs['To Min'].default_value=.46; r.inputs['To Max'].default_value=.27; L(m,k.outputs[0],r.inputs[0]); L(m,r.outputs[0],b.inputs['Roughness'])
+    L(m,t.outputs[0],b.inputs['Base Color']); mm=N(m,'ShaderNodeMath',operation='MULTIPLY'); mm.inputs[1].default_value=.75; L(m,k.outputs[0],mm.inputs[0]); L(m,mm.outputs[0],b.inputs['Metallic'])
+    ge=N(m,'ShaderNodeMath',operation='MULTIPLY'); ge.inputs[1].default_value=.42; L(m,k.outputs[0],ge.inputs[0]); L(m,ge.outputs[0],b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value=(.80,.52,.20,1)
+    r=N(m,'ShaderNodeMapRange'); r.inputs['To Min'].default_value=.50; r.inputs['To Max'].default_value=.27; L(m,k.outputs[0],r.inputs[0]); L(m,r.outputs[0],b.inputs['Roughness'])
     mp=N(m,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(2.2,3.1,1); L(m,uv.outputs['UV'],mp.inputs[0])
     nt=N(m,'ShaderNodeTexImage',image=img(f'{DATA}/brown_leather_nor.jpg',True)); L(m,mp.outputs[0],nt.inputs[0])
-    nm=N(m,'ShaderNodeNormalMap'); nm.inputs[0].default_value=.55; L(m,nt.outputs[0],nm.inputs[1])
+    nm=N(m,'ShaderNodeNormalMap'); nm.inputs[0].default_value=.38; L(m,nt.outputs[0],nm.inputs[1])
     bp=N(m,'ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.004; bp.invert=True; L(m,k.outputs[0],bp.inputs['Height']); L(m,nm.outputs[0],bp.inputs['Normal']); L(m,bp.outputs[0],b.inputs['Normal'])
     _cov[c]=m; return m
 def passport(c,loc=(0,0,0),scale=1,stand=False):
@@ -218,6 +219,12 @@ def world(hdr=None,s=.3,rot=0,col=(.01,.018,.035),cam=None):
         if cam is not None:   # lo que ve la cámara directamente
             b2=t.nodes.new('ShaderNodeBackground'); b2.inputs[0].default_value=(*cam,1); lp=t.nodes.new('ShaderNodeLightPath'); mx=t.nodes.new('ShaderNodeMixShader'); t.links.new(lp.outputs[0],mx.inputs[0]); t.links.new(b.outputs[0],mx.inputs[1]); t.links.new(b2.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],t.nodes['World Output'].inputs[0])
     return w
+def skycam(stops,s=1):
+    """cielo degradado visto por la cámara; stops=[(altura,color)]"""
+    t=S().world.node_tree; out=t.nodes['World Output']; prev=out.inputs[0].links[0].from_socket; g=t.nodes.new('ShaderNodeTexCoord'); x=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Generated'],x.inputs[0]); r=t.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements
+    while len(e)<len(stops): e.new(.5)
+    for q,(h,c) in zip(e,stops): q.position=h; q.color=(*c,1)
+    m=t.nodes.new('ShaderNodeMapRange'); m.inputs[1].default_value=-.1; m.inputs[2].default_value=.6; t.links.new(x.outputs[2],m.inputs[0]); t.links.new(m.outputs[0],r.inputs[0]); b=t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value=s; t.links.new(r.outputs[0],b.inputs[0]); lp=t.nodes.new('ShaderNodeLightPath'); mx=t.nodes.new('ShaderNodeMixShader'); t.links.new(lp.outputs[0],mx.inputs[0]); t.links.new(prev,mx.inputs[1]); t.links.new(b.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],out.inputs[0])
 # ---------- cámara y animación
 def camera(lens=50,f=None):
     c=bpy.data.cameras.new('C'); o=link(bpy.data.objects.new('C',c)); S().camera=o; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=lens; c.clip_end=5000; c.clip_start=.01; o.rotation_mode='QUATERNION'
@@ -264,11 +271,11 @@ def kids(o): return [o]+[x for c in o.children for x in kids(c)]
 def show(o,v):
     for x in kids(o): x.hide_render=not v
 # ---------- ajustes de render
-def setup(w=1080,h=1920,spp=64,mb=True,exposure=0,look_='AgX - Medium High Contrast'):
+def setup(w=1080,h=1920,spp=64,mb=True,exposure=0,look_=None):
     s=S(); s.render.engine='CYCLES'; s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100; s.render.fps=FPS
     c=s.cycles; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=True; c.max_bounces=7; c.diffuse_bounces=2; c.glossy_bounces=4; c.transmission_bounces=6; c.transparent_max_bounces=12; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=6; c.blur_glossy=.5
     s.render.use_persistent_data=True; s.render.use_motion_blur=mb; s.render.motion_blur_shutter=.45
-    s.view_settings.view_transform='AgX'; s.view_settings.look=look_; s.view_settings.exposure=exposure
+    s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=exposure
     s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.compression=10; s.render.dither_intensity=1.5
     p=bpy.context.preferences.addons['cycles'].preferences
     for k in('OPTIX','CUDA'):
