@@ -91,7 +91,7 @@ def M1(a=9.8,b=15.6):
     vg=None
     for x,y in ((-.02,.30),(.30,-.16)): pc=pina_colada(e); pc.location=(x,y,T); [bpy.data.objects.remove(o) for o in list(pc.children) if o.name.split('.')[0] not in ('vaso',)]; lathe('res',[(0,.047),(.026,.056),(.029,.066),(0,.067)],mat('resto',(.55,.05,.06),.1,coat=1.),24,pc)
     # cartera
-    cu=mat('cuero',(.40,.16,.05),.5,noisec=60.,coat=.25); cu2=mat('cuero2',(.62,.34,.14),.6,noisec=70.); ca=link(bpy.data.objects.new('cartera',None),e); ca.location=(-.10,-.02,T+.006); ca.rotation_euler=(0,0,D(-72)); ca.scale=(1.55,)*3; hj=[]
+    cu=mat('cuero',(.27,.10,.03),.5,noisec=60.,coat=.25); cu2=mat('cuero2',(.48,.25,.10),.6,noisec=70.); ca=link(bpy.data.objects.new('cartera',None),e); ca.location=(-.10,-.02,T+.006); ca.rotation_euler=(0,0,D(-72)); ca.scale=(1.55,)*3; hj=[]
     for s_ in (0,1):
         h=link(bpy.data.objects.new('hoja',None),ca); box('tapa',(.056,0,.0035),(.110,.092,.006),cu,.0028,h,seg=3); box('int',(.056,0,.0075),(.102,.084,.0022),cu2,.0008,h); [box('bol',(.064+.007*k,0,.0095+.0012*k),(.080,.082-.002*k,.0014),cu,.0006,h) for k in range(3)]; hj.append(h)
         for q in range(22): [box('pt',(.006+.0048*q,sg*.0425,.0068),(.0026,.0007,.0006),hu,0,h) for sg in (-1,1)]
@@ -106,7 +106,7 @@ def M1(a=9.8,b=15.6):
     def fn(t):
         op_=ss(10.75,11.5,t); f0=D(4)+op_*D(8+3*math.sin(max(0,t-11.5)*7)*math.exp(-max(0,t-11.5)*3)); hj[0].rotation_euler=(0,-f0*.5,0); hj[1].rotation_euler=(0,-lerp(D(178),D(8),op_)+0,0); hj[1].rotation_euler=(0,-math.pi+ (math.pi-lerp(D(176),D(0),1-op_)) if False else -lerp(D(7),D(174),op_),0)
         on=t>11.3; show([mo],on)
-        if on: p=path(P(mp),t); q=path(P(mp),t+.05); mo.location=p+Vector((.012*math.sin(t*19),.014*math.sin(t*23+1),.018*math.sin(t*31))); d=q-p; mo.rotation_euler=(D(28),0,math.atan2(d.y,d.x)+math.pi/2+.4*math.sin(t*6)); [setattr(w,'rotation_euler',(0,-s*(D(18)+D(58)*math.sin(t*2*math.pi*8.3)),0)) for s,w in wi]; mo.scale=(1.35*ss(11.3,11.55,t)+.01,)*3
+        if on: p=path(P(mp),t); q=path(P(mp),t+.05); mo.location=p+Vector((.012*math.sin(t*19),.014*math.sin(t*23+1),.018*math.sin(t*31))); d=q-p; mo.rotation_euler=(D(28),0,math.atan2(d.y,d.x)+math.pi/2+.4*math.sin(t*6)); [setattr(w,'rotation_euler',(0,-s*(D(18)+D(58)*math.sin(t*2*math.pi*8.3)),0)) for s,w in wi]; mo.scale=(1.6*ss(11.3,11.55,t)+.01,)*3
         c=path(P([(9.8,(-1.25,-.62,1.60)),(11.0,(-.62,-.30,1.33)),(12.0,(-.60,-.14,1.30)),(13.0,(-.98,.10,1.34)),(13.7,(-.9,.06,1.50)),(14.45,(.9,.0,1.68)),(15.1,(6.5,.0,2.6)),(15.65,(18,4,5.5))]),t); g=path(P([(9.8,(.05,.08,.80)),(11.0,(-.08,0,.82)),(12.0,(-.07,.0,.90)),(13.0,(.10,.0,.95)),(13.7,(1.6,.0,1.35)),(14.45,(8,.0,1.4)),(15.1,(26,10,0)),(15.65,(40,40,-3))]),t); cam(O+c,O+g,lerp(27,23,ss(13.2,14.4,t)),focus=(O+g if t<13.1 else None),fstop=6.)
     return fn
 # ------------------------------------------------ FLAMENCO
@@ -136,13 +136,13 @@ def F5(a=36.45,b=39.9):
     area((TX-.6,TY+2.6,z0+3.6),(TX-.2,TY-.3,z0+1.1),160,1.6,(1,.93,.82)); pu=sombrilla((0,0,0),[(1,.15,.35),(1,.9,.2)],tilt=(D(-8),D(6))); pu.parent=e; pu.location=(1.25,-.34,.92); pu.scale=(.27,)*3
     def fn(t):
         k=(t-a)/(b-a); x=-1.9+2.5*ss(37.1,39.5,t)+.03*math.sin(t*20); cr.location=(x,-.20,.68+.42*math.exp(-((x+1.3)/.9)**2)+.30*math.exp(-((x-1.2)/.8)**2)+.012*abs(math.sin(t*26))); cr.scale=(1.7,)*3; cr.rotation_euler=(0,0,math.pi+.2*math.sin(t*5))
-        c=path(P([(a,(TX+4.4,TY+7.6,z0+2.6)),(37.6,(TX+1.4,TY+5.6,z0+1.9)),(b,(TX-1.6,TY+4.9,z0+1.75))]),t); cam(c,(TX+.35-.9*k,TY,z0+1.45),24,roll=1-2*k)
+        c=path(P([(a,(TX+4.4,TY+7.6,z0+2.6)),(37.6,(TX+1.4,TY+5.6,z0+1.9)),(b,(TX-1.6,TY+4.9,z0+1.75))]),t); cam(c,(TX+.35-.9*k,TY,z0+1.25),27,roll=1-2*k)
     return fn
 CHX=(22.9,-10.9)
 def F6(a=39.9,b=42.6):
     sol(120); W_=flamenco((10,36,-22,2,.10)); ftank(W_); x,y=CHX; s=silla([(.03,.45,.75),(1,1,1),(.98,.55,.05)]); s.location=(x,y,W_.h(x,y)-.02); s.rotation_euler=(0,0,D(-25)+math.pi); cj,_=ph('wooden_crate_01'); bpy.context.view_layer.update(); dz=max((o.matrix_world@Vector(v)).z for o in _ for v in o.bound_box); dx=max((o.matrix_world@Vector(v)).x for o in _ for v in o.bound_box)*2; k_=.46/dx; cj.scale=(k_,)*3; px,py=x+.15,y+.95; cj.location=(px,py,W_.h(px,py)-.02); cj.rotation_euler=(0,0,.5); pc=pina_colada(); pc.scale=(1.35,)*3; top=Vector((px,py,W_.h(px,py)-.02+dz*k_)); pc.location=top; pc.rotation_euler=(0,0,D(150))
     for i,(u,v,rz) in enumerate(((-.9,1.5,40),(-.72,1.55,65))): c=chancleta(mat('sue1',(.98,.72,.03),.6),mat('tir1',(.02,.25,.75),.35),None,i==0); c.location=(x+.5+u*.4,y+1.5+v*.1,W_.h(x+.5+u*.4,y+1.5+v*.1)+.01); c.rotation_euler=(0,0,D(rz))
-    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.35,py+1.1,top.z+.28)).lerp(Vector((px+.9,py+5.2,top.z+1.0)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((21.75,-9.7,1.55)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,5.6,e_),fstop=lerp(5.,9.,e_))
+    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.35,py+1.1,top.z+.28)).lerp(Vector((px+.55,py+4.1,top.z+.95)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((21.75,-9.7,1.55)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,4.6,e_),fstop=lerp(5.,9.,e_))
     return fn
 # ------------------------------------------------ PLAYA RINCÓN
 def R1(a=1.5,b=2.45):
@@ -163,10 +163,10 @@ def R4(a=45.9,b=49.05):
         k=(t-a)/(b-a); s=k*.75+.25*k*k; y=-122+121*s; h=1.7+.7*math.sin(k*7)+5.5*ss(.78,1.,k); yl=y+15; x=float(rxr(y)); xl=float(rxr(min(yl,4))); cam((x+.3*(xl-x),y,float(rzr(y))+h),(xl,yl,float(rzr(yl))+1.1-1.5*ss(.8,1,k)),21,roll=max(-4,min(4,(xl-x)*-.4)))
     return fn
 PX=float(rxr(RC)); ZR=float(rzr(RC))
-def RW(): return rincon((PX-14,PX+14,RC-14,RC+14,.11),claro=True)
+def RW(c=-1): return rincon((PX-14,PX+14,RC-14,RC+14,.11),claro=c)
 TS=51.42
 def R5(a=49.05,b=51.85):
-    sol(150); W_,Rr=RW(); g=Gente(); g.par(0,1,0); G_=Gotas(900); Rr['spl']=(PX+1.5,RC,TS,1.); xe=PX+5.6; x0=PX+8.6; T1=50.62
+    sol(150); W_,Rr=RW(); g=Gente(); g.par(0,1,0); G_=Gotas(1800); Rr['spl']=(PX+1.5,RC,TS,1.); xe=PX+5.6; x0=PX+8.6; T1=50.62
     sp=(x0-xe)/(T1-a+.25)
     def fn(t):
         if t<T1:
@@ -177,7 +177,7 @@ def R5(a=49.05,b=51.85):
         gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.95,(PX+4.6,RC,ZR+1.9)),(51.4,(PX+2.2,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
     return fn
 def R6(a=51.85,b=54.95):
-    sol(150); W_,Rr=RW(); g=Gente(); G_=Gotas(500,2); zc=ZR-1.08; x,y=PX+1.2,RC
+    sol(150); W_,Rr=RW(); g=Gente(); G_=Gotas(1100,2); zc=ZR-1.08; x,y=PX+1.2,RC
     def fn(t):
         az=ss(52.86,53.1,t); t=t if t<52.84 else max(52.84,t-.36); [q(t) for q in G.upd]; e_=1-ss(a+.05,a+.42,t); fr=ss(52.45,52.75,t)
         f=t*11; k=.5+.5*math.sin(f*2*math.pi/2); z=zc-1.6*e_+.10*math.sin(min(1,max(0,(t-a)/.6))*math.pi)
@@ -188,7 +188,7 @@ def R6(a=51.85,b=54.95):
         c=path(P([(a,(x-3.5,y+1.5,ZR+1.0)),(52.84,(x-2.3,y+.6,ZR+.62)),(53.2,(x-2.2,y+.5,ZR+.62)),(b,(x-1.95,y-.7,ZR+.72))]),t); cam(c,(x,y,ZR+.42),25,focus=(x-.15,y,ZR+.5),fstop=4.5)
     return fn
 def R7(a=54.95,b=57.9):
-    sol(150); W_,Rr=RW(); g=Gente(); y=RC-.2; x0,x1=PX+4.0,PX+6.3
+    sol(35); W_,Rr=RW(1); g=Gente(); y=RC-.2; x0,x1=PX+4.0,PX+6.3
     def fn(t):
         k=(t-a)/(b-a); x=lerp(x0,x1,k); f=t*1.35; i=int(f)%2; q=ss(0,1,f-int(f)); ps=('perdon0','perdon2') if i==0 else ('perdon2','perdon0'); g.par(1-.35*k,0,1); z=min(W_.h(x,y)+.01,ZR+.5); g.pose(*ps,q,(x+.008*math.sin(t*71),y,z+.018*abs(math.sin(t*5.2))),D(90),D(2)*math.sin(t*5.2))
         c=path(P([(a,(x0+3.6,y+1.5,ZR+1.55)),(56.4,(x0+3.9,y+.5,ZR+1.5)),(b,(x1+1.9,y-.25,ZR+1.55))]),t); cam(c,(x,y,z+lerp(1.15,1.42,k)),25,focus=(x+.1,y,z+1.5),fstop=5.)
@@ -211,6 +211,7 @@ def panel(c):
     return sh
 S_T={'V1':V1,'F1':F1,'R1':R1,'V2':V2,'F2':F2,'R2':R2,'M1':M1,'V3':V3,'V4':V4,'V5':V5,'V6':V6,'F3':F3,'F4':F4,'F5':F5,'F6':F6,'R3':R3,'R4':R4,'R5':R5,'R6':R6,'R7':R7,'PCU':panel('CU'),'PPR':panel('PR'),'PRD':panel('RD')}
 f=S_T[SHOT]; a,b=f.__defaults__; fn=f()
+[setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]; G.sc.cycles.adaptive_threshold=float(op.get('th',.03))
 fr=[int(x) for x in op['f'].split(',')] if 'f' in op else None
 if 'n' in op: n=int(op['n']); F0,F1_=round(a*24),round(b*24); fr=[F0+int((i+.5)*(F1_-F0)/n) for i in range(n)]
 if SHOT=='F4' and fr is None: fr=[x for x in range(round(a*24),round(b*24)) if not 848<x<860]

@@ -37,7 +37,7 @@ def rf(x,y):
     d=y-rys(x); u=-d; n=fbm(x+500,y+2500,.0042,4,7); m=270*S_(150,620,u)*(.25+1.05*n)+16*S_(70,220,u)*n; h=np.where(d>0,-.055*np.minimum(d,150)+.5*np.exp(-((d-50)/14)**2),.085*np.minimum(u,15))+.95*S_(11,20,u)+.5*S_(16,40,u)+m+.12*(fbm(x,y,.4,3)-.5)*S_(1,6,u); veg=S_(13,20,u)
     dx=np.abs(x-rxr(y)); hw=rhw(y); z=rzr(y); dp=.85+.6*np.exp(-((y-RC)/7.)**2); bed=z-dp*np.clip(1-(dx/hw)**2,-.0,1)+.55*S_(0,1,(dx-hw)/3.2); k=S_(hw+2.2,hw+9,dx); k=np.where(d>0,1-(1-k)*S_(10,0,d),k); return bed*(1-k)+h*k,d,veg*S_(.5,3.,dx-hw)
 def rio_mesh(y0=-330,y1=6,st=.28,nu=34):
-    ys=axis((y0,-70,1.2),(-70,-20,st),(-20,y1,st*.7)); u=np.linspace(-1.25,1.25,nu); Yv,Uv=np.meshgrid(ys,u,indexing='ij'); hw=rhw(Yv); X=rxr(Yv)+Uv*hw; Z=rzr(Yv); o=gmesh('rio',X,Yv,Z,water_mat('rio')); me=o.data; h,d,v=rf(X,Yv); attrf(me,'prof',np.maximum(Z-h,0)); cai=np.maximum(S_(12.6,13.4,-Yv)*S_(17.2,15.4,-Yv)*1.1,.85*S_(8.,12.6,-Yv)*S_(14.5,13.2,-Yv)); attrf(me,'cai',cai)
+    ys=axis((y0,-70,1.2),(-70,-20,st),(-20,y1,st*.7)); u=np.linspace(-1.25,1.25,nu); Yv,Uv=np.meshgrid(ys,u,indexing='ij'); hw=rhw(Yv); X=rxr(Yv)+Uv*hw; Z=rzr(Yv); o=gmesh('rio',X,Yv,Z,water_mat('rio')); me=o.data; h,d,v=rf(X,Yv); attrf(me,'prof',np.maximum(Z-h,0)); cai=np.maximum(S_(12.6,13.4,-Yv)*S_(17.2,15.4,-Yv)*.74,.72*S_(8.,12.6,-Yv)*S_(14.5,13.2,-Yv)); attrf(me,'cai',cai)
     l=me.uv_layers.new(name='UVMap'); li=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',li); l.data.foreach_set('uv',np.stack([X,Yv],-1).reshape(-1,2).astype(np.float32)[li].ravel()); W=dict(ob=o,X=X,Y=Yv,Z=Z,cai=cai,co=np.stack([X,Yv,Z],-1).astype(np.float32),spl=None)
     def up(t):
         z=Z+.018*np.sin(X*2.1+Yv*1.7+t*3.1)+.012*np.sin(X*4.3-Yv*3.2+t*4.7)+cai*.07*np.sin(X*3.1+Yv*5+t*11); c=cai
@@ -50,10 +50,10 @@ def rincon(detail=None,trees=1.,step=1.3,claro=False):
     if detail: a,b,c,e,s=detail; ax=axis((-760,-190,11),(-190,a,1.7),(a,b,s),(b,190,1.7),(190,760,11)); ay=axis((-900,-260,11),(-260,c,1.5),(c,e,s),(e,max(e+1,90),1.5),(max(e+1,90),260,9)); wx=axis((-2600,-260,70),(-260,a,2.),(a,b,s),(b,260,2.),(260,2600,70)); wy=axis((-4,max(e,10),s),(max(e,10),90,1.3),(90,500,9),(500,4200,70))
     else: ax=axis((-760,-190,11),(-190,190,step),(190,760,11)); ay=axis((-900,-260,11),(-260,90,step),(90,260,9)); wx=axis((-2600,-260,70),(-260,260,step),(260,2600,70)); wy=axis((-4,90,step*.6),(90,500,9),(500,4200,70))
     W_=Terr(rf,ax,ay,'rincon',wx,wy,tint=(1.,.915,.79),k_=1.02,veg=(.85,1.55,.42)); R_=rio_mesh(); r=np.random.RandomState; dr=lambda x,y:np.abs(x-rxr(y))-rhw(y)
-    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); P=P[~((P[:,0]<rxr(RC))&(P[:,0]>rxr(RC)-30)&(np.abs(P[:,1]-RC)<22))] if claro else P; nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
+    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); q_=(P[:,0]-rxr(RC))*(claro or 1); P=P[~((q_>0)&(q_<30)&(np.abs(P[:,1]-RC)<22))] if claro else P; nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
     scatter('selva1',TREES(),A-[0,0,.3],r(1).uniform(1.3,2.6,len(A)),tilt=.08); scatter('selva2',TREES(),B-[0,0,1.],r(2).uniform(2.2,3.9,len(B)),tilt=.08)
     P=rpos(rf,9000,(-240,240),(-60,62),23,lambda d,x,y:(-d>3.2)&(-d<30)&(dr(x,y)>1.8)); P=P[:1000]; P=P[np.hypot(P[:,0]-CH[0],P[:,1]-CH[1]+3)>5.]; scatter('palmas',PALMS(),P-[0,0,.15],r(3).uniform(.8,1.3,len(P)),tilt=.10)
-    P=rpos(rf,12000,(-90,90),(-280,-16),24,lambda d,x,y:(dr(x,y)>2.)&(dr(x,y)<26)); P=P[:420]; P=P[np.hypot(P[:,0]-rxr(RC)-6,P[:,1]-RC)>5]; P=P[~((P[:,0]<rxr(RC))&(P[:,0]>rxr(RC)-22)&(P[:,1]>RC-5)&(P[:,1]<RC+22))] if claro else P; scatter('palmas2',PALMS(),P-[0,0,.15],r(4).uniform(.9,1.5,len(P)),tilt=.12)
+    P=rpos(rf,12000,(-90,90),(-280,-16),24,lambda d,x,y:(dr(x,y)>2.)&(dr(x,y)<26)); P=P[:420]; P=P[np.hypot(P[:,0]-rxr(RC)-6,P[:,1]-RC)>5]; q_=(P[:,0]-rxr(RC))*(claro or 1); P=P[~((q_>0)&(q_<22)&(P[:,1]>RC-8)&(P[:,1]<RC+22))] if claro else P; scatter('palmas2',PALMS(),P-[0,0,.15],r(4).uniform(.9,1.5,len(P)),tilt=.12)
     P=rpos(rf,90000,(-50,50),(-270,-14),25,lambda d,x,y:(dr(x,y)>.5)&(dr(x,y)<13)); P=P[np.hypot(P[:,0]-rxr(RC)-6.5,(P[:,1]-RC)*.8)>2.6]; n=len(P); q=n//3; scatter('helecho',src('fern_02',['fern_02_a','fern_02_b','fern_02_c']),P[:q],r(5).uniform(1.1,2.4,q),tilt=.15); scatter('hojas',src('calathea_orbifolia_01',['calathea_orbifolia_01_a','calathea_orbifolia_01_b','calathea_orbifolia_01_c']),P[q:2*q],r(6).uniform(1.6,3.4,q),tilt=.15); scatter('mata',SHRUB(),P[2*q:2*q+2600],r(7).uniform(.8,1.9,len(P[2*q:2*q+2600])),tilt=.15)
     ro=src('rock_moss_set_01',[f'rock_moss_set_01_rock0{i}' for i in range(1,7)]); ra=random.Random(4); P=[];S=[]
     for i in range(46): y=-12.8-ra.random()*3.6; x=float(rxr(y))+ra.uniform(-1,1)*(float(rhw(y))+1.2); P.append((x,y,float(rzr(y))-.55-.25*ra.random())); S.append(ra.uniform(.25,.7))
@@ -128,7 +128,7 @@ def tanque(corte=False):
     for y in (-.5,.5): q=box('visor',(2.0,y,1.49),(.34,.40,.08),M,.03); q.rotation_euler=(0,D(32.5),0); O.append(q)
     bpy.context.view_layer.update()
     if corte:
-        CO=mat('corte',(.95,.42,.03),.5,emit=.25); IN=mat('interior',(.55,.53,.44),.85,noisec=2.2)
+        CO=mat('corte',(.62,.10,.025),.55,emit=.12); IN=mat('interior',(.55,.53,.44),.85,noisec=2.2)
         for o in list(O):
             if o.name.startswith('diente'): continue
             b=bmesh.new(); b.from_mesh(o.data); b.transform(o.matrix_world); par=o.name.split('.')[0]
@@ -164,8 +164,8 @@ def cangrejo(parent=None):
 def pina_colada(parent=None):
     """0.26 m de alto"""
     e=link(bpy.data.objects.new('pina_colada',None),parent); m=bpy.data.materials.get('vidrio')
-    if not m: m,k,b,o=newmat('vidrio'); k.l.new(k('MixShader',k.rng(k('Fresnel',1.45),0.,1.,.05,.9),k('BsdfTransparent',(.96,.98,.98)),k('BsdfGlossy',(1.,1.,1.),.02)),o.inputs[0])
-    cr=mat('crema',(.98,.92,.70),.35); lathe('vaso',[(0,0),(.042,0),(.042,.004),(.008,.010),(.008,.035),(.030,.055),(.036,.09),(.027,.125),(.031,.17),(.045,.205),(.043,.205),(.029,.17),(.025,.125),(.034,.09),(.028,.057),(0,.045)],m,48,e); lathe('liquido',[(0,.047),(.0275,.058),(.0332,.09),(.0242,.125),(.0282,.17),(.040,.197),(.030,.212),(0,.222)],cr,48,e)
+    if not m: m,k,b,o=newmat('vidrio'); k.l.new(k('MixShader',k.rng(k('Fresnel',1.45),0.,1.,.02,.55),k('BsdfTransparent',(.98,.99,.99)),k('BsdfGlossy',(1.,1.,1.),.02)),o.inputs[0])
+    cr=mat('crema',(.98,.90,.62),.35,emit=.35); lathe('vaso',[(0,0),(.042,0),(.042,.004),(.008,.010),(.008,.035),(.030,.055),(.036,.09),(.027,.125),(.031,.17),(.045,.205),(.043,.205),(.029,.17),(.025,.125),(.034,.09),(.028,.057),(0,.045)],m,48,e); lathe('liquido',[(0,.047),(.0275,.058),(.0332,.09),(.0242,.125),(.0282,.17),(.040,.197),(.030,.212),(0,.222)],cr,48,e)
     ye=mat('pina',(.98,.68,.05),.45); gr=mat('pina_c',(.42,.33,.06),.7); ho=mat('pina_h',(.05,.28,.05),.5,trans=.2)
     def wedge(r0,r1,mm,w): v=[];f=[];n=10; [v.extend([(math.cos(a)*r1,y,math.sin(a)*r1),(math.cos(a)*r0,y,math.sin(a)*r0)]) for y in (-w,w) for a in [D(20+100*i/n) for i in range(n+1)]]; k=2*(n+1); [f.extend([(2*i,2*i+2,2*i+3,2*i+1),(k+2*i,k+2*i+1,k+2*i+3,k+2*i+2),(2*i,k+2*i,k+2*i+2,2*i+2),(2*i+1,2*i+3,k+2*i+3,k+2*i+1)]) for i in range(n)]; o=mesh('gajo',v,f,mm); o.parent=e; o.location=(.040,0,.195); o.rotation_euler=(0,D(25),D(20)); return o
     wedge(.004,.040,ye,.007); wedge(.040,.046,gr,.0075)
@@ -198,6 +198,12 @@ class Gente:
         with bpy.data.libraries.load(os.path.dirname(G.A)+'/humano.blend') as (a,b): b.objects=list(a.objects)
         s.C={}
         for o in b.objects: c=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',c); s.C[o.name]=c; last=o
+        e=np.array([tuple(x.vertices) for x in last.data.edges]); R=s.C['anda0'].reshape(-1,3); L0=np.linalg.norm(R[e[:,0]]-R[e[:,1]],axis=1)
+        for k in ('salto2','salto3','salto4'):   # vértices sueltos: se llevan al promedio de sus vecinos
+            c=s.C[k].reshape(-1,3); bad=np.zeros(len(c),bool); bad[e[np.linalg.norm(c[e[:,0]]-c[e[:,1]],axis=1)>L0*3+.015].ravel()]=True
+            for _ in range(3): bad[e[bad[e[:,0]]|bad[e[:,1]]].ravel()]=True
+            for _ in range(200):
+                m=np.zeros_like(c); n=np.zeros(len(c)); [np.add.at(m,e[:,a],c[e[:,b]]) for a,b in ((0,1),(1,0))]; [np.add.at(n,e[:,a],1) for a in (0,1)]; c[bad]=(m/np.maximum(n,1)[:,None])[bad]
         s.ob=link(last); s.ob.hide_render=False; s.op=s.ob; s.par(0,0,0)
     def par(s,frio=0.,sal=0.,mojado=0.): s.ob['frio']=float(frio); s.ob['sal']=float(sal); s.ob['mojado']=float(mojado); s.ob.update_tag()
     def pose(s,a,b=None,k=0.,loc=(0,0,0),rz=0.,rx=0.): c=s.C[a] if b is None else s.C[a]*(1-k)+s.C[b]*k; s.ob.data.vertices.foreach_set('co',c); s.ob.data.update(); s.ob.location=loc; s.ob.rotation_euler=(rx,0,rz)
@@ -207,6 +213,6 @@ class Gotas:
         s.n=n; r=np.random.RandomState(seed); a=r.rand(n)*6.283; el=np.radians(r.uniform(48,86,n)); v=r.uniform(1.6,6.2,n)*(.45+.55*r.rand(n)); s.v=np.stack([np.cos(a)*np.cos(el)*v,np.sin(a)*np.cos(el)*v,np.sin(el)*v],1); s.o=np.stack([np.cos(a),np.sin(a),0*a],1)*r.uniform(.15,.5,n)[:,None]; s.dl=r.rand(n)*.16
         m=bpy.data.materials.get('gota')
         if not m: m,k,b,o=newmat('gota'); k.l.new(k('MixShader',k.rng(k('Fresnel',1.33),0.,1.,.10,1.),k('MixShader',.62,k('BsdfTransparent',(.95,1.,.98)),k('BsdfDiffuse',(.90,.97,.96))),k('BsdfGlossy',(1.,1.,1.),.03)),o.inputs[0])
-        b=ball('gota',(0,0,0),1.,m,None,12); G.sc.collection.objects.unlink(b); s.ob=scatter('gotas%d'%seed,[b],np.zeros((n,3)),.006+.030*r.rand(n)**3.5,seed=seed)
+        b=ball('gota',(0,0,0),1.,m,None,12); G.sc.collection.objects.unlink(b); s.ob=scatter('gotas%d'%seed,[b],np.zeros((n,3)),.004+.017*r.rand(n)**3,seed=seed)
     def set(s,q,org,zs,k=1.):
         t=np.maximum(0,q-s.dl)[:,None]; P=np.asarray(org)+s.o+s.v*k*t+np.array([0,0,-4.9])*t*t; P[(q-s.dl<=0)|(P[:,2]<zs-.02)]=(0,0,-90); s.ob.data.vertices.foreach_set('co',P.astype(np.float32).ravel()); s.ob.data.update()
