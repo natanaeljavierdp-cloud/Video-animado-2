@@ -39,6 +39,7 @@ def texmat(name,tex,scale=1,rough_mul=1,tint=None,coat=0,bump=1,obj=True,base_mu
 def emat(name,col,s,img_=None):
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=N(m,'ShaderNodeOutputMaterial'); e=N(m,'ShaderNodeEmission'); e.name='E'
     e.inputs[0].default_value=(*col,1); e.inputs[1].default_value=s; L(m,e.outputs[0],o.inputs[0])
+    if name in('aro','tapa','k','es','ruta','pin','polvo','lz','cdx','cd'): m.cycles.emission_sampling='NONE'
     if img_: 
         x=N(m,'ShaderNodeTexImage',image=img(img_)); L(m,x.outputs[0],e.inputs[0])
         if x.image.depth==32:

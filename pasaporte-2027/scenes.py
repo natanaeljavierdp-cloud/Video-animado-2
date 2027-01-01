@@ -37,7 +37,7 @@ def s1(W):
     box('vid',(.02,.9,.75),(.98,.35,top+.38),M['glass'],.004); box('vid2',(.02,.9,.75),(-.98,.35,top+.38),M['glass'],.004)
     mo=box('monitor',(.62,.03,.4),(.62,.62,top+.36),mat('neg',(.01,.01,.012),.3),.012); mo.rotation_euler=(-.1,0,-.35); pl=plane('pt',.58,.3625,emat('scr',(1,1,1),1.6,f'{ART}/screen.png'),(0,-.0165,0),(math.pi/2,0,0)); par(pl,mo); cyl('pie',.02,.2,(.62,.64,top),M['steel'],16); cyl('pie2',.1,.012,(.62,.64,top),M['steel'])
     fu=flag('us',.62,1.25,(-.72,.62,top-.05),.05,1,2)
-    lamp=area((.7,-.5,2.5),(0,0,top),.6,24,(1,.95,.88)); area((-1.4,.7,2.1),(0,0,top),.5,20,(.45,.65,1)); area((1.5,.6,1.5),(0,0,top+.05),.3,3.5,(1,.25,.2))
+    lamp=area((.7,-.5,2.5),(0,0,top),.6,40,(1,.95,.88)); area((-1.4,.7,2.1),(0,0,top),.5,20,(.45,.65,1)); area((1.5,.6,1.5),(0,0,top+.05),.3,3.5,(1,.25,.2))
     world('entrance_hall',.18,1.2)
     dk=passport('xx',scale=K); P={c:passport(c,scale=K) for c in('mx','ar','br')}
     rest={'mx':((-.125,.19),.14),'ar':((.135,-.01),-.12),'br':((-.105,-.225),.08)}
@@ -45,7 +45,7 @@ def s1(W):
     dec={c:decal(P[c],f'{ART}/stamp.png',.80,.354,(0,.02),.2) for c in P}
     st=empty('sello'); sb=mat('goma',(.35,.01,.012),.5); wd=mat('mango',(.012,.013,.016),.22,coat=.8)
     par(box('bl',(.83*K,.37*K,.03),(0,0,.018),sb,.004),st); par(box('bl2',(.87*K,.41*K,.035),(0,0,.05),M['steel'],.006),st); par(lathe('ma',[(.03,.065),(.019,.09),(.017,.14),(.03,.175),(.036,.2),(.03,.225),(.012,.238)],wd,32),st)
-    cam=camera(38,1.1); cam.data.dof.aperture_fstop=.9
+    cam=camera(38,1.1); cam.data.dof.aperture_fstop=2.4
     B=Bake(); B.add(dk,*P.values(),st,cam); B.hid(*dec.values()); h0=top+.0085
     def drop(t,t0,z0,d=.26):
         x=cl((t-t0)/d); z=z0*(1-x*x)
@@ -73,7 +73,7 @@ def s1(W):
         sh=sum(math.exp(-(t-h)*10)*math.sin((t-h)*75) for h in(.46,*hit.values()) if t>=h)*.006
         loc=path(t,[(0,(.34,-.92,top+.62)),(2.0,(.12,-.76,top+.50)),(3.4,(-.03,-.74,top+.52)),(4.5,(-.10,-.72,top+.84)),(5.9,(.10,-.72,top+.88)),(7.6,(.0,-.74,top+1.02))])
         tg=path(t,[(0,(0,.10,top+.06)),(2,(0,.08,top+.045)),(3.4,(-.01,.08,top+.04)),(4.5,(-.03,.09,top+.03)),(5.9,(.03,.05,top+.03)),(7.6,(0,.05,top+.03))])
-        look(cam,(loc[0]+sh,loc[1],loc[2]+sh*1.3),(tg[0],tg[1],tg[2]+sh),math.sin(t*.9)*.7,focus=(V3(loc)-V3((0,-.02,top))).length)
+        look(cam,(loc[0]+sh,loc[1],loc[2]+sh*1.3),(tg[0],tg[1],tg[2]+sh),math.sin(t*.9)*.7,focus=(V3((0,-.02 if t<3.6 else .03,top))-V3(loc)).dot((V3(tg)-V3(loc)).normalized()))
     return B,upd
 # --------------- S2a exterior del aeropuerto
 def s2a(W):
@@ -158,12 +158,12 @@ def maplight(k=1): area((-6,-6,9),(0,0,0),5,900*k,(.6,.75,1)); area((7,4,7),(0,0
 def s2b(W):
     mp=Map(); maplight(); B=Bake(); mp.bake(B); cam=B.add(camera(40)); t0=W[24][0]+1.15
     order='MEX GTM BLZ HND SLV NIC CRI PAN CUB HTI DOM PRI COL VEN ECU PER BOL BRA PRY URY ARG CHL'.split()
-    pal=[(.30,.52,.95),(.62,.76,1),(.42,.62,.98)]
+    pal=[(.10,.30,.95),(.30,.55,1),(.16,.40,1)]
     for i,c in enumerate(order): mp.color(c,pal[i%3])
     mp.color('USA',ICE)
     def upd(t):
         for i,c in enumerate(order):
-            a=t0+.45+i*.115; v=eo(t,a,a+.35); fl=math.exp(-max(0,t-a)*5)*(t>=a); mp.set(c,v*(.82+.18*math.sin(t*2.2+i)),.17,fl*.45,2.2)
+            a=t0+.45+i*.115; v=eo(t,a,a+.35); fl=math.exp(-max(0,t-a)*5)*(t>=a); mp.set(c,v*(.82+.18*math.sin(t*2.2+i)),.20,fl*.45,3.4)
         mp.set('USA',.0)
         look(cam,path(t,[(t0-.5,(.2,-3.2,23)),(t0+1.6,(.35,-4.6,15.6)),(15.3,(.95,-3.2,12.6))]),path(t,[(t0-.5,(.9,-1.0,0)),(t0+1.6,(1.0,-1.25,0)),(15.3,(1.0,-.55,0))]),path(t,[(t0-.5,14.),(t0+1.6,0.),(15.3,-3.)]))
     return B,upd
@@ -184,9 +184,9 @@ def s3(W):
         for c in mp.C: mp.set(c,.34,.10,0,1.4)
         mp.set('DOM',lerp(1,.34,ss(t,tb-.3,tb+.3)),.5,0,5); mp.set('BOL',eo(t,tb-.35,tb+.1),.42,math.exp(-max(0,t-tb+.3)*4)*(t>tb-.3)*.4,5)
         for c,(R,P,Fg,ds,t0,sc,x,y) in sites.items():
-            g=back(t,t0+.1,t0+.65,1.2); R.scale=(sc*max(.001,g),)*3; P.rotation_euler=(0,0,lerp(-2.6,-.16,eo(t,t0+.1,t0+1.1))+.20*math.sin((t-t0)*1.25))
+            gone=ss(t,tb+.02,tb+.40) if c=='do' else 0; g=back(t,t0+.1,t0+.65,1.2)*(1-gone); R.scale=(sc*max(.001,g),)*3; P.rotation_euler=(0,0,lerp(-2.6,-.16,eo(t,t0+.1,t0+1.1))+.20*math.sin((t-t0)*1.25))
             for o,f,a,i in ds:
-                s=t0+.55+i*.085; u=ss(t,s,s+(2.3 if c=='do' else 1.7)); u=cl(u); o.data.bevel_factor_end=u; p=f(u); q=f(min(1,u+.01)) ; d=(f(u+.01)-f(u)); a.location=p; orient(a,d); k=1 if .02<u<.995 else .0001; a.scale=(sc*.085*k,)*3
+                s=t0+.55+i*.085; u=ss(t,s,s+(2.3 if c=='do' else 1.7)); u=cl(u)*(1-gone); o.data.bevel_factor_end=u; p=f(u); q=f(min(1,u+.01)) ; d=(f(u+.01)-f(u)); a.location=p; orient(a,d); k=1 if .02<u<.995 else .0001; a.scale=(sc*.085*k,)*3
         D=sites['do'];Bo=sites['bo']
         def cm(S,dx,dy,dz,tz): x,y,sc=S[6],S[7],S[5]; return (x+dx*sc,y+dy*sc,dz*sc),(x+.0*sc,y,tz*sc)
         a0,b0=(1.0,-3.0,12.4),(1.0,-.7,0); a1,b1=cm(D,.55,-5.2,2.9,1.08); a2,b2=cm(D,-.75,-5.0,2.2,1.10); a3,b3=cm(Bo,.9,-5.4,3.2,1.08); a4,b4=cm(Bo,-.35,-4.9,2.2,1.10)
@@ -253,7 +253,7 @@ def stadium():
     ca=me.color_attributes.new('c','FLOAT_COLOR','POINT'); pal=np.array([[.05,.07,.11],[.28,.3,.34],[.25,.02,.02],[.02,.06,.16],[.10,.16,.26]]); cc=pal[rng.integers(0,5,M)]*rng.uniform(.5,1.3,(M,1)); fl=rng.random(M)<.016; cc[fl]=[9,10,12]; ca.data.foreach_set('color',np.repeat(np.c_[cc,np.ones(M)],4,0).ravel())
     cm=mat('pub',rough=.9); at=N(cm,'ShaderNodeVertexColor',layer_name='c'); b=cm.node_tree.nodes['Principled BSDF']; L(cm,at.outputs[0],b.inputs['Base Color']); L(cm,at.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.14; me.materials.append(cm); link(bpy.data.objects.new('publico',me))
     steel=mat('ace',(.2,.22,.26),.4,.8); lm=emat('foco',(.85,.93,1),26); beam=bpy.data.materials.new('haz'); beam.use_nodes=True; beam.node_tree.nodes.clear(); o=N(beam,'ShaderNodeOutputMaterial'); em=N(beam,'ShaderNodeEmission'); em.inputs[0].default_value=(.55,.72,1,1); tr=N(beam,'ShaderNodeBsdfTransparent'); ad=N(beam,'ShaderNodeAddShader'); uv=N(beam,'ShaderNodeTexCoord'); se=N(beam,'ShaderNodeSeparateXYZ'); L(beam,uv.outputs['UV'],se.inputs[0]); lw=N(beam,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5
-    mm=N(beam,'ShaderNodeMath',operation='POWER'); mm.inputs[1].default_value=2.2; L(beam,se.outputs[1],mm.inputs[0]); m2=N(beam,'ShaderNodeMath',operation='SUBTRACT'); m2.inputs[0].default_value=1; L(beam,lw.outputs['Facing'],m2.inputs[1]); m3=N(beam,'ShaderNodeMath',operation='POWER'); m3.inputs[1].default_value=2.0; L(beam,m2.outputs[0],m3.inputs[0]); m4=N(beam,'ShaderNodeMath',operation='MULTIPLY'); L(beam,mm.outputs[0],m4.inputs[0]); L(beam,m3.outputs[0],m4.inputs[1]); m5=N(beam,'ShaderNodeMath',operation='MULTIPLY'); m5.inputs[1].default_value=.8; L(beam,m4.outputs[0],m5.inputs[0]); L(beam,m5.outputs[0],em.inputs[1]); L(beam,em.outputs[0],ad.inputs[0]); L(beam,tr.outputs[0],ad.inputs[1]); L(beam,ad.outputs[0],o.inputs[0])
+    mm=N(beam,'ShaderNodeMath',operation='POWER'); mm.inputs[1].default_value=2.2; L(beam,se.outputs[1],mm.inputs[0]); m2=N(beam,'ShaderNodeMath',operation='SUBTRACT'); m2.inputs[0].default_value=1; L(beam,lw.outputs['Facing'],m2.inputs[1]); m3=N(beam,'ShaderNodeMath',operation='POWER'); m3.inputs[1].default_value=2.0; L(beam,m2.outputs[0],m3.inputs[0]); m4=N(beam,'ShaderNodeMath',operation='MULTIPLY'); L(beam,mm.outputs[0],m4.inputs[0]); L(beam,m3.outputs[0],m4.inputs[1]); m5=N(beam,'ShaderNodeMath',operation='MULTIPLY'); m5.inputs[1].default_value=2.6; L(beam,m4.outputs[0],m5.inputs[0]); L(beam,m5.outputs[0],em.inputs[1]); L(beam,em.outputs[0],ad.inputs[0]); L(beam,tr.outputs[0],ad.inputs[1]); L(beam,ad.outputs[0],o.inputs[0])
     tw=[]
     def cone(p,t,r):
         d=V3(t)-V3(p); n=40; v=[(0.35*math.cos(2*math.pi*i/n),.35*math.sin(2*math.pi*i/n),0) for i in range(n)]+[(r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n),-d.length) for i in range(n)]
@@ -268,7 +268,7 @@ def stadium():
     return dict(lm=lm,beam=em,beamk=m5.inputs[1],led=strip,cones=tw)
 def s5(W):
     G=stadium(); world(None,col=(.0012,.0028,.007)); k=3.1
-    A=passport('ar',(-1.95,0,.42),k,True); R=passport('br',(1.95,0,.42),k,True); fa=flag('ar',4.6,8.6,(-6.0,3.6,.0),.07,.8,0); fb=flag('br',4.6,8.6,(1.9,3.6,.0),.07,.8,2.3)
+    A=passport('ar',(-1.95,0,.42),k,True); R=passport('br',(1.95,0,.42),k,True); fa=flag('ar',4.25,8.5,(-4.95,3.6,.0),.07,.8,0); fb=flag('br',4.25,8.5,(.62,3.6,.0),.07,.8,2.3)
     ka=area((-7,-10,10),(-1.9,0,2.3),3,1500,(1,.97,.93)); kb=area((7,-10,10),(1.9,0,2.3),3,1500,(1,.97,.93)); ra=spot((-11,12,15),(-1.9,0,2),30,9000,(.45,.68,1),.5,.5); rb=spot((11,12,15),(1.9,0,2),30,9000,(1,.35,.28),.5,.5); area((0,-2,16),(0,4,0),5,1800,(.7,.84,1)); area((0,-6,5),(0,5,7.5),3,620,(1,1,1))
     cam=camera(34,None); B=Bake(); B.add(A,R,cam); t0=W[65][0]-.3; ta=W[73][0]; tb=W[75][0]; tc=W[77][0]
     def upd(t):
@@ -292,7 +292,7 @@ def s6(W):
     t0=W[86][0]-.25; t1=t0+.55; base=[2600,2600,1800]
     def upd(t):
         fl=1-cl((t-t0)/.38); fl=fl*(.55+.45*(math.sin(t*95)>0)) if 0<fl<1 else fl
-        E.default_value=26*fl+.05; G['beamk'].default_value=.8*fl; led.default_value=3.5*fl+.35
+        E.default_value=26*fl+.05; G['beamk'].default_value=2.6*fl; led.default_value=3.5*fl+.35
         for l,b in zip(off,base): l.data.energy=b*fl+.001
         on=ss(t,t1+.1,t1+.28); top.data.energy=24000*on+.001; rim.data.energy=170*ss(t,t1+.3,t1+1.6)+.001; k1.default_value=.8*on
         P.rotation_euler=(0,0,lerp(-.35,.28,cl((t-t0)/3.6)))
@@ -323,12 +323,14 @@ def s7a(W):
     ws=world('qwantani_dusk_2_puresky',.32,2.6); skycam([(0,(.95,.46,.24)),(.15,(.95,.46,.24)),(.24,(.42,.24,.30)),(.42,(.075,.11,.26)),(.75,(.012,.032,.095)),(1,(.006,.018,.06))],1.0)
     d=(V3(ac)-V3(ca)).normalized(); D=V3((d.x,d.y,0)); Rr=V3((d.y,-d.x,0)); O=V3((ca[0],ca[1],zc)); yaw=math.atan2(-d.x,d.y); sun(tuple(Rr*.86+D*.30+V3((0,0,-.34))),4.0,(1,.66,.40),1.2)
     pt=lambda x,y,z:tuple(O+Rr*x+D*y+V3((0,0,z)))
-    P=passport('cl',pt(.62,7,-1.9),2.0,True); F=flag('cl',5.4,7.0,pt(-2.55,11,-3.55),.075,.8,1,yaw)
+    P=passport('cl',pt(.62,7,-1.9),2.0,True); P0=passport('xx',pt(.62,7,-1.9),2.0,True); F=flag('cl',5.4,7.0,pt(-2.55,11,-3.55),.075,.8,1,yaw)
     key=area(pt(-2.4,1.2,2.6),pt(.6,7,-.6),1.6,330,(1,.94,.87)); ba=area(pt(3.6,9.6,2.2),pt(.6,7,-.5),1.2,420,(.6,.78,1)); fk=area(pt(-1,3,4),pt(0,11,2.4),2.5,300,(1,.93,.86))
-    cam=camera(36); B=Bake(); B.add(cam,P); t0=W[96][0]-.3; tr=W[106][0]; bg=S().world.node_tree.nodes['Background'].inputs[1]
+    cam=camera(36); B=Bake(); B.add(cam,P,P0,F); t0=W[96][0]-.3; tr=W[106][0]; bg=S().world.node_tree.nodes['Background'].inputs[1]
     for l in(key,ba,fk): B.val(l.data,'energy')
     def upd(t):
-        r=eo(t,tr-.45,tr+.55,4); P.rotation_euler=(0,0,yaw+lerp(math.pi*.86,.10,r)+.16*math.sin((t-tr)*.9)*(t>tr)); P.location=pt(lerp(.3,.62,r),7,lerp(-1.3,-1.9,r)+.05*math.sin(t*1.7)); k=lerp(.10,1,r); key.data.energy=330*k; ba.data.energy=420; fk.data.energy=300*lerp(.35,1,r)
+        r=ss(t,tr-.42,tr+.42); an=lerp(.34*math.sin((t-t0)*.9-.9),math.pi*2+.10,r)+.16*math.sin((t-tr)*.9)*(t>tr)*cl(t-tr-.3); q=pt(lerp(.05,.62,r),7,lerp(-1.05,-1.9,r)+.05*math.sin(t*1.7)); far=pt(0,-60,-30)
+        new=an>math.pi/2; P.location=q if new else far; P0.location=far if new else q; P.rotation_euler=P0.rotation_euler=(0,0,yaw+an); k=lerp(.34,1,r); key.data.energy=330*k; ba.data.energy=420; fk.data.energy=185
+        F.location=pt(-2.55,11,-3.55-7.5*(1-eo(t,tr-.30,tr+.75,3)))
         look(cam,path(t,[(t0-.1,pt(-3.2,-3.6,.9)),(tr-.4,pt(-1.0,-1.3,.2)),(tr+.9,pt(.0,-.4,-.15)),(50.9,pt(.9,-1.1,.05))]),path(t,[(t0-.1,pt(-.6,9,2.2)),(tr-.4,pt(-.1,8,1.0)),(tr+.9,pt(0,7,.55)),(50.9,pt(-.05,7,.62))]),path(t,[(t0,-4.),(tr,0.),(50.9,1.2)]))
     return B,upd
 # --------------- S7b ruta Chile→EE. UU.
@@ -360,22 +362,22 @@ def s7c(W):
     def upd(t):
         op=ss(t,t0+.25,t0+1.15)
         for h,s in hj: h.rotation_euler=(0,0,-s*1.5*op)
-        y=lerp(-.9,5.4,ss(t,t0+.5,56.9)*.92+.08*cl((t-t0)/3)); z=lerp(1.35,1.75,ss(t,t0,56)); look(cam,(lerp(.22,0,ss(t,t0,t0+1)),y,z),(0,y+5,lerp(1.62,2.35,ss(t,t0+.4,56.3))))
+        y=lerp(-.9,1.78,ss(t,t0+.3,56.9)*.85+.15*cl((t-t0)/3)); z=lerp(1.35,1.75,ss(t,t0,56)); look(cam,(lerp(.22,0,ss(t,t0,t0+1)),y,z),(0,y+5,lerp(1.62,1.95,ss(t,t0+.4,56.3))))
         P.location=(lerp(.06,.0,cl(t-t0)),y+1.75,z-.50+.012*math.sin(t*2.4)); P.rotation_euler=(-.12,0,.22*math.sin((t-t0)*1.4+.6))
     return B,upd
 # --------------- S8 pregunta final
 def s8(W):
-    fl=mat('suelo',(.006,.014,.032),.13,coat=.6); box('s',(60,60,.2),(0,0,-.1),fl); bk=mat('bk',(.004,.012,.032),.6); world('studio_small_09',.16,1,cam=(.0022,.0075,.021))
+    fl=mat('suelo',(.006,.014,.032),.13,coat=.6); box('s',(60,60,.2),(0,0,-.1),fl); bk=mat('bk',(.004,.012,.032),.6); world(None,col=(.0026,.0085,.0235))
     for i,x in enumerate((-4.6,-3.2,3.2,4.6)): strip_light((x,7+(i%2),3),(.05,.05,6),(1,.03,.03) if x>0 else (.4,.62,1),2.6)
     gl=lathe('halo',[(2.3,0),(2.35,.03)],emat('ha',(.4,.62,1),2.2),128,cap=False); gl.rotation_euler=(math.pi/2,0,0); gl.location=(0,5.5,2.2)
     d1=lathe('d1',[(.72,0),(.72,.10),(.70,.12)],mat('pd',(.02,.045,.10),.2,coat=.6),80); d1.location=(-.72,0,0); d2=lathe('d2',[(1.02,0),(1.02,.10),(1.0,.12)],bpy.data.materials['pd'],80); d2.location=(.82,.55,0)
     l1=lathe('l1',[(.735,.05),(.737,.065)],emat('r1',(1,.03,.03),11),80,cap=False); l1.location=d1.location; l2=lathe('l2',[(1.035,.05),(1.037,.065)],emat('r2',(.4,.62,1),8),80,cap=False); l2.location=d2.location
     C=passport('cl',(-.72,0,.14),1,True); ring=empty('carro',(.82,.55,.14)); R=[]
     for i,c in enumerate(('mx','br','ar','do','bo')): a=2*math.pi*i/5; p=passport(c,(0,0,0),.82,True); p.parent=ring; R.append((p,a))
-    area((-2.6,-4,4.2),(-.5,0,.9),1.6,270,(1,.96,.9)); area((3.2,-3.4,3.6),(.8,.4,.8),1.6,270,(1,.97,.94)); area((0,4,4.5),(0,.3,.8),2.5,260,(.45,.65,1)); area((-3.5,2.5,2),(-.7,0,.8),1,90,(1,.3,.25))
+    area((-2.6,-4,4.2),(-.5,0,.9),1.6,270,(1,.96,.9)); area((3.2,-3.4,3.6),(.8,.4,.8),1.6,270,(1,.97,.94)); bl_=area((0,4,4.5),(0,.3,.8),2.5,300,(.45,.65,1)); bl_.visible_glossy=False; rl=area((-3.5,2.5,2),(-.7,0,.8),1,60,(1,.3,.25)); rl.visible_glossy=False
     rng=random.Random(2); dust=[]
-    dm=emat('polvo',(1,.85,.6),5)
-    for i in range(70): b=ball('p',rng.uniform(.003,.008),(rng.uniform(-2.2,2.2),rng.uniform(-2,2.5),rng.uniform(.1,3.6)),dm,6); dust.append((b,rng.random()*6))
+    dm=emat('polvo',(1,.80,.5),1.3)
+    for i in range(70): b=ball('p',rng.uniform(.002,.0048),(rng.uniform(-2.2,2.2),rng.uniform(-2,2.5),rng.uniform(.1,3.6)),dm,6); dust.append((b,rng.random()*6))
     cam=camera(40,None); B=Bake(); B.add(cam,C,ring,*[p for p,_ in R],*[b for b,_ in dust]); base=[b.location.copy() for b,_ in dust]; E1=l1.data.materials[0].node_tree.nodes['E'].inputs[1]; E2=l2.data.materials[0].node_tree.nodes['E'].inputs[1]; B.val(E1,'default_value'); B.val(E2,'default_value'); t0=W[128][0]-.3; tq=W[136][0]; tc=W[139][0]; to=W[146][0]
     def upd(t):
         s1_=ss(t,tc-.1,tc+.4)*(1-ss(t,to-.1,to+.4)); s2_=ss(t,to-.1,to+.4); k=1+.11*s1_; C.scale=(k,)*3; C.rotation_euler=(0,0,.22+.30*math.sin((t-t0)*1.05)-.1); C.location.z=.14+.05*s1_+.012*math.sin(t*2); E1.default_value=2.6+6*s1_; E2.default_value=2.2+6*s2_
