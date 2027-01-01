@@ -226,7 +226,7 @@ def s4(W):
             if t>tm: v=ss(t,tm,t9-.05)*.85+.15*cl((t-tm)/(t9-tm)); p=(1.55,1.2,lerp(2.26,H+1.9,v)+max(0,t-t9)**1.5*5.5)
         av.location=p; av.rotation_euler=(ang,0,max(0,t-tm)*.9*(t<99))
         g=max(.012,(p[2]-1.55)*(t>tm)) if t>tm-.05 else .012; g=min(H,g*lerp(.6,1,cl((t-tm)/.5)))
-        mx_[1].scale=(1,1,g); mx_[1].location.z=g/2
+        kx=1 if t>tm-.02 else .001; mx_[1].scale=(kx,kx,g); mx_[1].location.z=g/2
         for c in can: c.scale=(1,1,g/H); c.location.z=g/2
         cap.location=(1.55,1.2,g+.02); ring.location=(1.55,1.2,g+.03); q=t-t9; ring.scale=((1+max(0,q)*4)*(1 if t>tm else .0001),)*2+(1,); cap.scale=(1 if t>tm else .0001,)*3; s=1 if g>1.05 else .001
         mx_[3].location.z=g-.55; mx_[3].scale=(s,)*3; s=max(.001,back(t,t9-.06,t9+.22,2)); mx_[4].location.z=g-1.25; mx_[4].scale=(s,)*3
@@ -253,7 +253,7 @@ def stadium():
     ca=me.color_attributes.new('c','FLOAT_COLOR','POINT'); pal=np.array([[.05,.07,.11],[.28,.3,.34],[.25,.02,.02],[.02,.06,.16],[.10,.16,.26]]); cc=pal[rng.integers(0,5,M)]*rng.uniform(.5,1.3,(M,1)); fl=rng.random(M)<.016; cc[fl]=[9,10,12]; ca.data.foreach_set('color',np.repeat(np.c_[cc,np.ones(M)],4,0).ravel())
     cm=mat('pub',rough=.9); at=N(cm,'ShaderNodeVertexColor',layer_name='c'); b=cm.node_tree.nodes['Principled BSDF']; L(cm,at.outputs[0],b.inputs['Base Color']); L(cm,at.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.14; me.materials.append(cm); link(bpy.data.objects.new('publico',me))
     steel=mat('ace',(.2,.22,.26),.4,.8); lm=emat('foco',(.85,.93,1),26); beam=bpy.data.materials.new('haz'); beam.use_nodes=True; beam.node_tree.nodes.clear(); o=N(beam,'ShaderNodeOutputMaterial'); em=N(beam,'ShaderNodeEmission'); em.inputs[0].default_value=(.55,.72,1,1); tr=N(beam,'ShaderNodeBsdfTransparent'); ad=N(beam,'ShaderNodeAddShader'); uv=N(beam,'ShaderNodeTexCoord'); se=N(beam,'ShaderNodeSeparateXYZ'); L(beam,uv.outputs['UV'],se.inputs[0]); lw=N(beam,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5
-    mm=N(beam,'ShaderNodeMath',operation='POWER'); mm.inputs[1].default_value=2.2; L(beam,se.outputs[1],mm.inputs[0]); m2=N(beam,'ShaderNodeMath',operation='SUBTRACT'); m2.inputs[0].default_value=1; L(beam,lw.outputs['Facing'],m2.inputs[1]); m3=N(beam,'ShaderNodeMath',operation='POWER'); m3.inputs[1].default_value=2.0; L(beam,m2.outputs[0],m3.inputs[0]); m4=N(beam,'ShaderNodeMath',operation='MULTIPLY'); L(beam,mm.outputs[0],m4.inputs[0]); L(beam,m3.outputs[0],m4.inputs[1]); m5=N(beam,'ShaderNodeMath',operation='MULTIPLY'); m5.inputs[1].default_value=2.6; L(beam,m4.outputs[0],m5.inputs[0]); L(beam,m5.outputs[0],em.inputs[1]); L(beam,em.outputs[0],ad.inputs[0]); L(beam,tr.outputs[0],ad.inputs[1]); L(beam,ad.outputs[0],o.inputs[0])
+    mm=N(beam,'ShaderNodeMath',operation='POWER'); mm.inputs[1].default_value=2.2; L(beam,se.outputs[1],mm.inputs[0]); m2=N(beam,'ShaderNodeMath',operation='SUBTRACT'); m2.inputs[0].default_value=1; L(beam,lw.outputs['Facing'],m2.inputs[1]); m3=N(beam,'ShaderNodeMath',operation='POWER'); m3.inputs[1].default_value=2.0; L(beam,m2.outputs[0],m3.inputs[0]); m4=N(beam,'ShaderNodeMath',operation='MULTIPLY'); L(beam,mm.outputs[0],m4.inputs[0]); L(beam,m3.outputs[0],m4.inputs[1]); m5=N(beam,'ShaderNodeMath',operation='MULTIPLY'); m5.inputs[1].default_value=1.0; L(beam,m4.outputs[0],m5.inputs[0]); L(beam,m5.outputs[0],em.inputs[1]); L(beam,em.outputs[0],ad.inputs[0]); L(beam,tr.outputs[0],ad.inputs[1]); L(beam,ad.outputs[0],o.inputs[0])
     tw=[]
     def cone(p,t,r):
         d=V3(t)-V3(p); n=40; v=[(0.35*math.cos(2*math.pi*i/n),.35*math.sin(2*math.pi*i/n),0) for i in range(n)]+[(r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n),-d.length) for i in range(n)]
@@ -293,7 +293,7 @@ def s6(W):
     t0=W[86][0]-.25; t1=t0+.55; base=[2600,2600,1800]
     def upd(t):
         fl=1-cl((t-t0)/.38); fl=fl*(.55+.45*(math.sin(t*95)>0)) if 0<fl<1 else fl
-        E.default_value=26*fl+.05; G['beamk'].default_value=2.6*fl; led.default_value=3.5*fl+.35
+        E.default_value=26*fl+.05; G['beamk'].default_value=1.0*fl; led.default_value=3.5*fl+.35
         for l,b in zip(off,base): l.data.energy=b*fl+.001
         on=ss(t,t1+.1,t1+.28); top.data.energy=24000*on+.001; rim.data.energy=170*ss(t,t1+.3,t1+1.6)+.001; k1.default_value=.8*on
         P.rotation_euler=(0,0,lerp(-.35,.28,cl((t-t0)/3.6)))
@@ -357,7 +357,7 @@ def s7c(W):
     hj=[]
     for s in(-1,1):
         h=empty('hoja',(s*.69,y0+.1,0)); g=box('g',(.67,.025,1.75),(-s*.335,0,1.15),gl,.008); par(g,h); par(box('gr',(.02,.03,1.75),(-s*.66,0,1.15),emat('bo',(.5,.85,1),3)),h); hj.append((h,s))
-    plane('eu',5.4,.9,emat('sgu',(1,1,1),1.5,f'{ART}/sign_eeuu.png'),(0,14.85,5.6),(math.pi/2,0,0)); fu=flag('us',2.5,4.2,(.75,11.5,0),.06,.9,1); f2=flag('us',2.5,4.2,(-3.1,11.9,0),.06,.9,3)
+    box('deu',(2.1,.2,.40),(0,y0+.1,3.08),ng,.03); plane('eu',1.95,.325,emat('sgu',(1,1,1),1.5,f'{ART}/sign_eeuu.png'),(0,y0-.005,3.08),(math.pi/2,0,0)); fu=flag('us',2.5,4.2,(.75,11.5,0),.06,.9,1); f2=flag('us',2.5,4.2,(-3.1,11.9,0),.06,.9,3)
     area((0,8.5,5.5),(0,12,2.6),2.5,520); area((0,1.5,4.6),(0,5,1),2,240,(.8,.9,1)); box('carte',(5.7,.2,1.15),(0,15,5.6),M['navy'],.03); world('entrance_hall',.2,1.2)
     P=passport('cl',(0,0,0),.34,True); area((.9,1.0,2.6),(0,2.5,1.4),.6,22,(1,.95,.9)); cam=camera(30); cam.data.dof.use_dof=False; B.add(cam,P,*[h for h,_ in hj]); t0=W[121][0]; t1=W[123][0]
     def upd(t):
