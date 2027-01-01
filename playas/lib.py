@@ -70,7 +70,7 @@ def water_mat(kind):
     h=k.m('ADD',n1,k.m('MULTIPLY',n2,.28)); nr=k.bump(h,st,.16 if rio else .34)
     c=k.ramp(k.m('DIVIDE',pr,8.),RAMPS[kind]); pat=k.noise(k.sc(p,.02),1.,5.); c=k.mix(k.rng(pat,.50,.72,0.,.38,True) if not rio else 0.,c,k.mix(1.,c,(.35,.55,.62),'MULTIPLY'))   # manchas de fondo
     # red de luz del sol sobre el fondo
-    vq=k('TexVoronoi',k('VectorMath',k.sc(p,.9),k('CombineXYZ',k.m('MULTIPLY',n1,1.6),k.m('MULTIPLY',n2,1.2),k.m('MULTIPLY',T,.25)),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); ca=k.m('MULTIPLY',k.rng(vq.outputs[0],0.,.16,1.,0.,True),k.rng(pr,.15,2.6,.55 if not rio else .16,0.)); ca=k.m('MULTIPLY',ca,k.rng(cam,4.,90.,1.,0.)); c=k.mix(ca,c,(.85,1.,.92),'SCREEN')
+    vq=k('TexVoronoi',k('VectorMath',k.sc(p,.9),k('CombineXYZ',k.m('MULTIPLY',n1,1.6),k.m('MULTIPLY',n2,1.2),k.m('MULTIPLY',T,.25)),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); ca=k.m('MULTIPLY',k.rng(vq.outputs[0],0.,.16,1.,0.,True),k.rng(pr,.15,2.6,.30 if not rio else .16,0.)); ca=k.m('MULTIPLY',ca,k.rng(cam,4.,90.,1.,0.)); c=k.mix(ca,c,(.85,1.,.92),'SCREEN')
     dif=k('BsdfDiffuse',c); tr=k('BsdfTransparent',k.ramp(k.m('DIVIDE',pr,1.6),[(0,(.98,1.,.99)),(1,(.50,.88,.82))] if not rio else [(0,(.97,1.,.97)),(1,(.42,.74,.56))])); f=k.m('SUBTRACT',1.,k.m('EXPONENT',k.m('MULTIPLY',pr,-1.05 if not rio else -1.5)),cl=True); body=k('MixShader',f,tr,dif)
     fr=k('Fresnel',1.33,nr); gl=k('BsdfGlossy',(1.,1.,1.),k.rng(cam,5.,400.,.05,.16)); k.l.new(nr,k.n[-1].inputs['Normal']); sh=k('MixShader',k.m('MINIMUM',fr,.62),body,gl)
     # espuma
@@ -171,7 +171,7 @@ class Rotulo:
             for i,tx in enumerate(FLG[code]):
                 o=text(tx,(0,0,0),1.,fr,rot=(0,0,0),ext=.03,parent=s.e); q=text(tx,(0,0,-.10),1.,sd,rot=(0,0,0),ext=.085,parent=o); q.data.offset=.022; s.L.append(o)
         s.f=None
-        if bandera: s.f=Flag(code,w=1.,seed=.3); s.r=link(bpy.data.objects.new('asta',None)); s.r.parent=s.e; s.f.ob.parent=s.r; s.p=tube('asta',[(0,0,-.9),(0,0,.86)],.018,mat('metal_asta',(.8,.8,.82),.25,1.),12,s.r); s.b=lathe('bola',[(0,-.03),(.02,-.022),(.03,0),(.02,.022),(0,.03)],mat('oro',(1.,.62,.16),.2,1.),16,s.r,(0,0,.88))
+        if bandera: s.f=Flag(code,w=1.,seed=.3); s.r=link(bpy.data.objects.new('asta',None)); s.r.parent=s.e; s.f.ob.parent=s.r; s.p=tube('asta',[(0,0,-.9),(0,0,.70)],.018,mat('metal_asta',(.8,.8,.82),.25,1.),12,s.r); s.b=lathe('bola',[(0,-.03),(.02,-.022),(.03,0),(.02,.022),(0,.03)],mat('oro',(1.,.62,.16),.2,1.),16,s.r,(0,0,.72))
     def set(s,t,lens,ny=640,fy=930,nw=900,fw=430,k=1.,sway=1.,fx=540):
         """ny: altura en píxeles del nombre; fy: de la bandera; k: escala de entrada"""
         px=s.dist*36/lens/1920; s.e.location=(0,0,-s.dist); s.e.scale=(max(k,.001),)*3; sw=math.sin(t*1.7)*sway

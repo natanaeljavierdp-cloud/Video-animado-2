@@ -19,7 +19,7 @@ def varadero(y0,y1,step=.45,casas=True,far=2600,dx=.4):
     return W_
 # ---------------- FLAMENCO: herradura con colinas verdes
 def ff(x,y):
-    q=np.where(y<150,np.sqrt((x/130)**2+((y-150)/150)**2),np.abs(x)/130+(y-150)*.0026); u=(q-1)*np.where(y<150,140,130); d=-u; side=S_(-10,120,y); n=fbm(x+900,y+900,.0085,5,3)
+    q=np.where(y<150,np.sqrt((x/130)**2+((y-150)/150)**2),np.abs(x)/130+.0026*(y-150)**2/(np.abs(y-150)+70)); u=(q-1)*np.where(y<150,140,130); d=-u; side=S_(-10,120,y); n=fbm(x+900,y+900,.0085,5,3)
     hill=78*S_(0,1,np.clip((u-(34-20*side))/(190-60*side),0,1))*(.35+1.05*n); hill*=1-S_(330,480,y); h=np.where(d>0,-.052*np.minimum(d,170)+.5*np.exp(-((d-60)/16)**2),.07*np.minimum(u,15))+hill+.10*(fbm(x,y,.4,3)-.5)*S_(1,6,u)
     return h,d,S_(20-10*side,30-12*side,u)
 def flamenco(detail=None,step=1.3,trees=1.):
@@ -64,12 +64,32 @@ def rincon(detail=None,trees=1.,step=1.3,claro=False):
     scatter('rocas',ro,np.array(P),np.array(S),seed=3,tilt=.2); return W_,R_
 CH=(25.,0.)
 # ---------------- objetos
+def pix(im,fn):
+    w,h=im.size; a=np.empty(w*h*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(h,w,4); fn(a,w,h); im.pixels.foreach_set(a.ravel()); im.update()
+def sin_nombre(o):
+    """borra las letras de la placa de popa del modelo"""
+    def f(a,w,h):
+        x0,x1=int(540/1400*w),int(943/1400*w); y0,y1=int((1-375/1400)*h),int((1-327/1400)*h); g=a[y0:y1,int(523/1400*w):int(541/1400*w)].mean(1,keepdims=True); rs=np.random.RandomState(3).rand(y1-y0,x1-x0,1).astype(np.float32); a[y0:y1,x0:x1]=g*(.94+.12*rs); a[y0:y1,x0:x1,3]=1
+    for m in o.data.materials:
+        if not m or not m.name.startswith('ship_pinnace_aft'): continue
+        for n in m.node_tree.nodes:
+            if n.type=='TEX_IMAGE' and not n.image.get('limpia'): n.image['limpia']=1; pix(n.image,f)
+def etiquetas_lisas(obs):
+    for o in obs:
+        for s in o.material_slots:
+            m=s.material
+            if not m or not any(k in m.name for k in ('vinea','intertwine','clearwater')) or m.get('lisa'): continue
+            m['lisa']=1
+            for b in [n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED']:
+                for k in ('Base Color','Metallic','Roughness','Normal','Alpha'):
+                    for l in list(b.inputs[k].links): m.node_tree.links.remove(l)
+                b.inputs['Base Color'].default_value=(.82,.74,.55,1); b.inputs['Metallic'].default_value=0; b.inputs['Roughness'].default_value=.6; b.inputs['Alpha'].default_value=1
 def barco(s=.62):
-    o=src('ship',['barco'],os.path.dirname(G.A)+'/barco.blend')[0].copy(); link(o); o.scale=(s,)*3; return o
+    o=src('ship',['barco'],os.path.dirname(G.A)+'/barco.blend')[0].copy(); link(o); sin_nombre(o); o.scale=(s,)*3; return o
 def motor(parent=None):
     """motorcito fuera de borda de caricatura (1 u de alto)"""
     e=link(bpy.data.objects.new('motor',None),parent); R=mat('mot_r',(.85,.05,.03),.25,coat=.8); B=mat('mot_b',(.93,.93,.9),.3,coat=.5); K=mat('mot_k',(.03,.03,.035),.4); M_=mat('mot_m',(.7,.7,.72),.25,1.)
-    box('capo',(0,0,.78),(.34,.46,.34),R,.10,e,seg=5); box('franja',(0,0,.66),(.355,.475,.07),B,.03,e,seg=3); box('tapa',(0,0,.97),(.16,.22,.05),K,.02,e); box('cuello',(0,.02,.35),(.13,.24,.6),B,.05,e,seg=3); box('placa',(0,.06,.06),(.24,.36,.025),K,.01,e); lathe('bulbo',[(0,-.22),(.05,-.16),(.075,0),(.06,.14),(0,.24)],K,24,e,(0,.02,-.10)).rotation_euler=(D(90),0,0); box('quilla',(0,.02,-.26),(.02,.16,.22),K,.008,e); h=link(bpy.data.objects.new('helice',None),e); h.location=(0,.30,-.10)
+    box('capo',(0,0,.78),(.34,.46,.34),R,.10,e,seg=5); box('franja',(0,0,.66),(.355,.475,.07),B,.03,e,seg=3); box('tapa',(0,0,.97),(.16,.22,.05),K,.02,e); box('cuello',(0,.02,.35),(.13,.24,.6),B,.05,e,seg=3); box('placa',(0,.06,.06),(.24,.36,.025),K,.01,e); box('cuello2',(0,.02,-.02),(.07,.20,.16),K,.02,e,seg=3); lathe('bulbo',[(0,-.22),(.05,-.16),(.075,0),(.06,.14),(0,.24)],K,24,e,(0,.02,-.10)).rotation_euler=(D(90),0,0); box('quilla',(0,.02,-.26),(.02,.16,.22),K,.008,e); h=link(bpy.data.objects.new('helice',None),e); h.location=(0,.30,-.10)
     for k in range(3): q=ball('pala',(0,0,0),.1,M_,h,16,(.55,.12,1.1)); q.rotation_euler=(0,k*2*math.pi/3,0); q.location=(math.sin(k*2*math.pi/3)*.10,0,math.cos(k*2*math.pi/3)*.10)
     box('pinza',(0,-.20,.42),(.22,.16,.22),K,.03,e); tube('palanca',[(0,-.22,.62),(0,-.5,.70),(0,-.72,.72)],.028,K,10,e); return e,h
 class Humo:
@@ -81,7 +101,7 @@ class Humo:
         for i,(o,a,b,c,z) in enumerate(s.p):
             bt=t0+i/rate; q=t-bt
             if q<0 or q>dur*1.6: o.location=(0,0,-99); continue
-            o.location=Vector(org)+Vector((b*.25*q+.22*q,c*.28*q,.95*q-.12*q*q+.05*b))*k; R=k*z*(.10+.34*(1-math.exp(-q*2.2)))*(1-.55*max(0,(q-dur)/(.6*dur))); o.scale=(R,R,R); o.rotation_euler=(b*3+q,c*3,a*6)
+            o.location=Vector(org)+Vector((b*.25*q+.30*q,c*.28*q,1.25*q-.15*q*q+.05*b))*k; R=k*z*(.10+.34*(1-math.exp(-q*2.2)))*(1-.55*max(0,(q-dur)/(.6*dur))); o.scale=(R,R,R); o.rotation_euler=(b*3+q,c*3,a*6)
 def tank_mat():
     m=bpy.data.materials.get('tanque')
     if m: return m

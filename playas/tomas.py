@@ -12,7 +12,7 @@ def sacude(t,t0,a=.12,d=5.): q=t-t0; return Vector((math.sin(q*61),math.cos(q*47
 # ------------------------------------------------ VARADERO
 def V1(a=0.,b=.74):
     sol(-110); varadero(150,520,1.); R=Rotulo('CU')
-    def fn(t): k=(t-a)/(b-a); y=170+120*k; x=vxs(y); cam((x+15,y,17-6*k),(x+1+3*k,y+60,2),22,roll=-5+6*k); R.set(t,22,ny=680,fy=960,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
+    def fn(t): k=(t-a)/(b-a); y=170+120*k; x=vxs(y); cam((x+15,y,17-6*k),(x+1+3*k,y+60,2),22,roll=-5+6*k); R.set(t,22,ny=680,fy=960,nw=910,fw=520,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def V2(a=2.45,b=3.90):
     sol(-35); varadero(670,730,.45); x0=float(vxs(700)); s=barco(.62); s.location=(x0-1,700,1.85); s.rotation_euler=(D(13),D(-3),D(-72)); s.rotation_mode='XYZ'
@@ -20,7 +20,7 @@ def V2(a=2.45,b=3.90):
     return fn
 def V3(a=15.6,b=18.9):
     sol(-110); varadero(-60,900,1.3,far=3400); R=Rotulo('CU')
-    def fn(t): k=(t-a)/(b-a); e=k*k*(3-2*k); y=-60+190*k; x=vxs(y+60); cam((x+34-16*k,y,20+46*e),(x-8,y+150+60*k,-4),21,roll=-4+5*k); q=1-ss(16.95,17.2,t); R.set(t,21,ny=640,fy=930,nw=980,fw=480,k=ent(t,a+.08)*q); R.show(q>.01)
+    def fn(t): k=(t-a)/(b-a); e=k*k*(3-2*k); y=-60+190*k; x=vxs(y+60); cam((x+34-16*k,y,20+46*e),(x-8,y+150+60*k,-4),21,roll=-4+5*k); q=1-ss(16.95,17.2,t); R.set(t,21,ny=640,fy=930,nw=910,fw=480,k=ent(t,a+.08)*q); R.show(q>.01)
     return fn
 def V4(a=18.9,b=22.9):
     sol(-110); W_=varadero(-6,12,.10,dx=.16); x0=float(vxs(0))-7.; z0=W_.h(x0,0); ye=mat('sue1',(.98,.72,.03),.6); az=mat('tir1',(.02,.25,.75),.35,coat=.4)
@@ -58,7 +58,7 @@ def V6(a=25.7,b=30.45):
         x=X(t); j=t-TV; br=ss(TV-.25,TV+.1,t); o=math.sin(t*1.5)*(1-br); pit=(-5.5*math.exp(-max(j,0)*2.6)*math.cos(max(j,0)*9) if j>0 else 0); s.location=(x,Y,.12*o+.75*br); s.rotation_euler=(D(pit-2.2*br+1.2*o),D(5*br*(1-math.exp(-max(j,0)*4))+2*math.sin(t*1.1)*(1-br)),D(-90)); he.rotation_euler=(0,min(t,29.35)*38,0)
         v=max(0.,min(1.,(X(t-.05)-x)/.05/11.)); ex=xx-x; ey=np.abs(yy-Y); bow=np.exp(-((ex+11)/2.6)**2-(ey/2.6)**2)*1.1; lad=np.exp(-((ey-2.9-.18*np.maximum(ex+10,0))/1.1)**2)*(ex>-11)*np.exp(-np.maximum(ex-8,0)/26)*.85; est=np.exp(-(ey/3)**2)*(ex>9)*np.exp(-np.maximum(ex-9,0)/24)*.9; attrf(W_.w.data,'estela',np.clip((bow+lad+est)*v+ (np.exp(-((ex+9)/5)**2-(ey/5)**2)*.9*math.exp(-j*1.1) if j>0 else 0),0,1))
         c=path(P([(25.7,(cx-12,Y-31,3.0)),(27.2,(cx-9,Y-29,3.2)),(28.5,(cx+1,Y-25,3.2)),(29.35,(cx+19,Y-9.5,3.6)),(30.5,(cx+17.0,Y-5.0,3.2))]),t); st=Vector((x+MOT[0]*.62,Y,MOT[1]*.62+2.6)); g=Vector((lerp(x-3,cx,ss(27.5,28.5,t)),Y,7.0)).lerp(st,ss(28.65,29.3,t)); cam(c+sacude(t,TV,.22),g,lerp(23,27,ss(28.7,29.5,t)))
-        H.set(t,29.12,(x+MOT[0]*.62+.1,Y,MOT[1]*.62+2.9),k=1.45,dur=1.3,rate=30)
+        H.set(t,29.12,(x+MOT[0]*.62+.1,Y,MOT[1]*.62+2.9),k=2.3,dur=1.3,rate=30)
     return fn
 MOT=(17.6,1.0)
 # ------------------------------------------------ PRIMERO DE ENERO
@@ -70,7 +70,7 @@ def M1(a=9.8,b=15.6):
     for s_ in (-1,1): box('j',(1.8,s_*WY,(Z0+Z1)/2),(.2,.08,Z1-Z0+.1),az,.01,e); q=box('persiana',(2.05,s_*(WY+.50),(Z0+Z1)/2),(.05,.95,Z1-Z0),az,.01,e); [box('tablilla',(2.09,s_*(WY+.50),Z0+.1+.11*i),(.03,.8,.075),az,.005,e) for i in range(14)]
     box('d',(1.8,0,Z1),(.2,2*WY+.1,.08),az,.01,e); box('ant',(1.84,0,Z0),(.34,2*WY+.15,.06),az,.01,e)
     t_,_=ph('round_wooden_table_01'); t_.parent=e; t_.location=(0,0,0); t_.scale=(1.15,1.15,.80); T=.80
-    bt,bo=ph('wine_bottles_01'); bt.parent=e; bt.location=(.36,.38,T); bt.rotation_euler=(0,0,D(20))
+    bt,bo=ph('wine_bottles_01'); etiquetas_lisas(bo); bt.parent=e; bt.location=(.36,.38,T); bt.rotation_euler=(0,0,D(20))
     bl=mat('loza',(.95,.94,.9),.2,coat=.5); sa=mat('salsa',(.35,.13,.03),.4); hu=mat('hueso',(.93,.86,.70),.5); car=mat('carne',(.42,.17,.05),.45,noisec=30,coat=.3); arr=mat('arroz',(.92,.72,.35),.7,noisec=60); r=random.Random(7)
     def plato(x,y,R=.145): lathe('plato',[(0,.004),(R*.55,.004),(R*.65,.008),(R,.024),(R*1.01,.027),(R*.98,.029),(R*.62,.013),(0,.011)],bl,48,e,(x,y,T)); lathe('s',[(0,.0135),(R*.45,.0125)],sa,40,e,(x+.01,y,T))
     def huesoo(x,y,z,rz,carne=False):
@@ -114,7 +114,7 @@ TX,TY=18.,-9.
 def ftank(W_,corte=False,zs=-.05): e=tanque(corte); e.location=(TX,TY,W_.h(TX,TY)+zs); return e
 def F1(a=.74,b=1.5):
     sol(120); flamenco(step=1.1); R=Rotulo('PR')
-    def fn(t): k=(t-a)/(b-a); cam((95-62*k,215-75*k,46-14*k),(-12,10+6*k,14),22,roll=6-8*k); R.set(t,22,ny=680,fy=960,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
+    def fn(t): k=(t-a)/(b-a); cam((95-62*k,215-75*k,46-14*k),(-12,10+6*k,14),22,roll=6-8*k); R.set(t,22,ny=680,fy=960,nw=910,fw=520,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def F2(a=3.9,b=5.86):
     sol(120); W_=flamenco((2,36,-24,8,.16)); ftank(W_); x,y=23.9,-6.9; s=sombrilla((x,y,W_.h(x,y)),[(.95,.12,.2),(1,.82,.05),(.03,.55,.8),(1,1,1)],R=1.35,H=2.35,tilt=(D(5),D(-8))); T=Toalla([(.03,.5,.8),(1,1,1),(.98,.6,.05),(1,1,1)]); T.set(1,0,.5,lambda X,Y:W_.f(X,Y)[0],(x-.2,y+.5),.5)
@@ -122,7 +122,7 @@ def F2(a=3.9,b=5.86):
     return fn
 def F3(a=30.45,b=32.7):
     sol(120); flamenco(step=.95); R=Rotulo('PR')
-    def fn(t): k=(t-a)/(b-a); cam((70-120*k,300-60*k,120-16*k),(-4+8*k,62-8*k,0),23,roll=4-8*k); R.set(t,23,ny=640,fy=930,nw=980,fw=480,k=ent(t,a+.08))
+    def fn(t): k=(t-a)/(b-a); cam((70-120*k,300-60*k,120-16*k),(-4+8*k,62-8*k,0),23,roll=4-8*k); R.set(t,23,ny=640,fy=930,nw=910,fw=480,k=ent(t,a+.08))
     return fn
 TW=(11.5,-6.)
 def F4(a=32.7,b=36.45):
@@ -172,7 +172,7 @@ def R5(a=49.05,b=51.85):
         if t<T1:
             f=(t-a)*1.55*8/1.0*.62; i=int(f)%8; x=x0-sp*(t-a+.25); g.pose(f'anda{i}',f'anda{(i+1)%8}',f-int(f),(x,RC,W_.h(x,RC)+.01),D(-90)); hz=0
         else:
-            q=t-T1; ks=[(0,'anda0'),(.14,'salto0'),(.26,'salto1'),(.44,'salto2'),(.60,'salto3'),(.72,'salto4'),(9,'salto4')]; i=max(j for j in range(len(ks)) if ks[j][0]<=q); k=(q-ks[i][0])/(ks[i+1][0]-ks[i][0]); xj=xe-sp*.25; fl=max(0,q-.24); xx=xj-4.3*fl/(TS-T1-.24)*1.0 if fl else xj; zz=W_.h(xj,RC)+.01; D_=TS-T1-.24; zt=ZR-.15; z=zz+ (fl*((zt-zz)/D_+4.9*D_)-4.9*fl*fl if fl else 0); z=max(z,ZR-2.4); g.pose(ks[i][1],ks[i+1][1],ss(0,1,min(1,k)),(max(xx,PX+1.2),RC,z),D(-90))
+            q=t-T1; ks=[(0,'anda0'),(.14,'salto0'),(.26,'salto1'),(.44,'salto2'),(.60,'salto3'),(.72,'salto4'),(9,'salto4')]; i=max(j for j in range(len(ks)) if ks[j][0]<=q); k=(q-ks[i][0])/(ks[i+1][0]-ks[i][0]); xj=xe-sp*.25; fl=max(0,q-.24); xx=xj-4.3*fl/(TS-T1-.24)*1.0 if fl else xj; zz=W_.h(xj,RC)+.01; D_=TS-T1-.24; zt=ZR-.85; z=zz+ (fl*((zt-zz)/D_+4.9*D_)-4.9*fl*fl if fl else 0); z=max(z,ZR-2.4); g.pose(ks[i][1],ks[i+1][1],ss(0,1,min(1,k)),(max(xx,PX+1.2),RC,z),D(-90))
         G_.set(t-TS,(PX+1.5,RC,ZR+.05),ZR+.0,k=1.05)
         gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.86,(PX+5.2,RC,ZR+1.8)),(51.15,(PX+3.5,RC,ZR+1.7)),(51.4,(PX+1.8,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
     return fn
