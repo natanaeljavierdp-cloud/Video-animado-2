@@ -275,7 +275,7 @@ def show(o,v):
 def setup(w=1080,h=1920,spp=64,mb=True,exposure=0,look_=None):
     s=S(); s.render.engine='CYCLES'; s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100; s.render.fps=FPS
     c=s.cycles; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=True; c.max_bounces=7; c.diffuse_bounces=2; c.glossy_bounces=4; c.transmission_bounces=6; c.transparent_max_bounces=12; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=6; c.blur_glossy=.5
-    s.render.use_persistent_data=True; s.render.use_motion_blur=mb; s.render.motion_blur_shutter=.45
+    s.render.use_persistent_data=False; s.render.use_motion_blur=mb; s.render.motion_blur_shutter=.45
     s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=exposure
     s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGB'; s.render.image_settings.compression=10; s.render.dither_intensity=1.5
     p=bpy.context.preferences.addons['cycles'].preferences

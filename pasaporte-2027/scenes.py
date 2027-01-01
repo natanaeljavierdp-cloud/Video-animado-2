@@ -56,7 +56,7 @@ def s1(W):
         dk.rotation_euler=(.55*wob,-.5*wob,lerp(.9,.10,eo(t,.12,.6))+ex*1.2)
         sp=(.9,.5,top+.7); act=None
         for i,c in enumerate(('mx','ar','br')):
-            th=hit[c]; td=th-.52; (rx,ry),r=rest[c]; z,x=drop(t,td,.42,.24); vis=t>=td; P[c].location=(rx,ry+(1-x)*.45,h0+z+.0165*i) if vis else (rx,ry,-9); P[c].rotation_euler=((1-x)*.6,(1-x)*.35,r+(1-x)*.8)
+            th=hit[c]; td=th-.78; (rx,ry),r=rest[c]; z,x=drop(t,td,.42,.30); vis=t>=td; P[c].location=(rx,ry+(1-x)*.45,h0+z+.0165*i) if vis else (rx,ry,-9); P[c].rotation_euler=((1-x)*.6,(1-x)*.35,r+(1-x)*.8)
             k=math.exp(-max(0,t-th)*9)*(t>th); P[c].location.z-=.0*k
             dec[c].hide_render=t<th
         # sello: viaja entre golpes
@@ -228,8 +228,8 @@ def s4(W):
         g=max(.012,(p[2]-1.55)*(t>tm)) if t>tm-.05 else .012; g=min(H,g*lerp(.6,1,cl((t-tm)/.5)))
         mx_[1].scale=(1,1,g); mx_[1].location.z=g/2
         for c in can: c.scale=(1,1,g/H); c.location.z=g/2
-        cap.location=(1.55,1.2,g+.02); ring.location=(1.55,1.2,g+.03); q=t-t9; ring.scale=(1+max(0,q)*4,)*2+(1,); s=1 if g>1.05 else .001
-        mx_[3].location.z=g-.55; mx_[3].scale=(s,)*3; s=1 if g>1.8 else .001; mx_[4].location.z=g-1.25; mx_[4].scale=(s,)*3
+        cap.location=(1.55,1.2,g+.02); ring.location=(1.55,1.2,g+.03); q=t-t9; ring.scale=((1+max(0,q)*4)*(1 if t>tm else .0001),)*2+(1,); cap.scale=(1 if t>tm else .0001,)*3; s=1 if g>1.05 else .001
+        mx_[3].location.z=g-.55; mx_[3].scale=(s,)*3; s=max(.001,back(t,t9-.06,t9+.22,2)); mx_[4].location.z=g-1.25; mx_[4].scale=(s,)*3
         L_=max(.01,p[2]-g-1.05); tr.scale=(1 if t>tm-.1 else .001,)*2+(L_,); tr.location=(1.55,1.2,g+.03)
         look(cam,path(t,[(t0-.1,(3.1,-17.5,1.0)),(t0+1.0,(.9,-13.2,.95)),(tm-.3,(.0,-10.6,1.5)),(tm+.9,(.15,-9.4,2.6)),(t9+.1,(-.6,-11.3,4.2)),(29.1,(.85,-11.9,3.5))]),path(t,[(t0-.1,(1.4,-9,.8)),(t0+1.0,(1.3,-4,.9)),(tm-.3,(.9,.3,1.6)),(tm+.9,(.9,1.2,3.1)),(t9+.1,(.12,1.2,3.55)),(29.1,(.05,1.2,3.5))]),path(t,[(t0,2.),(tm,-3.),(29.1,1.)]))
     return B,upd
@@ -262,7 +262,8 @@ def stadium():
         z=34; cyl('tor',.5,z,(x,y,0),steel,12); box('marco',(9,.4,5.4),(x,y,z),steel,rot=(.25,0,0)); V=[];F=[]
         for i in range(8):
             for j in range(5): k=len(V); px,pz=x-3.85+i*1.1,z-2.1+j*1.05; V+=[(px-.38,y-.35,pz-.36),(px+.38,y-.35,pz-.36),(px+.38,y-.45,pz+.36),(px-.38,y-.45,pz+.36)]; F.append((k,k+1,k+2,k+3))
-        mesh('focos',V,F,lm); tw.append(cone((x,y-.6,z),(x*.25,4,0),7))
+        mesh('focos',V,F,lm); tw.append(cone((x,y-.6,z),(-x*1.1,30,0),6))
+    for x,y,tx in((-34,92,-60),(-16,98,-2),(16,98,2),(34,92,60)): cone((x,y,22),(tx,80,92),8)
     # tarima
     dk=mat('tarima',(.012,.02,.04),.16,coat=.7); lathe('tar',[(7.2,0),(7.2,.38),(7.0,.42)],dk,96); strip=lathe('led',[(7.24,.28),(7.25,.33)],emat('led',(1,.03,.03),3.5),96,cap=False)
     return dict(lm=lm,beam=em,beamk=m5.inputs[1],led=strip,cones=tw)
@@ -285,7 +286,7 @@ def s6(W):
     top=spot((0,2.6,17),(0,.2,.4),23,30000,(.9,.95,1),.35,.25); rim=area((-5,-7,7),(0,0,2.4),.8,150,(.4,.6,1)); rim.visible_glossy=False
     # haz del foco único
     hz=G['cones'][0]; o=bpy.data.objects.new('haz1',hz.data.copy()); link(o); o.data.materials.clear(); m=hz.data.materials[0].copy(); o.data.materials.append(m)
-    d=V3((0,.6,.4))-V3((0,2.6,17)); o.location=(0,2.6,17); o.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); o.scale=(.48,.48,d.length/V3((hz.location)-V3((hz.location.x*.25,4,0))).length); o.visible_shadow=False; o.visible_glossy=False; o.visible_diffuse=False
+    d=V3((0,.6,.4))-V3((0,2.6,17)); o.location=(0,2.6,17); o.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); o.scale=(.48,.48,d.length/V3((hz.location)-V3((-hz.location.x*1.1,30,0))).length); o.visible_shadow=False; o.visible_glossy=False; o.visible_diffuse=False
     k1=[n for n in m.node_tree.nodes if n.type=='MATH' and n.operation=='MULTIPLY' and not n.inputs[1].is_linked][0].inputs[1]
     cam=camera(38); B=Bake(); B.add(cam,P); E=G['lm'].node_tree.nodes['E'].inputs[1]; B.val(E,'default_value'); B.val(G['beamk'],'default_value'); B.val(k1,'default_value'); led=G['led'].data.materials[0].node_tree.nodes['E'].inputs[1]; B.val(led,'default_value')
     for l in off+[top,rim]: B.val(l.data,'energy')
@@ -330,7 +331,7 @@ def s7a(W):
     def upd(t):
         r=ss(t,tr-.42,tr+.42); an=lerp(.34*math.sin((t-t0)*.9-.9),math.pi*2+.10,r)+.16*math.sin((t-tr)*.9)*(t>tr)*cl(t-tr-.3); q=pt(lerp(.05,.62,r),7,lerp(-1.05,-1.9,r)+.05*math.sin(t*1.7)); far=pt(0,-60,-30)
         new=an>math.pi/2; P.location=q if new else far; P0.location=far if new else q; P.rotation_euler=P0.rotation_euler=(0,0,yaw+an); k=lerp(.34,1,r); key.data.energy=330*k; ba.data.energy=420; fk.data.energy=185
-        F.location=pt(-2.55,11,-3.55-7.5*(1-eo(t,tr-.30,tr+.75,3)))
+        F.location=pt(-2.55,11,-3.55-13*(1-eo(t,tr-.34,tr+.75,3)))
         look(cam,path(t,[(t0-.1,pt(-3.2,-3.6,.9)),(tr-.4,pt(-1.0,-1.3,.2)),(tr+.9,pt(.0,-.4,-.15)),(50.9,pt(.9,-1.1,.05))]),path(t,[(t0-.1,pt(-.6,9,2.2)),(tr-.4,pt(-.1,8,1.0)),(tr+.9,pt(0,7,.55)),(50.9,pt(-.05,7,.62))]),path(t,[(t0,-4.),(tr,0.),(50.9,1.2)]))
     return B,upd
 # --------------- S7b ruta Chile→EE. UU.
