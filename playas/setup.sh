@@ -6,4 +6,5 @@ apt-get update -qq; apt-get install -y -qq python3 python3-pil python3-numpy cur
 python3 /root/code/fetch.py /root/A; wait
 /root/bl/blender -b --command extension install-file -r user_default -e /root/A/mpfb.zip | tail -1
 /root/bl/blender -b --python-exit-code 1 --python /root/code/humano.py -- /root/A /root/humano.blend > /root/hum.log 2>&1; tail -3 /root/hum.log
+/root/bl/blender -b --python-exit-code 1 --python /root/code/barco.py -- /root/A /root/barco.blend 2>&1 | tail -3
 ls -la /root/humano.blend; nvidia-smi --query-gpu=name,driver_version --format=csv,noheader; ls /usr/lib/x86_64-linux-gnu | grep -iE "nvoptix|libcuda.so"; echo SETUP_OK
