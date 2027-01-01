@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0]); from mundos import *
 ar=sys.argv[sys.argv.index('--')+1:]; A,OUT,SHOT=ar[:3]; op=dict(a.split('=') for a in ar[3:]); SP=int(op.get('s',48))
 NUB='kloofendal_48d_partly_cloudy_puresky'; CLA='kloofendal_43d_clear_puresky'
-def sol(az,hdr=NUB,ev=0.,k=1.): start(A,hdr,k,rot=(-34.2 if hdr==NUB else -36.1)-az,samples=SP,ev=ev)
+def sol(az,hdr=NUB,ev=.85,k=1.): start(A,hdr,k,rot=(-34.2 if hdr==NUB else -36.1)-az,samples=SP,ev=ev)
 P=lambda ks:[(a,Vector(b)) for a,b in ks]
 def ent(t,t0,d=.22):
     """entrada elástica"""
@@ -15,7 +15,7 @@ def V1(a=0.,b=.74):
     def fn(t): k=(t-a)/(b-a); y=170+120*k; x=vxs(y); cam((x+15,y,17-6*k),(x+1+3*k,y+60,2),22,roll=-5+6*k); R.set(t,22,ny=680,fy=960,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def V2(a=2.45,b=3.90):
-    sol(-110); varadero(670,730,.45); x0=float(vxs(700)); s=barco(.62); s.location=(x0-1,700,1.85); s.rotation_euler=(D(13),D(-3),D(-72)); s.rotation_mode='XYZ'
+    sol(-35); varadero(670,730,.45); x0=float(vxs(700)); s=barco(.62); s.location=(x0-1,700,1.85); s.rotation_euler=(D(13),D(-3),D(-72)); s.rotation_mode='XYZ'
     def fn(t): k=(t-a)/(b-a); an=D(-62+34*k); r=31-4*k; cam((x0+2+r*math.cos(an),700+r*math.sin(an),2.2+2.6*k),(x0-1,700,7.2),23,roll=2-3*k)
     return fn
 def V3(a=15.6,b=18.9):
@@ -63,7 +63,7 @@ def V6(a=25.7,b=30.45):
 MOT=(17.6,1.0)
 # ------------------------------------------------ PRIMERO DE ENERO
 def M1(a=9.8,b=15.6):
-    sol(-20,ev=.15); W_=varadero(1480,1530,.3,casas=False); Y=1500.; xo=float(vxs(Y))-24; zo=W_.h(xo,Y)+.5; O=Vector((xo,Y,zo)); pa=mat('pared',(.95,.62,.30),.9,tex='painted_plaster_wall',scale=.4,tint=(1.,.78,.45)); pi=mat('piso',tex='wood_floor_worn',scale=.5); az=mat('marco',(.02,.33,.50),.5); e=link(bpy.data.objects.new('cuarto',None)); e.location=O
+    sol(-20,ev=.85); W_=varadero(1480,1530,.3,casas=False); Y=1500.; xo=float(vxs(Y))-24; zo=W_.h(xo,Y)+.5; O=Vector((xo,Y,zo)); pa=mat('pared',(.95,.62,.30),.9,tex='painted_plaster_wall',scale=.4,tint=(1.,.78,.45)); pi=mat('piso',tex='wood_floor_worn',scale=.5); az=mat('marco',(.02,.33,.50),.5); e=link(bpy.data.objects.new('cuarto',None)); e.location=O
     box('piso',(-1.5,0,-.05),(6.6,6,.1),pi,0,e); box('techo',(-1.5,0,3.05),(6.6,6,.1),mat('techo',(.9,.86,.78),.9),0,e); [box('lat',(-1.5,s*3.05,1.5),(6.6,.1,3.1),pa,0,e) for s in (-1,1)]; box('fondo',(-4.85,0,1.5),(.1,6,3.1),pa,0,e)
     WY,Z0,Z1=.95,.95,2.55
     for c,s_ in (((1.8,(3+WY)/2,1.5),(.14,3-WY,3.1)),((1.8,-(3+WY)/2,1.5),(.14,3-WY,3.1)),((1.8,0,Z0/2),(.14,2*WY,Z0)),((1.8,0,(Z1+3.05)/2),(.14,2*WY,3.05-Z1))): box('muro',c,s_,pa,0,e)
@@ -91,7 +91,7 @@ def M1(a=9.8,b=15.6):
     vg=None
     for x,y in ((-.02,.30),(.30,-.16)): pc=pina_colada(e); pc.location=(x,y,T); [bpy.data.objects.remove(o) for o in list(pc.children) if o.name.split('.')[0] not in ('vaso',)]; lathe('res',[(0,.047),(.026,.056),(.029,.066),(0,.067)],mat('resto',(.55,.05,.06),.1,coat=1.),24,pc)
     # cartera
-    cu=mat('cuero',(.21,.085,.03),.5,noisec=60.,coat=.25); cu2=mat('cuero2',(.34,.16,.06),.6,noisec=70.); ca=link(bpy.data.objects.new('cartera',None),e); ca.location=(-.10,-.02,T+.006); ca.rotation_euler=(0,0,D(-72)); ca.scale=(1.55,)*3; hj=[]
+    cu=mat('cuero',(.40,.16,.05),.5,noisec=60.,coat=.25); cu2=mat('cuero2',(.62,.34,.14),.6,noisec=70.); ca=link(bpy.data.objects.new('cartera',None),e); ca.location=(-.10,-.02,T+.006); ca.rotation_euler=(0,0,D(-72)); ca.scale=(1.55,)*3; hj=[]
     for s_ in (0,1):
         h=link(bpy.data.objects.new('hoja',None),ca); box('tapa',(.056,0,.0035),(.110,.092,.006),cu,.0028,h,seg=3); box('int',(.056,0,.0075),(.102,.084,.0022),cu2,.0008,h); [box('bol',(.064+.007*k,0,.0095+.0012*k),(.080,.082-.002*k,.0014),cu,.0006,h) for k in range(3)]; hj.append(h)
         for q in range(22): [box('pt',(.006+.0048*q,sg*.0425,.0068),(.0026,.0007,.0006),hu,0,h) for sg in (-1,1)]
@@ -101,13 +101,13 @@ def M1(a=9.8,b=15.6):
     mo=link(bpy.data.objects.new('polilla',None),e); mo.scale=(1.7,)*3; ball('cu',(0,0,0),.0065,pm,mo,16,(1,2.3,1)); ball('ca',(0,-.016,.001),.0055,pm,mo,16); [ball('oj',(s*.0042,-.019,.002),.002,mat('ojo_c',(.01,.01,.01),.1),mo,10) for s in (-1,1)]; [tube('an',[(s*.002,-.020,.003),(s*.008,-.029,.008),(s*.013,-.033,.007)],.0005,pm,5,mo) for s in (-1,1)]; wi=[]
     for s in (-1,1):
         w=link(bpy.data.objects.new('w',None),mo); pts=[(0,-.010),(.020,-.020),(.036,-.017),(.040,-.006),(.030,.006),(.027,.016),(.014,.021),(0,.010)]; q=mesh('ala',[(s*x,y,0) for x,y in pts],[tuple(range(8))],al); q.parent=w; mod(q,'SUBSURF',levels=2,render_levels=2); wi.append((s,w))
-    area(O+Vector((-3.6,-1.2,2.7)),O+Vector((0,0,.8)),45,2.2,(1,.86,.68)); area(O+Vector((1.5,0,2.7)),O+Vector((-.3,0,.8)),30,1.6,(.9,.96,1.))
+    area(O+Vector((-3.2,-1.2,2.7)),O+Vector((0,0,.8)),120,2.2,(1,.86,.68)); area(O+Vector((1.2,0,2.8)),O+Vector((-.3,0,.8)),60,1.6,(.9,.96,1.))
     mp=[(11.45,(-.10,-.02,.83)),(11.8,(-.13,.03,.97)),(12.2,(-.02,-.10,1.08)),(12.7,(-.2,.05,1.16)),(13.3,(.15,-.08,1.24)),(14.0,(.9,.12,1.5)),(14.6,(2.3,.0,1.9)),(15.6,(6,1.,3.2))]
     def fn(t):
         op_=ss(10.75,11.5,t); f0=D(4)+op_*D(8+3*math.sin(max(0,t-11.5)*7)*math.exp(-max(0,t-11.5)*3)); hj[0].rotation_euler=(0,-f0*.5,0); hj[1].rotation_euler=(0,-lerp(D(178),D(8),op_)+0,0); hj[1].rotation_euler=(0,-math.pi+ (math.pi-lerp(D(176),D(0),1-op_)) if False else -lerp(D(7),D(174),op_),0)
         on=t>11.3; show([mo],on)
-        if on: p=path(P(mp),t); q=path(P(mp),t+.05); mo.location=p+Vector((.012*math.sin(t*19),.014*math.sin(t*23+1),.018*math.sin(t*31))); d=q-p; mo.rotation_euler=(D(28),0,math.atan2(d.y,d.x)+math.pi/2+.4*math.sin(t*6)); [setattr(w,'rotation_euler',(0,-s*(D(18)+D(58)*math.sin(t*2*math.pi*8.3)),0)) for s,w in wi]; mo.scale=(1.7*ss(11.3,11.55,t)+.01,)*3
-        c=path(P([(9.8,(-1.25,-.62,1.60)),(11.0,(-.78,-.42,1.33)),(12.0,(-.70,-.22,1.24)),(13.0,(-.98,.10,1.34)),(13.7,(-.9,.06,1.50)),(14.45,(.9,.0,1.68)),(15.1,(6.5,.0,2.6)),(15.65,(18,4,5.5))]),t); g=path(P([(9.8,(.05,.08,.80)),(11.0,(-.08,0,.82)),(12.0,(-.07,.0,.90)),(13.0,(.10,.0,.95)),(13.7,(1.6,.0,1.35)),(14.45,(8,.0,1.4)),(15.1,(26,10,0)),(15.65,(40,40,-3))]),t); cam(O+c,O+g,lerp(27,23,ss(13.2,14.4,t)),focus=(O+g if t<13.1 else None),fstop=6.)
+        if on: p=path(P(mp),t); q=path(P(mp),t+.05); mo.location=p+Vector((.012*math.sin(t*19),.014*math.sin(t*23+1),.018*math.sin(t*31))); d=q-p; mo.rotation_euler=(D(28),0,math.atan2(d.y,d.x)+math.pi/2+.4*math.sin(t*6)); [setattr(w,'rotation_euler',(0,-s*(D(18)+D(58)*math.sin(t*2*math.pi*8.3)),0)) for s,w in wi]; mo.scale=(1.35*ss(11.3,11.55,t)+.01,)*3
+        c=path(P([(9.8,(-1.25,-.62,1.60)),(11.0,(-.62,-.30,1.33)),(12.0,(-.60,-.14,1.30)),(13.0,(-.98,.10,1.34)),(13.7,(-.9,.06,1.50)),(14.45,(.9,.0,1.68)),(15.1,(6.5,.0,2.6)),(15.65,(18,4,5.5))]),t); g=path(P([(9.8,(.05,.08,.80)),(11.0,(-.08,0,.82)),(12.0,(-.07,.0,.90)),(13.0,(.10,.0,.95)),(13.7,(1.6,.0,1.35)),(14.45,(8,.0,1.4)),(15.1,(26,10,0)),(15.65,(40,40,-3))]),t); cam(O+c,O+g,lerp(27,23,ss(13.2,14.4,t)),focus=(O+g if t<13.1 else None),fstop=6.)
     return fn
 # ------------------------------------------------ FLAMENCO
 TX,TY=18.,-9.
@@ -117,8 +117,8 @@ def F1(a=.74,b=1.5):
     def fn(t): k=(t-a)/(b-a); cam((95-62*k,215-75*k,46-14*k),(-12,10+6*k,14),22,roll=6-8*k); R.set(t,22,ny=680,fy=960,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def F2(a=3.9,b=5.86):
-    sol(120); W_=flamenco((2,36,-24,8,.16)); ftank(W_); x,y=22.6,-6.3; s=sombrilla((x,y,W_.h(x,y)),[(.95,.12,.2),(1,.82,.05),(.03,.55,.8),(1,1,1)],R=1.35,H=2.35,tilt=(D(5),D(-8))); T=Toalla([(.03,.5,.8),(1,1,1),(.98,.6,.05),(1,1,1)]); T.set(1,0,.5,lambda X,Y:W_.f(X,Y)[0],(x-.2,y+.5),.5)
-    def fn(t): k=(t-a)/(b-a); an=D(78-44*k); r=9.6-1.4*k; cam((TX+1.2+r*math.cos(an),TY+r*math.sin(an),1.7+.9*k),(TX+1.3,TY+.4,2.15),24,roll=-1.5+3*k)
+    sol(120); W_=flamenco((2,36,-24,8,.16)); ftank(W_); x,y=24.0,-7.4; s=sombrilla((x,y,W_.h(x,y)),[(.95,.12,.2),(1,.82,.05),(.03,.55,.8),(1,1,1)],R=1.35,H=2.35,tilt=(D(5),D(-8))); T=Toalla([(.03,.5,.8),(1,1,1),(.98,.6,.05),(1,1,1)]); T.set(1,0,.5,lambda X,Y:W_.f(X,Y)[0],(x-.2,y+.5),.5)
+    def fn(t): k=(t-a)/(b-a); an=D(64+36*k); r=9.8-1.6*k; cam((TX+1.2+r*math.cos(an),TY+r*math.sin(an),1.7+.9*k),(TX+1.3,TY+.4,2.15),24,roll=-1.5+3*k)
     return fn
 def F3(a=30.45,b=32.7):
     sol(120); flamenco(step=.95); R=Rotulo('PR')
@@ -129,41 +129,41 @@ def F4(a=32.7,b=36.45):
     sol(120); W_=flamenco((2,36,-24,8,.10)); ftank(W_); T=Toalla([(.96,.10,.28),(1,1,1),(.03,.55,.75),(1,.80,.05)]); gz=lambda X,Y:W_.f(X,Y)[0]+.01
     def fn(t):
         T.set(t,32.45,34.35,gz,TW,D(52)); u=t if t<35.33 else 35.33+max(0,t-35.85)*1.0
-        c=path(P([(32.7,(8.9,-8.9,1.15)),(33.9,(8.3,-7.6,1.05)),(34.6,(8.0,-4.6,1.35)),(35.33,(8.5,-3.2,1.5)),(36.0,(11.6,-3.2,1.55))]),u); g=path(P([(32.7,(11.6,-5.9,1.25)),(33.9,(11.6,-5.9,.75)),(34.6,(15.5,-8.2,1.5)),(35.33,(17.6,-9,1.8)),(36.0,(18.6,-9,1.85))]),u); cam(c,g,lerp(23,25,ss(34,35,t)))
+        c=path(P([(32.7,(8.9,-8.9,1.15)),(33.9,(8.3,-7.6,1.05)),(34.6,(8.0,-4.6,1.35)),(35.33,(8.5,-3.2,1.5)),(36.0,(11.6,-3.2,1.55))]),u); g=path(P([(32.7,(11.6,-5.9,1.25)),(33.9,(11.6,-5.9,.75)),(34.6,(15.5,-8.2,1.5)),(35.33,(17.6,-9,1.8)),(36.0,(18.6,-9,1.85))]),u); cam(c,g,lerp(23,29,ss(34,35.3,t)))
     return fn
 def F5(a=36.45,b=39.9):
     sol(95); W_=flamenco((8,30,-20,4,.14)); e=ftank(W_,True); cr=cangrejo(e); z0=e.location.z
-    area((TX-.6,TY+2.6,z0+3.6),(TX-.2,TY-.3,z0+1.1),160,1.6,(1,.93,.82)); pu=sombrilla((0,0,0),[(1,.15,.35),(1,.9,.2)],R=.34,H=.62,tilt=(D(-8),D(6))); pu.parent=e; pu.location=(1.25,-.34,.92); [setattr(c,'scale',(.35,.35,1)) for c in pu.children if c.name.startswith('palo')]
+    area((TX-.6,TY+2.6,z0+3.6),(TX-.2,TY-.3,z0+1.1),160,1.6,(1,.93,.82)); pu=sombrilla((0,0,0),[(1,.15,.35),(1,.9,.2)],tilt=(D(-8),D(6))); pu.parent=e; pu.location=(1.25,-.34,.92); pu.scale=(.27,)*3
     def fn(t):
         k=(t-a)/(b-a); x=-1.9+2.5*ss(37.1,39.5,t)+.03*math.sin(t*20); cr.location=(x,-.20,.68+.42*math.exp(-((x+1.3)/.9)**2)+.30*math.exp(-((x-1.2)/.8)**2)+.012*abs(math.sin(t*26))); cr.scale=(1.7,)*3; cr.rotation_euler=(0,0,math.pi+.2*math.sin(t*5))
         c=path(P([(a,(TX+4.4,TY+7.6,z0+2.6)),(37.6,(TX+1.4,TY+5.6,z0+1.9)),(b,(TX-1.6,TY+4.9,z0+1.75))]),t); cam(c,(TX+.35-.9*k,TY,z0+1.45),24,roll=1-2*k)
     return fn
 CHX=(22.9,-10.9)
 def F6(a=39.9,b=42.6):
-    sol(120); W_=flamenco((10,36,-22,2,.10)); ftank(W_); x,y=CHX; s=silla([(.03,.45,.75),(1,1,1),(.98,.55,.05)]); s.location=(x,y,W_.h(x,y)-.02); s.rotation_euler=(0,0,D(-140)+math.pi); cj,_=ph('wooden_crate_01'); bpy.context.view_layer.update(); dz=max((o.matrix_world@Vector(v)).z for o in _ for v in o.bound_box); dx=max((o.matrix_world@Vector(v)).x for o in _ for v in o.bound_box)*2; k_=.46/dx; cj.scale=(k_,)*3; px,py=x+.15,y+.95; cj.location=(px,py,W_.h(px,py)-.02); cj.rotation_euler=(0,0,.5); pc=pina_colada(); pc.scale=(1.35,)*3; top=Vector((px,py,W_.h(px,py)-.02+dz*k_)); pc.location=top; pc.rotation_euler=(0,0,D(150))
+    sol(120); W_=flamenco((10,36,-22,2,.10)); ftank(W_); x,y=CHX; s=silla([(.03,.45,.75),(1,1,1),(.98,.55,.05)]); s.location=(x,y,W_.h(x,y)-.02); s.rotation_euler=(0,0,D(-25)+math.pi); cj,_=ph('wooden_crate_01'); bpy.context.view_layer.update(); dz=max((o.matrix_world@Vector(v)).z for o in _ for v in o.bound_box); dx=max((o.matrix_world@Vector(v)).x for o in _ for v in o.bound_box)*2; k_=.46/dx; cj.scale=(k_,)*3; px,py=x+.15,y+.95; cj.location=(px,py,W_.h(px,py)-.02); cj.rotation_euler=(0,0,.5); pc=pina_colada(); pc.scale=(1.35,)*3; top=Vector((px,py,W_.h(px,py)-.02+dz*k_)); pc.location=top; pc.rotation_euler=(0,0,D(150))
     for i,(u,v,rz) in enumerate(((-.9,1.5,40),(-.72,1.55,65))): c=chancleta(mat('sue1',(.98,.72,.03),.6),mat('tir1',(.02,.25,.75),.35),None,i==0); c.location=(x+.5+u*.4,y+1.5+v*.1,W_.h(x+.5+u*.4,y+1.5+v*.1)+.01); c.rotation_euler=(0,0,D(rz))
-    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.85,py+.75,top.z+.28)).lerp(Vector((px+3.3,py+2.6,top.z+.85)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((x-.5,y+.6,1.65)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,4.2,e_),fstop=lerp(5.,9.,e_))
+    def fn(t): k=(t-a)/(b-a); e_=ss(0,1,k); c=Vector((px+.35,py+1.1,top.z+.28)).lerp(Vector((px+.9,py+5.2,top.z+1.0)),e_); g=(top+Vector((-.1,-.1,.15))).lerp(Vector((21.75,-9.7,1.55)),e_); cam(c,g,lerp(30,23,e_),focus=lerp(1.15,5.6,e_),fstop=lerp(5.,9.,e_))
     return fn
 # ------------------------------------------------ PLAYA RINCÓN
 def R1(a=1.5,b=2.45):
     sol(140); rincon(step=1.2); R=Rotulo('RD')
-    def fn(t): k=(t-a)/(b-a); cam((-75+45*k,150-62*k,44-20*k),(8,-40,20),21,roll=-6+8*k); R.set(t,21,ny=640,fy=1040,nw=980,fw=520,k=.75+.25*ent(t,a-.1,.16))
+    def fn(t): k=(t-a)/(b-a); cam((-75+45*k,150-62*k,44-20*k),(8,-40,20),21,roll=-6+8*k); R.set(t,21,ny=620,fy=1120,nw=900,fw=480,k=.75+.25*ent(t,a-.1,.16))
     return fn
 def R2(a=5.86,b=8.05):
     sol(140); rincon((-24,30,-44,26,.20))
-    def fn(t): k=(t-a)/(b-a); y=5.5-9*k; x=float(rxr(-10)); cam((x+4.5-5*k,y,1.25+1.1*k),(x-.4,-16,1.1+.9*k),22,roll=2-3*k)
+    def fn(t): k=(t-a)/(b-a); y=-1.5-7.5*k; x=float(rxr(-13)); cam((x+3.4-5.2*k,y,1.15+.75*k),(x-.2,-15.5,1.25+.55*k),22,roll=2-3*k)
     return fn
 def R3(a=42.6,b=45.9):
     sol(140); rincon(step=1.0); R=Rotulo('RD')
-    def fn(t): k=(t-a)/(b-a); cam((-110+150*k,245-75*k,84-22*k),(4,-30,16),22,roll=-4+7*k); q=1-ss(45.1,45.4,t)*0; R.set(t,22,ny=600,fy=990,nw=980,fw=480,k=ent(t,a+.08)*q)
+    def fn(t): k=(t-a)/(b-a); cam((-110+150*k,245-75*k,84-22*k),(4,-30,16),22,roll=-4+7*k); q=1-ss(45.1,45.4,t)*0; R.set(t,22,ny=600,fy=1085,nw=900,fw=460,k=ent(t,a+.08)*q)
     return fn
 def R4(a=45.9,b=49.05):
     sol(140); rincon((-26,34,-128,20,.26))
     def fn(t):
-        k=(t-a)/(b-a); s=k*.75+.25*k*k; y=-122+121*s; h=1.7+.7*math.sin(k*7)+5.5*ss(.78,1.,k); yl=y+15; x=float(rxr(y)); xl=float(rxr(min(yl,4))); cam((x+.3*(xl-x),y,float(rzr(y))+h),(xl,yl,float(rzr(yl))+1.1-1.5*ss(.8,1,k)),21,roll=max(-9,min(9,(xl-x)*-.9)))
+        k=(t-a)/(b-a); s=k*.75+.25*k*k; y=-122+121*s; h=1.7+.7*math.sin(k*7)+5.5*ss(.78,1.,k); yl=y+15; x=float(rxr(y)); xl=float(rxr(min(yl,4))); cam((x+.3*(xl-x),y,float(rzr(y))+h),(xl,yl,float(rzr(yl))+1.1-1.5*ss(.8,1,k)),21,roll=max(-4,min(4,(xl-x)*-.4)))
     return fn
 PX=float(rxr(RC)); ZR=float(rzr(RC))
-def RW(): return rincon((PX-14,PX+14,RC-14,RC+14,.11))
+def RW(): return rincon((PX-14,PX+14,RC-14,RC+14,.11),claro=True)
 TS=51.42
 def R5(a=49.05,b=51.85):
     sol(150); W_,Rr=RW(); g=Gente(); g.par(0,1,0); G_=Gotas(900); Rr['spl']=(PX+1.5,RC,TS,1.); xe=PX+5.6; x0=PX+8.6; T1=50.62
@@ -174,12 +174,12 @@ def R5(a=49.05,b=51.85):
         else:
             q=t-T1; ks=[(0,'anda0'),(.14,'salto0'),(.26,'salto1'),(.44,'salto2'),(.60,'salto3'),(.72,'salto4'),(9,'salto4')]; i=max(j for j in range(len(ks)) if ks[j][0]<=q); k=(q-ks[i][0])/(ks[i+1][0]-ks[i][0]); xj=xe-sp*.25; fl=max(0,q-.24); xx=xj-4.3*fl/(TS-T1-.24)*1.0 if fl else xj; zz=W_.h(xj,RC)+.01; D_=TS-T1-.24; zt=ZR-.15; z=zz+ (fl*((zt-zz)/D_+4.9*D_)-4.9*fl*fl if fl else 0); z=max(z,ZR-2.4); g.pose(ks[i][1],ks[i+1][1],ss(0,1,min(1,k)),(max(xx,PX+1.2),RC,z),D(-90))
         G_.set(t-TS,(PX+1.5,RC,ZR+.05),ZR+.0,k=1.05)
-        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.95,(PX+4.6,RC,ZR+1.9)),(51.4,(PX+2.2,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX-.6,RC+3.4,ZR+.75)),(50.6,(PX-1.6,RC+3.9,ZR+.7)),(b,(PX-2.8,RC+4.4,ZR+.9))]),t); cam(c,gx,24)
+        gx=path(P([(a,(PX+7.2,RC,ZR+1.5)),(50.5,(PX+5.6,RC,ZR+1.5)),(50.95,(PX+4.6,RC,ZR+1.9)),(51.4,(PX+2.2,RC,ZR+.9)),(b,(PX+1.8,RC,ZR+1.2))]),t); c=path(P([(a,(PX+2.6,RC+3.0,ZR+.85)),(50.6,(PX+1.0,RC+3.6,ZR+.75)),(b,(PX-1.6,RC+3.7,ZR+.95))]),t); cam(c,gx,24)
     return fn
 def R6(a=51.85,b=54.95):
     sol(150); W_,Rr=RW(); g=Gente(); G_=Gotas(500,2); zc=ZR-1.08; x,y=PX+1.2,RC
     def fn(t):
-        az=ss(52.84,52.98,t) if t<53.2 else 1; e_=1-ss(a+.05,a+.42,t); fr=ss(52.45,52.75,t)
+        az=ss(52.86,53.1,t); t=t if t<52.84 else max(52.84,t-.36); [q(t) for q in G.upd]; e_=1-ss(a+.05,a+.42,t); fr=ss(52.45,52.75,t)
         f=t*11; k=.5+.5*math.sin(f*2*math.pi/2); z=zc-1.6*e_+.10*math.sin(min(1,max(0,(t-a)/.6))*math.pi)
         g.par(az,0,1); 
         if fr<1: g.pose('salto2','frio0',fr,(x,y,z),D(-90))

@@ -10,7 +10,7 @@ def rpos(f,n,xr,yr,seed,ok):
     """n puntos al azar que cumplen ok(dist,x,y); devuelve (x,y,h)"""
     r=np.random.RandomState(seed); P=np.stack([r.uniform(*xr,n),r.uniform(*yr,n)],1); h,d,v=f(P[:,0][None],P[:,1][None]); k=ok(d[0],P[:,0],P[:,1]); return np.column_stack([P,h[0]])[k]
 def varadero(y0,y1,step=.45,casas=True,far=2600,dx=.4):
-    W_=Terr(vf,axis((-420,-70,9),(-70,-30,1.2),(-30,32,dx),(32,80,1.5),(80,420,12)),axis((-400,y0,8),(y0,y1,step),(y1,y1+300,2.5),(y1+300,far+500,10)),'varadero',axis((-34,32,dx),(32,90,1.4),(90,400,8),(400,3600,60)),axis((-700,y0,8),(y0,y1,step),(y1,y1+300,2.5),(y1+300,4600,25)),tint=(1.,.955,.875),k_=1.12)
+    W_=Terr(vf,axis((-420,-70,9),(-70,-30,1.2),(-30,32,dx),(32,80,1.5),(80,420,12)),axis((-400,y0,8),(y0,y1,step),(y1,y1+300,2.5),(y1+300,far+500,10)),'varadero',axis((-34,32,dx),(32,90,1.4),(90,400,8),(400,3600,60)),axis((-700,y0,8),(y0,y1,step),(y1,y1+300,2.5),(y1+300,4600,25)),tint=(1.,.955,.875),k_=1.12,veg=(.95,1.45,.55))
     P=rpos(vf,5200,(-60,-10),(-200,far),1,lambda d,x,y:(-d>27)&(-d<44)); P=P[:900]; scatter('palmas',PALMS(),P-[0,0,.15],np.random.RandomState(2).uniform(.8,1.25,len(P)),tilt=.05)
     P=rpos(vf,26000,(-130,-20),(-200,far),3,lambda d,x,y:(-d>42)&(-d<85)); scatter('arbusto',SHRUB(),P[:9000]-[0,0,.1],np.random.RandomState(4).uniform(1.1,2.6,min(9000,len(P))),tilt=.1)
     P=rpos(vf,9000,(-260,-50),(-200,far),5,lambda d,x,y:(-d>62)); scatter('arbol',TREES(),P[:3600]-[0,0,.3],np.random.RandomState(6).uniform(.9,1.7,min(3600,len(P))),tilt=.06)
@@ -25,19 +25,19 @@ def ff(x,y):
 def flamenco(detail=None,step=1.3,trees=1.):
     if detail: a,b,c,e,s=detail; ax=axis((-620,-170,9),(-170,a,1.8),(a,b,s),(b,170,1.8),(170,620,9)); ay=axis((-420,-60,8),(-60,c,1.8),(c,e,s),(e,170,1.8),(170,520,7)); wy=axis((min(-8,e-4),e,s),(e,170,1.5),(170,1000,12),(1000,4000,70)); wx=axis((-2500,-300,70),(-300,-136,6),(-136,a,1.5),(a,b,s),(b,136,1.5),(136,300,6),(300,2500,70))
     else: ax=axis((-620,-170,8),(-170,170,step),(170,620,8)); ay=axis((-420,-60,8),(-60,170,step),(170,520,7)); wx=axis((-2500,-300,70),(-300,-136,6),(-136,136,step*.75),(136,300,6),(300,2500,70)); wy=axis((-8,170,step*.75),(170,1000,12),(1000,4000,70))
-    W_=Terr(ff,ax,ay,'flamenco',wx,wy,tint=(1.,.945,.86),k_=1.08,veg=(.50,.72,.32)); r=np.random.RandomState
+    W_=Terr(ff,ax,ay,'flamenco',wx,wy,tint=(1.,.945,.86),k_=1.08,veg=(1.05,1.75,.50)); r=np.random.RandomState
     P=rpos(ff,int(52000*trees),(-520,520),(-380,460),11,lambda d,x,y:(-d>27-13*S_(-10,120,y))&(ff(x[None],y[None])[0][0]>1.)); k=int(len(P)*.38); scatter('arbol',TREES(),P[:k]-[0,0,.5],r(1).uniform(.8,1.75,k),tilt=.08); scatter('arbusto',SHRUB(),P[k:]-[0,0,.15],r(2).uniform(1.6,4.,len(P)-k),tilt=.12)
     P=rpos(ff,1500,(-110,110),(-50,90),13,lambda d,x,y:(-d>17)&(-d<27)); P=P[(np.hypot(P[:,0]-14,P[:,1]+10)>9)][:130]; scatter('palmas',PALMS(),P-[0,0,.15],r(3).uniform(.7,1.05,len(P)),tilt=.06); return W_
 # ---------------- PLAYA RINCÓN: montaña, selva, palmeras a la orilla y río
 rys=lambda x:.0009*x*x; rxr=lambda y:12*np.sin(y/38.)+5*np.sin(y/17.+1)
 RC=-32.  # poza
-def rzr(y): return .80*S_(13.,17.5,-y)+.004*np.maximum(0,-y-17.5)
+def rzr(y): return 1.75*S_(13.2,15.6,-y)+.004*np.maximum(0,-y-17.5)
 def rhw(y): return 4.6+5.*S_(12,-2,-y)+1.5*np.exp(-((y-RC)/6.)**2)
 def rf(x,y):
-    d=y-rys(x); u=-d; n=fbm(x+500,y+2500,.0048,6,7); m=300*S_(190,640,u)*(.25+1.1*np.abs(n-.5)*1.5+.5*n)+16*S_(70,220,u)*n; h=np.where(d>0,-.055*np.minimum(d,150)+.5*np.exp(-((d-50)/14)**2),.085*np.minimum(u,15))+.5*S_(14,40,u)+m+.12*(fbm(x,y,.4,3)-.5)*S_(1,6,u); veg=S_(13,20,u)
+    d=y-rys(x); u=-d; n=fbm(x+500,y+2500,.0042,4,7); m=270*S_(150,620,u)*(.25+1.05*n)+16*S_(70,220,u)*n; h=np.where(d>0,-.055*np.minimum(d,150)+.5*np.exp(-((d-50)/14)**2),.085*np.minimum(u,15))+.95*S_(11,20,u)+.5*S_(16,40,u)+m+.12*(fbm(x,y,.4,3)-.5)*S_(1,6,u); veg=S_(13,20,u)
     dx=np.abs(x-rxr(y)); hw=rhw(y); z=rzr(y); dp=.85+.6*np.exp(-((y-RC)/7.)**2); bed=z-dp*np.clip(1-(dx/hw)**2,-.0,1)+.55*S_(0,1,(dx-hw)/3.2); k=S_(hw+2.2,hw+9,dx); k=np.where(d>0,1-(1-k)*S_(10,0,d),k); return bed*(1-k)+h*k,d,veg*S_(.5,3.,dx-hw)
 def rio_mesh(y0=-330,y1=6,st=.28,nu=34):
-    ys=axis((y0,-70,1.2),(-70,-20,st),(-20,y1,st*.7)); u=np.linspace(-1.25,1.25,nu); Yv,Uv=np.meshgrid(ys,u,indexing='ij'); hw=rhw(Yv); X=rxr(Yv)+Uv*hw; Z=rzr(Yv); o=gmesh('rio',X,Yv,Z,water_mat('rio')); me=o.data; h,d,v=rf(X,Yv); attrf(me,'prof',np.maximum(Z-h,0)); cai=S_(11.8,13.2,-Yv)*S_(19.5,17.,-Yv)*.95+.55*S_(6,11,-Yv)*S_(13.2,12,-Yv); attrf(me,'cai',cai)
+    ys=axis((y0,-70,1.2),(-70,-20,st),(-20,y1,st*.7)); u=np.linspace(-1.25,1.25,nu); Yv,Uv=np.meshgrid(ys,u,indexing='ij'); hw=rhw(Yv); X=rxr(Yv)+Uv*hw; Z=rzr(Yv); o=gmesh('rio',X,Yv,Z,water_mat('rio')); me=o.data; h,d,v=rf(X,Yv); attrf(me,'prof',np.maximum(Z-h,0)); cai=np.maximum(S_(12.6,13.4,-Yv)*S_(17.2,15.4,-Yv)*1.1,.85*S_(8.,12.6,-Yv)*S_(14.5,13.2,-Yv)); attrf(me,'cai',cai)
     l=me.uv_layers.new(name='UVMap'); li=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',li); l.data.foreach_set('uv',np.stack([X,Yv],-1).reshape(-1,2).astype(np.float32)[li].ravel()); W=dict(ob=o,X=X,Y=Yv,Z=Z,cai=cai,co=np.stack([X,Yv,Z],-1).astype(np.float32),spl=None)
     def up(t):
         z=Z+.018*np.sin(X*2.1+Yv*1.7+t*3.1)+.012*np.sin(X*4.3-Yv*3.2+t*4.7)+cai*.07*np.sin(X*3.1+Yv*5+t*11); c=cai
@@ -46,17 +46,17 @@ def rio_mesh(y0=-330,y1=6,st=.28,nu=34):
             if q>0: R=np.hypot(X-x0,Yv-y0_); z=z+A*.22*np.exp(-q*1.1)*np.sin(5*R-13*q)*np.exp(-R*.35)*(R<2.9*q+.3)+(-.5*A*np.exp(-(R/.6)**2)*math.exp(-q*9)); c=np.maximum(cai,A*np.exp(-((R-.5-1.1*min(q,1.6))/.9)**2)*math.exp(-q*.75)); attrf(me,'cai',c)
         W['co'][...,2]=z; me.vertices.foreach_set('co',W['co'].ravel()); me.update()
     G.upd.append(up); return W
-def rincon(detail=None,trees=1.,step=1.3):
+def rincon(detail=None,trees=1.,step=1.3,claro=False):
     if detail: a,b,c,e,s=detail; ax=axis((-760,-190,11),(-190,a,1.7),(a,b,s),(b,190,1.7),(190,760,11)); ay=axis((-900,-260,11),(-260,c,1.5),(c,e,s),(e,max(e+1,90),1.5),(max(e+1,90),260,9)); wx=axis((-2600,-260,70),(-260,a,2.),(a,b,s),(b,260,2.),(260,2600,70)); wy=axis((-4,max(e,10),s),(max(e,10),90,1.3),(90,500,9),(500,4200,70))
     else: ax=axis((-760,-190,11),(-190,190,step),(190,760,11)); ay=axis((-900,-260,11),(-260,90,step),(90,260,9)); wx=axis((-2600,-260,70),(-260,260,step),(260,2600,70)); wy=axis((-4,90,step*.6),(90,500,9),(500,4200,70))
-    W_=Terr(rf,ax,ay,'rincon',wx,wy,tint=(1.,.915,.79),k_=1.02,veg=(.42,.66,.28)); R_=rio_mesh(); r=np.random.RandomState; dr=lambda x,y:np.abs(x-rxr(y))-rhw(y)
-    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
+    W_=Terr(rf,ax,ay,'rincon',wx,wy,tint=(1.,.915,.79),k_=1.02,veg=(.85,1.55,.42)); R_=rio_mesh(); r=np.random.RandomState; dr=lambda x,y:np.abs(x-rxr(y))-rhw(y)
+    P=rpos(rf,int(60000*trees),(-720,720),(-880,10),21,lambda d,x,y:(-d>17)&(dr(x,y)>2.6)); P=P[~((P[:,0]<rxr(RC))&(P[:,0]>rxr(RC)-30)&(np.abs(P[:,1]-RC)<22))] if claro else P; nr=np.hypot(P[:,0],P[:,1]*.6)<190; A=P[nr][:int(5200*trees)]; B=P[~nr]
     scatter('selva1',TREES(),A-[0,0,.3],r(1).uniform(1.3,2.6,len(A)),tilt=.08); scatter('selva2',TREES(),B-[0,0,1.],r(2).uniform(2.2,3.9,len(B)),tilt=.08)
     P=rpos(rf,9000,(-240,240),(-60,62),23,lambda d,x,y:(-d>3.2)&(-d<30)&(dr(x,y)>1.8)); P=P[:1000]; P=P[np.hypot(P[:,0]-CH[0],P[:,1]-CH[1]+3)>5.]; scatter('palmas',PALMS(),P-[0,0,.15],r(3).uniform(.8,1.3,len(P)),tilt=.10)
-    P=rpos(rf,12000,(-90,90),(-280,-16),24,lambda d,x,y:(dr(x,y)>2.)&(dr(x,y)<26)); P=P[:420]; P=P[np.hypot(P[:,0]-rxr(RC)-6,P[:,1]-RC)>5]; scatter('palmas2',PALMS(),P-[0,0,.15],r(4).uniform(.9,1.5,len(P)),tilt=.12)
+    P=rpos(rf,12000,(-90,90),(-280,-16),24,lambda d,x,y:(dr(x,y)>2.)&(dr(x,y)<26)); P=P[:420]; P=P[np.hypot(P[:,0]-rxr(RC)-6,P[:,1]-RC)>5]; P=P[~((P[:,0]<rxr(RC))&(P[:,0]>rxr(RC)-22)&(P[:,1]>RC-5)&(P[:,1]<RC+22))] if claro else P; scatter('palmas2',PALMS(),P-[0,0,.15],r(4).uniform(.9,1.5,len(P)),tilt=.12)
     P=rpos(rf,90000,(-50,50),(-270,-14),25,lambda d,x,y:(dr(x,y)>.5)&(dr(x,y)<13)); P=P[np.hypot(P[:,0]-rxr(RC)-6.5,(P[:,1]-RC)*.8)>2.6]; n=len(P); q=n//3; scatter('helecho',src('fern_02',['fern_02_a','fern_02_b','fern_02_c']),P[:q],r(5).uniform(1.1,2.4,q),tilt=.15); scatter('hojas',src('calathea_orbifolia_01',['calathea_orbifolia_01_a','calathea_orbifolia_01_b','calathea_orbifolia_01_c']),P[q:2*q],r(6).uniform(1.6,3.4,q),tilt=.15); scatter('mata',SHRUB(),P[2*q:2*q+2600],r(7).uniform(.8,1.9,len(P[2*q:2*q+2600])),tilt=.15)
     ro=src('rock_moss_set_01',[f'rock_moss_set_01_rock0{i}' for i in range(1,7)]); ra=random.Random(4); P=[];S=[]
-    for i in range(46): y=-12.5-ra.random()*4.6; x=float(rxr(y))+ra.uniform(-1,1)*(float(rhw(y))+1.2); P.append((x,y,float(rzr(y))-.55-.25*ra.random())); S.append(ra.uniform(.22,.55))
+    for i in range(46): y=-12.8-ra.random()*3.6; x=float(rxr(y))+ra.uniform(-1,1)*(float(rhw(y))+1.2); P.append((x,y,float(rzr(y))-.55-.25*ra.random())); S.append(ra.uniform(.25,.7))
     for i in range(70):
         y=ra.uniform(-120,-18); sd=ra.choice((-1,1)); 
         if abs(y-RC)<6 and sd>0: continue
@@ -73,9 +73,9 @@ def motor(parent=None):
     for k in range(3): q=ball('pala',(0,0,0),.1,M_,h,16,(.55,.12,1.1)); q.rotation_euler=(0,k*2*math.pi/3,0); q.location=(math.sin(k*2*math.pi/3)*.10,0,math.cos(k*2*math.pi/3)*.10)
     box('pinza',(0,-.20,.42),(.22,.16,.22),K,.03,e); tube('palanca',[(0,-.22,.62),(0,-.5,.70),(0,-.72,.72)],.028,K,10,e); return e,h
 class Humo:
-    def __init__(s,n=42,gris=.30):
+    def __init__(s,n=42,gris=.42):
         m=bpy.data.materials.get('humo')
-        if not m: m,k,b,o=newmat('humo'); T=k.time(); f=k('LayerWeight',.5,out='Facing'); z=k.noise(k('TexCoord',out='Object'),1.9,5.,k.m('MULTIPLY',T,.7)); a=k.m('MULTIPLY',k.m('POWER',k.m('SUBTRACT',1.,f),1.4),k.rng(z,.30,.62,.0,1.,True)); k.l.new(k('MixShader',k.m('MULTIPLY',a,k.at('dens','Fac') if False else .85,cl=True),k('BsdfTransparent'),k('BsdfDiffuse',(gris,gris,gris*1.02))),o.inputs[0])
+        if not m: m,k,b,o=newmat('humo'); T=k.time(); f=k('LayerWeight',.5,out='Facing'); z=k.noise(k('TexCoord',out='Object'),1.9,5.,k.m('MULTIPLY',T,.7)); a=k.m('MULTIPLY',k.m('POWER',k.m('SUBTRACT',1.,f),2.3),k.rng(z,.28,.60,.15,1.,True)); k.l.new(k('MixShader',k.m('MULTIPLY',a,k.at('dens','Fac') if False else .85,cl=True),k('BsdfTransparent'),k('BsdfDiffuse',(gris,gris,gris*1.02))),o.inputs[0])
         r=random.Random(5); s.p=[(ball('bocanada',(0,0,-99),1.,m,None,24),r.uniform(0,1),r.uniform(-1,1),r.uniform(-1,1),r.uniform(.8,1.3)) for _ in range(n)]; s.n=n
     def set(s,t,t0,org,k=1.,dur=1.5,rate=26):
         for i,(o,a,b,c,z) in enumerate(s.p):
@@ -86,7 +86,7 @@ def tank_mat():
     m=bpy.data.materials.get('tanque')
     if m: return m
     m,k,b,o=newmat('tanque'); p=k('TexCoord',out='Object'); r=k.mix(1.,k.tex('rusty_metal_02_d',k.sc(p,.6),box=True),(1.25,.95,.8),'MULTIPLY'); n1=k.noise(k('VectorMath',p,(3.1,1.7,9.2),operation='ADD'),.95,3.); n2=k.noise(k('VectorMath',p,(7.1,4.7,1.2),operation='ADD'),1.15,3.); cols=k.ramp(n1,[(0,(.02,.30,.62)),(.40,(.02,.42,.60)),(.44,(.92,.50,.02)),(.50,(.95,.62,.05)),(.535,(.80,.06,.16)),(.585,(.82,.10,.22)),(.62,(.04,.48,.22)),(1,(.06,.5,.26))],'CONSTANT'); cols=k.mix(k.rng(n2,.56,.575,0.,1.),cols,(.90,.86,.76)); v=k('TexVoronoi',p,out=None); v.inputs['Scale'].default_value=1.35; ring=k.m('MULTIPLY',k.rng(v.outputs['Distance'],.20,.215,0.,1.),k.rng(v.outputs['Distance'],.255,.27,1.,0.)); cols=k.mix(ring,cols,(.95,.85,.15)); dis=k.rng(v.outputs['Distance'],.13,.14,1.,0.); cols=k.mix(dis,cols,(.90,.20,.45))
-    g=k.noise(p,2.6,10.,ro=.68); z=k('SeparateXYZ',p,out=2); pe=k.rng(k.m('ADD',g,k.m('MULTIPLY',k.rng(z,.55,1.3,.16,0.),1.)),.50,.56,0.,1.); d=k.tex('rusty_painted_metal_r',k.sc(p,.5),True,True); cols=k.mix(k.rng(g,.38,.52,.0,.45),cols,(.42,.33,.22)); c=k.mix(pe,cols,r); k.l.new(c,b.inputs['Base Color']); k.l.new(k.rng(pe,0.,1.,.5,.88),b.inputs['Roughness']); nm=k('NormalMap',.7,k.tex('rusty_metal_02_n',k.sc(p,.6),True,True)); k.l.new(k.bump(k.m('MULTIPLY',pe,-1.),.5,.006,k.bump(g,.35,.02,nm)),b.inputs['Normal']); return m
+    g=k.noise(p,2.6,10.,ro=.68); z=k('SeparateXYZ',p,out=2); pe=k.rng(k.m('ADD',g,k.m('MULTIPLY',k.rng(z,.55,1.3,.16,0.),1.)),.465,.53,0.,1.); d=k.tex('rusty_painted_metal_r',k.sc(p,.5),True,True); cols=k.mix(k.rng(g,.38,.52,.0,.45),cols,(.42,.33,.22)); c=k.mix(pe,cols,r); k.l.new(c,b.inputs['Base Color']); k.l.new(k.rng(pe,0.,1.,.5,.88),b.inputs['Roughness']); nm=k('NormalMap',.7,k.tex('rusty_metal_02_n',k.sc(p,.6),True,True)); k.l.new(k.bump(k.m('MULTIPLY',pe,-1.),.5,.006,k.bump(g,.35,.02,nm)),b.inputs['Normal']); return m
 def prism(name,prof,y0,y1,m):
     b=bmesh.new(); A=[b.verts.new((x,y0,z)) for x,z in prof]; B=[b.verts.new((x,y1,z)) for x,z in prof]; n=len(prof); b.faces.new(A); b.faces.new(B[::-1])
     for i in range(n): b.faces.new((A[(i+1)%n],A[i],B[i],B[(i+1)%n]))
@@ -143,7 +143,7 @@ def tanque(corte=False):
             b.to_mesh(o.data); o.matrix_world=Matrix()
         for o in [q for q in O if q.name.startswith('diente')]: bpy.data.objects.remove(o); O.remove(o)
         # interior claro por dentro y montón de arena
-        up_.data.materials.append(IN); 
+        T.data.materials.append(IN); [setattr(p,'material_index',2) for p in T.data.polygons if p.material_index==0 and (p.center-Vector((.05,0,2.15))).dot(p.normal)<0]; up_.data.materials.append(IN); 
         for p in up_.data.polygons:
             c=p.center; 
             if p.material_index==0 and -2.86<c.x<2.45 and abs(c.y)<1.245 and .6<c.z<1.80 and (abs(c.y)<.735 or c.z>1.1) and (c-Vector((0,0,1.35))).dot(p.normal)<0: p.material_index=2
@@ -171,7 +171,7 @@ def pina_colada(parent=None):
     wedge(.004,.040,ye,.007); wedge(.040,.046,gr,.0075)
     for i in range(5): a=D(-35+18*i); tube('hj',[(.055,0,.24),(.055+math.sin(a)*.03,.004*i,.24+.05*math.cos(a)),(.055+math.sin(a)*.06,.006*i,.24+.085*math.cos(a))],.005,ho,6,e,rr=[.005,.007,.001])
     ball('cereza',(-.012,-.018,.232),.012,mat('cereza',(.75,.01,.02),.12,coat=1.),e,20); tube('pitillo',[(-.005,.005,.06),(-.022,.012,.235),(-.030,.014,.285),(-.062,.02,.31)],.0035,mat('pitillo',(.95,.12,.2),.4),10,e)
-    s=sombrilla((.0,.03,.20),[(.95,.15,.35),(1,.85,.1)],R=.055,H=.095,tilt=(D(-18),D(-14))); s.parent=e; [setattr(c,'scale',(.14,.14,1)) for c in s.children if c.name.startswith('palo')]; return e
+    s=sombrilla((.0,.03,.20),[(.95,.15,.35),(1,.85,.1)],tilt=(D(-18),D(-14))); s.parent=e; s.scale=(.044,)*3; return e
 def silla(cols,parent=None):
     """silla de playa de lona a rayas"""
     e=link(bpy.data.objects.new('silla',None),parent); w=mat('madera_s',(.52,.30,.13),.5,coat=.3); cs=[mat('lona%02x%02x%02x'%tuple(int(x*255) for x in c),c,.85,trans=.18) for c in cols]

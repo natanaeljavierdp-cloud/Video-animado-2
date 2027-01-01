@@ -62,7 +62,7 @@ def sand_mat(name='arena',tint=(1.,.93,.82),veg=(.55,.75,.35),k_=1.):
 RAMPS={'varadero':[(0,(.55,.82,.74)),(.07,(.22,.72,.68)),(.25,(.03,.55,.60)),(.55,(.006,.33,.49)),(1,(.003,.12,.30))],
  'flamenco':[(0,(.52,.80,.74)),(.07,(.16,.68,.68)),(.22,(.015,.46,.58)),(.5,(.004,.24,.44)),(1,(.002,.08,.24))],
  'rincon':[(0,(.50,.78,.68)),(.07,(.16,.64,.58)),(.22,(.015,.42,.46)),(.5,(.004,.21,.34)),(1,(.002,.075,.19))],
- 'rio':[(0,(.30,.46,.28)),(.05,(.14,.42,.26)),(.12,(.04,.30,.20)),(.3,(.01,.16,.12)),(1,(.005,.08,.07))]}
+ 'rio':[(0,(.42,.62,.38)),(.05,(.24,.62,.40)),(.12,(.09,.50,.34)),(.3,(.02,.28,.21)),(1,(.005,.08,.07))]}
 def water_mat(kind):
     rio=kind=='rio'; m,k,b,o=newmat('agua_'+kind); T=k.time(); p=k.pos(); pr=k.at('prof'); cam=k('CameraData',out='View Distance')
     if rio: uv=k('TexCoord',out='UV'); q=k('Mapping',uv,out=None); k.l.new(k('CombineXYZ',0.,k.m('MULTIPLY',T,1.15),0.),q.inputs['Location']); fl=q.outputs[0]; n1=k.noise(fl,1.1,3.,k.m('MULTIPLY',T,.5)); n2=k.noise(fl,4.5,2.,k.m('MULTIPLY',T,.9)); st=k.rng(cam,3.,60.,.55,.18)
@@ -70,11 +70,11 @@ def water_mat(kind):
     h=k.m('ADD',n1,k.m('MULTIPLY',n2,.28)); nr=k.bump(h,st,.16 if rio else .34)
     c=k.ramp(k.m('DIVIDE',pr,8.),RAMPS[kind]); pat=k.noise(k.sc(p,.02),1.,5.); c=k.mix(k.rng(pat,.50,.72,0.,.38,True) if not rio else 0.,c,k.mix(1.,c,(.35,.55,.62),'MULTIPLY'))   # manchas de fondo
     # red de luz del sol sobre el fondo
-    vq=k('TexVoronoi',k('VectorMath',k.sc(p,.9),k('CombineXYZ',k.m('MULTIPLY',n1,1.6),k.m('MULTIPLY',n2,1.2),k.m('MULTIPLY',T,.25)),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); ca=k.m('MULTIPLY',k.rng(vq.outputs[0],0.,.16,1.,0.,True),k.rng(pr,.15,2.6,.55,0.)); ca=k.m('MULTIPLY',ca,k.rng(cam,4.,90.,1.,0.)); c=k.mix(ca,c,(.85,1.,.92),'SCREEN')
+    vq=k('TexVoronoi',k('VectorMath',k.sc(p,.9),k('CombineXYZ',k.m('MULTIPLY',n1,1.6),k.m('MULTIPLY',n2,1.2),k.m('MULTIPLY',T,.25)),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); ca=k.m('MULTIPLY',k.rng(vq.outputs[0],0.,.16,1.,0.,True),k.rng(pr,.15,2.6,.55 if not rio else .16,0.)); ca=k.m('MULTIPLY',ca,k.rng(cam,4.,90.,1.,0.)); c=k.mix(ca,c,(.85,1.,.92),'SCREEN')
     dif=k('BsdfDiffuse',c); tr=k('BsdfTransparent',k.ramp(k.m('DIVIDE',pr,1.6),[(0,(.98,1.,.99)),(1,(.50,.88,.82))] if not rio else [(0,(.97,1.,.97)),(1,(.42,.74,.56))])); f=k.m('SUBTRACT',1.,k.m('EXPONENT',k.m('MULTIPLY',pr,-1.05 if not rio else -1.5)),cl=True); body=k('MixShader',f,tr,dif)
     fr=k('Fresnel',1.33,nr); gl=k('BsdfGlossy',(1.,1.,1.),k.rng(cam,5.,400.,.05,.16)); k.l.new(nr,k.n[-1].inputs['Normal']); sh=k('MixShader',k.m('MINIMUM',fr,.62),body,gl)
     # espuma
-    la=k('TexVoronoi',k('VectorMath',(fl if rio else p),k('CombineXYZ',k.m('MULTIPLY',n1,1.2),k.m('MULTIPLY',n2,.8),0.),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); la.inputs['Scale'].default_value=2.6 if not rio else 3.5; lace=k.rng(la.outputs[0],.02,.20,1.,0.,True); big=k.noise(fl if rio else p,.9 if not rio else 2.2,5.,k.m('MULTIPLY',T,.3))
+    la=k('TexVoronoi',k('VectorMath',(fl if rio else p),k('CombineXYZ',k.m('MULTIPLY',n1,1.2),k.m('MULTIPLY',n2,.8),0.),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); la.inputs['Scale'].default_value=2.6 if not rio else 3.5; lb=k('TexVoronoi',k('VectorMath',(fl if rio else p),k('CombineXYZ',k.m('MULTIPLY',n2,2.2),k.m('MULTIPLY',n1,2.6),0.),operation='ADD'),out=None,feature='DISTANCE_TO_EDGE'); lb.inputs['Scale'].default_value=7.5 if not rio else 9.; la.inputs['Scale'].default_value=3.4 if not rio else 4.5; fin=k.noise(fl if rio else p,9.,6.,ro=.7); lace=k.m('MULTIPLY',k.m('ADD',k.m('MULTIPLY',k.rng(la.outputs[0],.0,.26,1.,0.,True),.55),k.m('MULTIPLY',k.rng(lb.outputs[0],.0,.34,1.,0.,True),.50)),k.rng(fin,.3,.62,.55,1.25)); big=k.noise(fl if rio else p,.9 if not rio else 2.2,5.,k.m('MULTIPLY',T,.3))
     if rio: fo=k.at('cai'); fo=k.m('MULTIPLY',fo,k.rng(k.m('ADD',big,k.m('MULTIPLY',lace,.35)),.42,.72,0.,1.,True))
     else:
         d=k.at('dist'); s_=k.m('FRACT',k.m('ADD',k.m('ADD',k.m('DIVIDE',d,14.),k.m('DIVIDE',T,5.)),k.m('ADD',k.at('fase'),k.m('MULTIPLY',big,.05)))); tail=k.m('POWER',k.rng(s_,.0,.42,1.,0.),1.3); bd=k.m('MULTIPLY',k.rng(d,15.,26.,1.,0.,True),k.rng(d,0.,2.,.25,1.)); a=k.m('MULTIPLY',k.m('MULTIPLY',tail,bd),k.rng(k.m('ADD',k.m('MULTIPLY',big,1.1),k.m('MULTIPLY',lace,.55)),.50,.95,0.,1.,True)); cr=k.m('MULTIPLY',k.m('MULTIPLY',k.rng(s_,.0,.05,1.,0.,True),bd),k.rng(big,.38,.55,0.,1.,True))
@@ -122,7 +122,7 @@ def leafy(o):
         for b in [x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED']:
             i=b.inputs['Base Color']
             if i.links:
-                h=m.node_tree.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=1.18; h.inputs['Value'].default_value=1.35; f=i.links[0].from_socket; m.node_tree.links.new(f,h.inputs['Color']); m.node_tree.links.new(h.outputs[0],i)
+                h=m.node_tree.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=1.18; h.inputs['Value'].default_value=2.1; f=i.links[0].from_socket; m.node_tree.links.new(f,h.inputs['Color']); m.node_tree.links.new(h.outputs[0],i)
 def src(asset,names,blend=None):
     k=(asset,tuple(names))
     if k in _L: return _L[k]
@@ -177,7 +177,7 @@ class Rotulo:
         px=s.dist*36/lens/1920; s.e.location=(0,0,-s.dist); s.e.scale=(max(k,.001),)*3; sw=math.sin(t*1.7)*sway
         for i,o in enumerate(s.L):
             w=text_w(o.data.body); sz=min(nw*px/w, 190*px/.72) if not s.sz else s.sz*px; o.scale=(sz,)*3; o.location=(0,(960-ny-i*sz/px*.84)*px,0); o.rotation_euler=(D(-7+3*sw),D(11*sw),D(1.2*sw))
-        if s.f: s.f.update(t); c=fw*px; s.r.scale=(c,)*3; s.r.location=((fx-540)*px-c*.5,(960-fy)*px-c*.33,.0); s.r.rotation_euler=(D(-90),0,0)
+        if s.f: s.f.update(t); c=fw*px; s.r.scale=(c,)*3; s.r.location=((fx-540)*px-c*.5,(960-fy)*px-c*.33,.0); s.r.rotation_euler=(D(-90),0,0); [setattr(o,'visible_shadow',False) for o in s.e.children_recursive]
     def show(s,v): show([s.e],v)
 _tw={}
 def text_w(s):
