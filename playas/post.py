@@ -70,7 +70,8 @@ def zblur(F,a,cx=540,cy=880):
     if a<.003: return F
     n=max(4,min(20,int(a*140))); O=np.zeros_like(F)
     for i in range(n): O+=zoom(F,1+a*i/(n-1),cx,cy)
-    return O/n
+    return F+(O/n-F)*RAD
+yy,xx=np.mgrid[0:1920,0:1080].astype(np.float32); RAD=np.clip((np.hypot(xx-540,(yy-880)*.8)-330)/420,0,1)[...,None]
 def hblur(F,n):
     n=int(n)
     return F if n<3 else cv2.blur(F,(n,1),borderType=cv2.BORDER_REFLECT_101)
@@ -124,12 +125,12 @@ def encuesta(F,t):
         paste(F,B,540,1236+i*106,sc*(1+.05*on),al); paste(F,tx(s,50),595,1236+i*106-3,sc*(1+.05*on),al)
 def grade(F):
     F=np.clip(F,0,255); s=cv2.resize(F,(270,480),interpolation=cv2.INTER_AREA); s=np.clip(s-212,0,50)*2.2; g=cv2.GaussianBlur(s,(0,0),4)*.5+cv2.GaussianBlur(s,(0,0),16)*.5; F=F+cv2.resize(g,(1080,1920),interpolation=cv2.INTER_LINEAR)*(1-F/255)*.5
-    y=(F@np.array([.3,.59,.11],np.float32))[...,None]; return y+(F-y)*1.08
+    y=(F@np.array([.3,.59,.11],np.float32))[...,None]; F=y+(F-y)*1.20; return (F-112)*1.09+122
 CI=None
 def proc(f):
     global CI
     t=f/24; F=img(f,t); 
-    if not(193<=f<235 or f>=1390): F=grade(F)
+    F=grade(F)
     F=zblur(F,vel(t))
     for c in CUT:
         d=abs(t-c+.02)
